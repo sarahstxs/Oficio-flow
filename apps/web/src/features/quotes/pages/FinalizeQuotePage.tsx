@@ -1,13 +1,15 @@
-import type { FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { CatalogSubpage } from '../../catalog/components/CatalogSubpage'
 import { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
+import QuoteClientsModal from '../components/modals/QuoteClientsModal'
 import { useQuoteDraft, type QuoteDraft } from '../quote-draft'
 import './finalize-quote-page.css'
 
 export default function FinalizeQuotePage() {
   const { draft, setDraft } = useQuoteDraft()
   const navigate = useNavigate()
+  const [choosingClient, setChoosingClient] = useState(false)
 
   if (!draft.lines.length) return <Navigate to="/quotes/new" replace />
 
@@ -26,7 +28,7 @@ export default function FinalizeQuotePage() {
         <div className="quote-finalize-fields">
           <div className="quote-client-field">
             <span id="quote-client-label">Cliente</span>
-            <button className="quote-client-select" type="button" aria-labelledby="quote-client-label quote-client-value">
+            <button className="quote-client-select" type="button" aria-labelledby="quote-client-label quote-client-value" aria-haspopup="dialog" onClick={() => setChoosingClient(true)}>
               <span id="quote-client-value">{draft.client?.name ?? 'Selecione uma cliente'}</span>
               <InitialIcon name="plus" />
             </button>
@@ -56,6 +58,15 @@ export default function FinalizeQuotePage() {
           <button className="catalog-primary" type="submit" disabled={!draft.client}>Finalizar orçamento</button>
         </div>
       </form>
+      {choosingClient && (
+        <QuoteClientsModal
+          onClose={() => setChoosingClient(false)}
+          onSelect={(client) => {
+            update('client', client)
+            setChoosingClient(false)
+          }}
+        />
+      )}
     </CatalogSubpage>
   )
 }
