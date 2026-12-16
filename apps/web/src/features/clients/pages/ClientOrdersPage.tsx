@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ClientPageLayout, useSelectedClient } from './client-pages'
 import './client-orders-page.css'
 
@@ -31,10 +31,12 @@ export default function ClientOrdersPage() {
   const client = useSelectedClient()
   const [filter, setFilter] = useState<Filter>('all')
   const [expandedOrder, setExpandedOrder] = useState<number>()
+  const listRef = useRef<HTMLDivElement>(null)
 
   function chooseFilter(value: Filter) {
     setFilter(value)
     setExpandedOrder(undefined)
+    listRef.current?.scrollTo(0, 0)
   }
 
   const clientOrders = client?.orders ? orders.slice(0, client.orders) : []
@@ -49,7 +51,7 @@ export default function ClientOrdersPage() {
               <button key={value} type="button" aria-pressed={filter === value} onClick={() => chooseFilter(value)}>{label}</button>
             ))}
           </div>
-          <div className="client-orders-list">
+          <div ref={listRef} className="client-orders-list initial-scroll-list" role="region" aria-label="Lista de pedidos" tabIndex={0}>
             {visibleOrders.length === 0 && <p className="client-subpage-empty" role="status">Nenhum pedido encontrado.</p>}
             {visibleOrders.map((order) => (
               <article className="client-order-card" key={order.id}>

@@ -1,6 +1,22 @@
-.client-subpage--orders .client-subpage-header { margin-bottom: 24px; }
+.client-subpage--orders {
+  height: 100dvh;
+  min-height: 0;
+  overflow: clip;
+}
+
+.client-subpage--orders .client-subpage-content {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+}
+
+.client-subpage--orders .client-subpage-header {
+  flex: none;
+  margin-bottom: 24px;
+}
 
 .client-orders-filters {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -21,7 +37,12 @@
 }
 
 .client-orders-filters [aria-pressed="true"] { background: var(--client-subpage-purple); color: #fff; }
-.client-orders-list { display: grid; gap: 17px; }
+/* Reutiliza a barra roxa e o espaço lateral das listas da página inicial. */
+.client-orders-list.initial-scroll-list {
+  --initial-purple: var(--client-subpage-purple);
+  flex: 1 1 0;
+  gap: 17px;
+}
 
 .client-order-card {
   display: grid;
