@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import './login-page.css'
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
+  const navigate = useNavigate()
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    // O envio será conectado à autenticação quando a API estiver pronta.
     event.preventDefault()
+    // O login do protótipo será substituído pela autenticação da API.
+    navigate('/dashboard', { replace: true })
   }
 
   return (
