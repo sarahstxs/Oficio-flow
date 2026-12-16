@@ -1,14 +1,21 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import './password-recovery.css'
 
 export default function PasswordRecoveryEmailPage() {
-  const [email, setEmail] = useState('')
+  const { state } = useLocation()
+  const fromProfile = typeof state?.profileEmail === 'string'
+  const [email, setEmail] = useState(fromProfile ? String(state.profileEmail) : '')
+  const [notice, setNotice] = useState('')
   const navigate = useNavigate()
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     // A solicitação real de recuperação será conectada à API posteriormente.
     event.preventDefault()
+    if (fromProfile) {
+      setNotice('O envio do código de alteração de senha ainda está indisponível.')
+      return
+    }
     navigate('/password-recovery/code', { state: { email } })
   }
 
@@ -20,8 +27,8 @@ export default function PasswordRecoveryEmailPage() {
         </Link>
 
         <header className="recovery-heading">
-          <h1 id="recovery-email-title">Confira seu e-mail</h1>
-          <p>Se existe uma conta com este endereço, enviamos um código seguro para redefinir sua senha</p>
+          <h1 id="recovery-email-title">{fromProfile ? 'Alterar senha' : 'Confira seu e-mail'}</h1>
+          <p>{fromProfile ? 'Confirme o e-mail da sua conta para alterar sua senha.' : 'Se existe uma conta com este endereço, enviamos um código seguro para redefinir sua senha'}</p>
         </header>
 
         <form className="recovery-form" onSubmit={handleSubmit}>
@@ -33,14 +40,15 @@ export default function PasswordRecoveryEmailPage() {
             placeholder="seuemail@gmail.com"
             autoComplete="email"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => { setEmail(event.target.value); setNotice('') }}
             required
           />
           <button className="recovery-submit" type="submit">Enviar código</button>
+          {notice && <p className="recovery-status" role="status">{notice}</p>}
         </form>
 
-        <p className="recovery-signup">Ainda não tem uma conta? <Link to="/signup/business">Criar meu espaço!</Link></p>
-        <Link className="recovery-back" to="/login">Voltar ao login</Link>
+        {!fromProfile && <p className="recovery-signup">Ainda não tem uma conta? <Link to="/signup/business">Criar meu espaço!</Link></p>}
+        <Link className="recovery-back" to={fromProfile ? '/profile/edit' : '/login'} state={fromProfile ? state.profileBackState : undefined}>{fromProfile ? 'Voltar ao perfil' : 'Voltar ao login'}</Link>
       </section>
     </main>
   )
