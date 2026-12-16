@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import InitialPageLayout, { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
+import ClientDetailsModal from '../components/modals/ClientDetailsModal'
 import './clients-page.css'
 
 type Client = {
@@ -24,6 +25,7 @@ const sampleClients: Client[] = [1, 2, 3, 4].map((id) => ({
   id,
   name: 'Marina Silva',
   phone: '(11) 95677-6155',
+  email: 'Marina.silva@gmail.com.br',
   orders: 12,
   active: id !== 4,
 }))
@@ -36,7 +38,7 @@ export default function ClientsPage() {
   const [clients, setClients] = useState(sampleClients)
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
-  const [expandedClient, setExpandedClient] = useState<number>()
+  const [selectedClient, setSelectedClient] = useState<Client>()
   const [params, setParams] = useSearchParams()
   const showAddForm = params.has('new')
   const query = normalizeSearch(search)
@@ -107,16 +109,16 @@ export default function ClientsPage() {
             <article className="initial-card initial-client-card" key={client.id}>
               <div className="initial-card-top">
                 <h3>{client.name}</h3>
-                <button className="initial-details" type="button" aria-expanded={expandedClient === client.id} onClick={() => setExpandedClient(expandedClient === client.id ? undefined : client.id)}>
-                  {expandedClient === client.id ? 'Ocultar detalhes' : 'Ver detalhes'}
+                <button className="initial-details" type="button" aria-haspopup="dialog" onClick={() => setSelectedClient(client)}>
+                  Ver detalhes
                 </button>
               </div>
               <p>{client.phone} - {client.orders} {client.orders === 1 ? 'Pedido' : 'Pedidos'}</p>
-              {expandedClient === client.id && <p className="initial-extra">Situação: {client.active ? 'Ativa' : 'Inativa'}</p>}
             </article>
           ))}
         </div>
       </section>
+      {selectedClient && <ClientDetailsModal client={selectedClient} onClose={() => setSelectedClient(undefined)} />}
     </InitialPageLayout>
   )
 }
