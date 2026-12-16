@@ -4,6 +4,11 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import LoginPage from './features/auth/pages/LoginPage'
 import PasswordRecoveryCodePage from './features/auth/pages/PasswordRecoveryCodePage'
 import PasswordRecoveryEmailPage from './features/auth/pages/PasswordRecoveryEmailPage'
+import SignUpAccountPage from './features/auth/pages/SignUpAccountPage'
+import SignUpBusinessAddressPage from './features/auth/pages/SignUpBusinessAddressPage'
+import SignUpBusinessPage from './features/auth/pages/SignUpBusinessPage'
+import SignUpCompletePage from './features/auth/pages/SignUpCompletePage'
+import SignUpPreferencesPage from './features/auth/pages/SignUpPreferencesPage'
 import WelcomePage1 from './features/auth/pages/WelcomePage1'
 import WelcomePage2 from './features/auth/pages/WelcomePage2'
 import WelcomePage3 from './features/auth/pages/WelcomePage3'
@@ -15,6 +20,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/login" element={<LoginPage />} />
         <Route path="/password-recovery/email" element={<PasswordRecoveryEmailPage />} />
         <Route path="/password-recovery/code" element={<PasswordRecoveryCodePage />} />
+        <Route path="/signup/business" element={<SignUpBusinessPage />} />
+        <Route path="/signup/account" element={<SignUpAccountPage />} />
+        <Route path="/signup/preferences" element={<SignUpPreferencesPage />} />
+        <Route path="/signup/business-address" element={<SignUpBusinessAddressPage />} />
+        <Route path="/signup/complete" element={<SignUpCompletePage />} />
         <Route path="/welcome/1" element={<WelcomePage1 />} />
         <Route path="/welcome/2" element={<WelcomePage2 />} />
         <Route path="/welcome/3" element={<WelcomePage3 />} />

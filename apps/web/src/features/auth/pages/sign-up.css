@@ -1,0 +1,81 @@
+:root { font-family: 'DM Sans', Arial, sans-serif; color: #383638; font-synthesis: none; }
+* { box-sizing: border-box; }
+.signup-page { min-height: 100vh; min-height: 100svh; display: flex; justify-content: center; padding: 25px 22px 26px; background: #fff; }
+.signup-panel { width: min(100%, 430px); min-height: calc(100svh - 51px); display: flex; flex-direction: column; align-items: stretch; }
+.signup-brand { width: min(225px, 65%); height: 87px; display: grid; place-items: center; margin: 0 auto 25px; }
+.signup-brand img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.signup-progress { display: flex; gap: 6px; width: min(100%, 310px); margin: 0 auto 31px; }
+.signup-progress span { flex: 1; height: 7px; border-radius: 99px; background: #d9d9d9; }
+.signup-progress span.is-active { background: #4b2b16; }
+.signup-heading { margin: 0 0 27px; text-align: center; }
+.signup-heading h1 { margin: 0 0 10px; color: #39383a; font-size: clamp(21px, 5vw, 23px); font-weight: 800; line-height: 1.25; letter-spacing: .1px; }
+.signup-heading p { max-width: 350px; margin: 0 auto; color: #8b7b73; font-size: 13px; line-height: 1.4; }
+.signup-form { display: flex; flex-direction: column; gap: 19px; }
+.signup-field { min-width: 0; display: flex; flex: 1; flex-direction: column; gap: 9px; }
+.signup-field label { color: #29282a; font-size: 13px; line-height: 1.25; }
+.signup-field input { width: 100%; height: 43px; padding: 0 18px; border: 1px solid transparent; border-radius: 11px; outline: none; background: #f0efef; color: #383438; font: inherit; font-size: 13px; }
+.signup-field input::placeholder { color: #8f8580; opacity: 1; }
+.signup-field input:focus { border-color: #a77cc4; box-shadow: 0 0 0 3px #8b5bb01c; }
+.signup-field-row { display: flex; gap: 10px; }
+.signup-primary { min-height: 50px; display: flex; align-items: center; justify-content: center; margin-top: 4px; padding: 0 18px; border: 0; border-radius: 18px; background: #8d5bb0; color: #fff; font: inherit; font-size: 16px; font-weight: 700; text-decoration: none; cursor: pointer; transition: filter .18s ease, transform .18s ease; }
+.signup-primary:hover { filter: brightness(1.06); }
+.signup-primary:active { transform: translateY(1px); }
+.signup-login { margin: 22px 0 0; color: #8d817b; text-align: center; font-size: 13px; line-height: 1.5; }
+.signup-login a, .signup-bottom-link { color: #80609a; text-decoration: underline; text-underline-offset: 2px; }
+.signup-login a { margin-left: 4px; font-weight: 600; }
+.signup-bottom-link { align-self: center; margin-top: auto; padding-top: 42px; font-size: 14px; }
+.signup-panel--complete .signup-heading { margin-bottom: 28px; }
+.signup-avatar { width: 144px; height: 144px; display: grid; place-items: center; align-self: center; overflow: hidden; margin: 0 auto 39px; border-radius: 50%; background: #ddc9ef; cursor: pointer; }
+.signup-avatar svg { width: 100%; height: 100%; fill: none; stroke: #7545a1; stroke-width: 1.5; }
+.signup-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.signup-file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+.signup-file-button { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 32px 16px; border-radius: 10px; background: #e2e1e1; color: #806d5d; font-size: 13px; cursor: pointer; box-shadow: 0 2px 5px #0002; }
+.signup-file-button span { font-size: 24px; font-weight: 700; }
+.signup-primary--link { margin-top: 0; }
+.signup-page a:focus-visible, .signup-page button:focus-visible, .signup-page input:focus-visible, .signup-avatar:focus-visible { outline: 3px solid #c9a8dc; outline-offset: 3px; }
+.signup-page--address { padding-top: 17px; padding-bottom: 21px; }
+.signup-page--address .signup-brand { width: 205px; height: 75px; margin-bottom: 20px; }
+.signup-page--address .signup-progress { margin-bottom: 23px; }
+.signup-page--address .signup-heading { margin-bottom: 20px; }
+.signup-page--address .signup-heading h1 { font-size: 20px; }
+.signup-page--address .signup-heading p { max-width: 335px; font-size: 12px; }
+.signup-page--address .signup-form { gap: 15px; }
+.signup-page--address .signup-field { gap: 7px; }
+.signup-page--address .signup-field input { height: 38px; border-radius: 9px; font-size: 12px; }
+.signup-page--address .signup-primary { min-height: 44px; margin-top: 1px; font-size: 14px; }
+
+@media (min-width: 700px) {
+  .signup-page { align-items: center; padding: 36px 32px; }
+  .signup-panel { min-height: min(810px, calc(100svh - 72px)); }
+  .signup-brand { height: 94px; }
+  .signup-progress { margin-bottom: 34px; }
+  .signup-page--address { padding-top: 32px; }
+  .signup-page--address .signup-panel { min-height: min(780px, calc(100svh - 64px)); }
+}
+@media (max-width: 380px) {
+  .signup-page { padding: 20px 21px max(22px, env(safe-area-inset-bottom)); }
+  .signup-panel { min-height: calc(100svh - 42px); }
+  .signup-brand { height: 78px; margin-bottom: 20px; }
+  .signup-progress { margin-bottom: 25px; }
+  .signup-form { gap: 15px; }
+  .signup-field input { height: 41px; }
+  .signup-page--address { padding: 14px 20px 18px; }
+  .signup-page--address .signup-brand { height: 68px; }
+  .signup-page--address .signup-form { gap: 12px; }
+}
+@media (max-height: 730px) {
+  .signup-page { padding-top: 14px; padding-bottom: 14px; }
+  .signup-panel { min-height: calc(100svh - 28px); }
+  .signup-brand { height: 66px; margin-bottom: 15px; }
+  .signup-progress { margin-bottom: 20px; }
+  .signup-heading { margin-bottom: 20px; }
+  .signup-form { gap: 13px; }
+  .signup-field { gap: 6px; }
+  .signup-field input { height: 39px; }
+  .signup-bottom-link { padding-top: 25px; }
+  .signup-page--address .signup-brand { height: 56px; margin-bottom: 13px; }
+  .signup-page--address .signup-progress { margin-bottom: 16px; }
+  .signup-page--address .signup-heading { margin-bottom: 13px; }
+  .signup-page--address .signup-form { gap: 9px; }
+  .signup-page--address .signup-field input { height: 34px; }
+}
