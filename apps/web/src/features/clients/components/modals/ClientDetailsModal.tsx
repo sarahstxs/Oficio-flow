@@ -49,7 +49,7 @@ export default function ClientDetailsModal({ client, onClose }: ClientDetailsMod
         </header>
 
         <dl className="client-details-contact">
-          <div><dt>Telefone:</dt><dd>{client.phone}</dd></div>
+          <div><dt>Telefone:</dt><dd>{client.phone || 'Não informado'}</dd></div>
           <div><dt>E-mail:</dt><dd>{client.email || 'Não informado'}</dd></div>
         </dl>
         <div className="client-details-actions">

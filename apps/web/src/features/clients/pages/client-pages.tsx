@@ -7,17 +7,25 @@ export type Client = {
   name: string
   phone: string
   email?: string
+  initialNotes?: string
   orders: number
   active: boolean
 }
 
+export type NewClient = Pick<Client, 'name' | 'phone' | 'email' | 'initialNotes'>
+
+export type ClientOutlet = {
+  clients: Client[]
+  addClient: (client: NewClient) => boolean
+}
+
 export function useSelectedClient() {
   const { clientId } = useParams()
-  const { clients } = useOutletContext<{ clients: Client[] }>()
+  const { clients } = useOutletContext<ClientOutlet>()
   return clients.find((client) => client.id === clientId)
 }
 
-export function ClientPageLayout({ title, variant, children }: { title: string; variant: 'notes' | 'orders'; children: ReactNode }) {
+export function ClientPageLayout({ title, variant, children }: { title: string; variant: 'notes' | 'orders' | 'create'; children: ReactNode }) {
   useLayoutEffect(() => {
     // As páginas de detalhes começam no topo ao sair da lista de clientes.
     window.scrollTo(0, 0)

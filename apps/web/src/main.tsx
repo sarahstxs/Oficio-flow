@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import ClientsPage from './features/clients/pages/ClientsPage'
+import CreateClientPage from './features/clients/pages/CreateClientPage'
 import ClientNotesPage from './features/clients/pages/ClientNotesPage'
 import ClientOrdersPage from './features/clients/pages/ClientOrdersPage'
 import DashboardPage from './features/dashboard/pages/DashboardPage'
@@ -35,6 +36,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/welcome/3" element={<WelcomePage3 />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/clients" element={<ClientsPage />}>
+          <Route path="new" element={<CreateClientPage />} />
           <Route path=":clientId/notes" element={<ClientNotesPage />} />
           <Route path=":clientId/orders" element={<ClientOrdersPage />} />
         </Route>

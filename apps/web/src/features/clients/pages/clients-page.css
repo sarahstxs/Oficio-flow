@@ -49,6 +49,7 @@
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
+  text-decoration: none;
 }
 
 .initial-client-add .initial-icon { width: 20px; height: 20px; }
@@ -69,12 +70,3 @@
 .initial-client-filters [aria-pressed="true"] { background: var(--initial-purple); color: #fff; }
 .initial-client-list { display: grid; gap: 16px; }
 .initial-client-card { min-height: 84px; }
-.initial-client-form { display: grid; gap: 12px; }
-.initial-client-form label { display: grid; gap: 4px; font-size: 13px; }
-
-.initial-client-form input {
-  width: 100%;
-  padding: 8px 12px;
-  border: 1px solid #d9cfe1;
-  border-radius: 9px;
-}

@@ -8,19 +8,19 @@ export default function ClientNotesPage() {
 
   return (
     <ClientPageLayout title="Anotações" variant="notes">
-      {client ? <NotesEditor key={client.id} clientId={client.id} name={client.name} />
+      {client ? <NotesEditor key={client.id} clientId={client.id} name={client.name} initialNotes={client.initialNotes} />
         : <p className="client-subpage-empty">Cliente não encontrado.</p>}
     </ClientPageLayout>
   )
 }
 
-function NotesEditor({ clientId, name }: { clientId: string; name: string }) {
+function NotesEditor({ clientId, name, initialNotes = '' }: { clientId: string; name: string; initialNotes?: string }) {
   const storageKey = `oficio:client-notes:${clientId}`
   const [notes, setNotes] = useState(() => {
     try {
-      return window.localStorage.getItem(storageKey) ?? ''
+      return window.localStorage.getItem(storageKey) ?? initialNotes
     } catch {
-      return ''
+      return initialNotes
     }
   })
   const [status, setStatus] = useState<SaveStatus>(null)

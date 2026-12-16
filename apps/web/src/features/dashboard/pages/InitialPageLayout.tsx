@@ -56,7 +56,7 @@ export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'cl
         <Link to="/dashboard" aria-current="true"><InitialIcon name="home" />Início</Link>
         <button type="button" disabled><InitialIcon name="orders" />Pedidos</button>
         <div className="initial-dock-center">
-          <Link to="/clients?new=1" aria-label="Adicionar cliente"><InitialIcon name="plus" /></Link>
+          <Link to="/clients/new" aria-label="Adicionar cliente"><InitialIcon name="plus" /></Link>
         </div>
         <button type="button" disabled><InitialIcon name="agenda" />Agenda</button>
         <button type="button" disabled><InitialIcon name="catalog" />Catálogo</button>
