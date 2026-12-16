@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import { OrderPageLayout } from './OrderPageLayout'
 import { currency, getOrderStage, orderBadge, useDemoOrder } from './order-demo'
@@ -6,9 +6,12 @@ import './order-details-page.css'
 
 export default function OrderDetailsPage() {
   const order = useDemoOrder()
+  const { state } = useLocation()
+  const source = state?.back
+  const back = typeof source === 'string' && (/^\/clients\/[^/]+\/orders$/.test(source) || source === '/dashboard' || source === '/calendar') ? source : '/orders'
 
   return (
-    <OrderPageLayout title="Detalhes do pedido" back="/orders">
+    <OrderPageLayout title="Detalhes do pedido" back={back}>
       {order ? <OrderDetails /> : <p className="order-empty">Pedido não encontrado.</p>}
     </OrderPageLayout>
   )
@@ -22,7 +25,7 @@ function OrderDetails() {
     ['Valor dos itens:', currency.format(order.subtotal)],
     ['Desconto:', `− ${currency.format(order.discount)}`],
     ['Valor extra:', currency.format(order.extra)],
-    ['Modalidade de entrega:', 'Retirada'],
+    ['Modalidade de entrega:', order.deliveryMode],
     ['Taxa de entrega:', currency.format(order.shipping)],
     ['Status do pagamento:', stage === 'received' ? 'Pendente' : 'Parcial'],
     ['Forma de pagamento:', 'Pix'],
@@ -50,7 +53,6 @@ function OrderDetails() {
 
       <div className="order-actions order-details-actions">
         <Link className="order-action" to={`/orders/${order.id}/items`}>Itens do pedido</Link>
-        <button className="order-action order-action--brown" type="button" disabled>Editar pedido</button>
       </div>
     </>
   )
