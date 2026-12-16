@@ -6,7 +6,8 @@ import { OrderFilters } from '../../orders/pages/OrderPageLayout'
 import { matchesOrderSearch } from '../../orders/pages/order-demo'
 import AddQuoteProductModal from '../components/modals/AddQuoteProductModal'
 import QuoteSummaryModal from '../components/modals/QuoteSummaryModal'
-import { formatAmount, quoteGroups, quoteProducts, quoteTotal, useQuoteDraft, type QuoteGroup, type QuoteProduct } from '../quote-draft'
+import EditQuoteProductModal from '../components/modals/EditQuoteProductModal'
+import { formatAmount, quoteGroups, quoteProducts, quoteTotal, useQuoteDraft, type QuoteGroup, type QuoteLine, type QuoteProduct } from '../quote-draft'
 import './quote-builder-page.css'
 
 export default function QuoteBuilderPage() {
@@ -16,6 +17,7 @@ export default function QuoteBuilderPage() {
   const [search, setSearch] = useState('')
   const [selectedProduct, setSelectedProduct] = useState<QuoteProduct>()
   const [showSummary, setShowSummary] = useState(false)
+  const [editingLine, setEditingLine] = useState<QuoteLine>()
   const products = quoteProducts.filter((product) => product.group === group && matchesOrderSearch(product.name, search))
   const back = ['/dashboard', '/orders', '/calendar', '/catalog', '/clients'].includes(state?.from) ? state.from : '/dashboard'
 
@@ -53,7 +55,17 @@ export default function QuoteBuilderPage() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-8-8 8 8-8 8" /></svg>
         </button>
       </div>
-      {showSummary && <QuoteSummaryModal onClose={() => setShowSummary(false)} />}
+      {showSummary && <QuoteSummaryModal onClose={() => setShowSummary(false)} onEdit={setEditingLine} />}
+      {editingLine && (
+        <EditQuoteProductModal
+          line={editingLine}
+          onClose={() => setEditingLine(undefined)}
+          onSave={(updated) => {
+            setDraft((current) => ({ ...current, lines: current.lines.map((line) => line.id === updated.id ? updated : line) }))
+            setEditingLine(undefined)
+          }}
+        />
+      )}
     </CatalogSubpage>
   )
 }
