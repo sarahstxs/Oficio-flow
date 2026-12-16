@@ -10,6 +10,7 @@ import CatalogPage from './features/catalog/pages/CatalogPage'
 import ProductsPage from './features/catalog/pages/ProductsPage'
 import EditProductPage from './features/catalog/pages/EditProductPage'
 import BusinessInformationPage from './features/business/pages/BusinessInformationPage'
+import BusinessAddressPage from './features/business/pages/BusinessAddressPage'
 import OrderStatusPage from './features/orders/pages/OrderStatusPage'
 import OrderItemDetailsPage from './features/orders/pages/OrderItemDetailsPage'
 import OrderItemsPage from './features/orders/pages/OrderItemsPage'
@@ -50,6 +51,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/catalog/products" element={<ProductsPage />} />
         <Route path="/catalog/products/:productId" element={<EditProductPage />} />
         <Route path="/catalog/business" element={<BusinessInformationPage />} />
+        <Route path="/catalog/address" element={<BusinessAddressPage />} />
         <Route path="/clients" element={<ClientsPage />}>
           <Route path="new" element={<CreateClientPage />} />
           <Route path=":clientId/notes" element={<ClientNotesPage />} />
