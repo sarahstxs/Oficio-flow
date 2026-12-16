@@ -63,7 +63,7 @@ export default function QuoteDetailsPage() {
           <h1>{draft.client.name}</h1>
           <span>{isDelivery ? 'A ser entregue' : 'Retirada'}</span>
           <strong>{scheduling}</strong>
-          <p><InitialIcon name="pin" /> {freight ? `${(freight.oneWayKm * 2).toLocaleString('pt-BR', { maximumFractionDigits: 3 })} km ida e volta` : address}</p>
+          <p><InitialIcon name="pin" /> {freight ? `${(freight.roundTripKm ?? freight.oneWayKm * 2).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} km ida e volta` : address}</p>
         </header>
         <section className="quote-details-card" aria-label="Dados do orçamento">
           <dl className="quote-details-top">

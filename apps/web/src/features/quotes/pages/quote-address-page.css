@@ -10,10 +10,12 @@
 .quote-freight-card { margin-top: 5px; padding: 12px 13px 11px; border-radius: 9px; background: #fff; font-size: 14px; color: var(--catalog-muted); }
 .quote-freight-card h2 { margin: 0 0 13px; color: var(--catalog-ink); font-size: 14px; font-weight: 800; text-align: center; }
 .quote-freight-card dl { display: grid; gap: 5px; margin: 4px 0 0; }
-.quote-freight-card dl div, .quote-freight-distance { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.quote-freight-card dl div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .quote-freight-card dd { margin: 0; color: var(--catalog-ink); font-weight: 800; }
-.quote-address .quote-freight-distance input { width: 94px; min-height: 25px; padding: 2px 5px; border: 0; border-radius: 5px; background: var(--catalog-field); color: var(--catalog-ink); font-weight: 700; text-align: right; }
 .quote-freight-card p { margin: 6px 0 0; font-size: 12px; }
+.quote-freight-card :is(a, .quote-freight-retry) { color: var(--catalog-purple); text-decoration: underline; }
+.quote-freight-retry { padding: 0; border: 0; background: transparent; }
+.quote-freight-card .quote-freight-attribution { font-size: 11px; }
 .quote-address-footer { margin-top: auto; padding: 26px 16px 27px; }
 .quote-address-footer button { min-height: 48px; }
 .quote-address-footer button:disabled { opacity: .72; }

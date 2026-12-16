@@ -12,6 +12,7 @@ export type QuoteAddress = {
 export type QuoteFreight = {
   address: QuoteAddress
   oneWayKm: number
+  roundTripKm?: number
   rateCents: number
   totalCents: number
 }
@@ -25,8 +26,8 @@ export function readFreightRate() {
   return Number.isSafeInteger(cents) ? cents : undefined
 }
 
-export function calculateFreight(oneWayKm: number, rateCents: number) {
-  return Math.round(oneWayKm * 2 * rateCents)
+export function calculateFreight(roundTripKm: number, rateCents: number) {
+  return Math.round(roundTripKm * rateCents)
 }
 
 export function formatQuoteAddress(address: QuoteAddress) {
