@@ -28,11 +28,18 @@ export function InitialIcon({ name }: { name: keyof typeof iconPaths }) {
   )
 }
 
-export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'clients' | 'orders'; children: ReactNode }) {
+export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'clients' | 'orders' | 'calendar'; children: ReactNode }) {
+  const pageClass = {
+    week: 'initial-page--fixed initial-page--dashboard',
+    clients: 'initial-page--fixed',
+    orders: 'initial-page--fixed initial-page--orders',
+    calendar: 'initial-page--agenda',
+  }[tab]
+
   return (
-    <div className={tab === 'week' ? 'initial-page initial-page--fixed initial-page--dashboard' : tab === 'orders' ? 'initial-page initial-page--fixed initial-page--orders' : 'initial-page initial-page--fixed'}>
+    <div className={`initial-page ${pageClass}`}>
       <main className="initial-content">
-        {tab !== 'orders' && <>
+        {(tab === 'week' || tab === 'clients') && <>
           <header className="initial-header">
             <div>
               <p>QUARTA-FEIRA, 14 DE JANEIRO</p>
@@ -61,12 +68,12 @@ export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'cl
       </main>
 
       <nav className="initial-dock" aria-label="Menu principal">
-        <Link to="/dashboard" aria-current={tab === 'orders' ? undefined : 'true'}><InitialIcon name="home" />Início</Link>
+        <Link to="/dashboard" aria-current={tab === 'week' || tab === 'clients' ? 'page' : undefined}><InitialIcon name="home" />Início</Link>
         <Link to="/orders" aria-current={tab === 'orders' ? 'page' : undefined}><InitialIcon name="orders" />Pedidos</Link>
         <div className="initial-dock-center">
           <Link to="/clients/new" aria-label="Adicionar cliente"><InitialIcon name="plus" /></Link>
         </div>
-        <button type="button" disabled><InitialIcon name="agenda" />Agenda</button>
+        <Link to="/calendar" aria-current={tab === 'calendar' ? 'page' : undefined}><InitialIcon name="agenda" />Agenda</Link>
         <button type="button" disabled><InitialIcon name="catalog" />Catálogo</button>
       </nav>
     </div>

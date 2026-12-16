@@ -1,0 +1,87 @@
+.initial-page--agenda .initial-content {
+  padding-top: 42px;
+}
+
+.agenda-calendar {
+  padding: 0 5px 11px;
+  border-radius: 19px;
+  background: #fff;
+}
+
+.agenda-month { position: relative; margin-bottom: 12px; }
+.agenda-month::after {
+  position: absolute;
+  top: 13px;
+  right: 21px;
+  width: 13px;
+  height: 13px;
+  border: solid var(--initial-muted);
+  border-width: 0 3px 3px 0;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  pointer-events: none;
+  content: '';
+}
+
+.initial-page--agenda .agenda-month select {
+  appearance: none;
+  width: 100%;
+  min-height: 43px;
+  padding: 0 42px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+}
+
+.initial-page--agenda select:focus-visible {
+  outline: 3px solid #63348d;
+  outline-offset: 2px;
+}
+
+.agenda-weekdays, .agenda-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  align-items: center;
+}
+
+.agenda-weekdays { font-size: 13px; font-weight: 800; }
+.agenda-days { grid-auto-rows: 47px; }
+.initial-page--agenda .agenda-days button {
+  display: grid;
+  place-items: center;
+  width: min(44px, 100%);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--initial-brown);
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.initial-page--agenda .agenda-days [data-outside="true"] { color: #92908f; }
+.initial-page--agenda .agenda-days [aria-pressed="true"] { background: #ede7f0; }
+
+.agenda-deliveries { display: grid; gap: 17px; margin-top: 16px; }
+.agenda-deliveries h2 { padding-inline: 1px; font-size: 17px; }
+.agenda-deliveries .initial-delivery-list { display: grid; gap: 17px; }
+.agenda-deliveries .initial-card { min-height: 106px; padding: 15px 18px; border-radius: 18px; }
+.agenda-deliveries .initial-card :is(h3, .initial-total) { font-size: 17px; }
+.agenda-deliveries .initial-card p { line-height: 1.55; }
+.agenda-deliveries .initial-empty { padding: 12px 2px; }
+
+.initial-page--agenda .initial-dock-center a { width: 72px; height: 72px; top: -32px; }
+.initial-page--agenda .initial-dock [aria-current] .initial-icon { fill: currentColor; }
+
+@media (max-height: 700px) {
+  .initial-page--agenda .initial-content { padding-top: 16px; }
+}
