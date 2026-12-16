@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import InitialPageLayout, { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
+import OrderSummaryModal from '../components/modals/OrderSummaryModal'
 import { OrderFilters, OrderSearch } from './OrderPageLayout'
-import { currency, demoOrders, getOrderStage, isActiveOrder, matchesOrderSearch, orderBadge } from './order-demo'
+import { currency, demoOrders, getOrderStage, isActiveOrder, matchesOrderSearch, orderBadge, type DemoOrder } from './order-demo'
 
 const filters = [
   { value: 'all', label: 'Todas' },
@@ -12,6 +13,7 @@ const filters = [
 export default function OrdersPage() {
   const [filter, setFilter] = useState<(typeof filters)[number]['value']>('all')
   const [search, setSearch] = useState('')
+  const [selectedOrder, setSelectedOrder] = useState<DemoOrder>()
   const listRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => { listRef.current?.scrollTo(0, 0) }, [filter, search])
@@ -41,11 +43,12 @@ export default function OrdersPage() {
             <p>{order.quantity} itens – {order.shortDate}</p>
             <div className="order-card-line">
               <strong className="order-state" data-stage={stage}>{orderBadge(stage)}</strong>
-              <button className="order-link" type="button" disabled>Ver detalhes</button>
+              <button className="order-link" type="button" aria-haspopup="dialog" onClick={() => setSelectedOrder(order)}>Ver detalhes</button>
             </div>
           </article>
         ))}
       </div>
+      {selectedOrder && <OrderSummaryModal order={selectedOrder} onClose={() => setSelectedOrder(undefined)} />}
     </InitialPageLayout>
   )
 }
