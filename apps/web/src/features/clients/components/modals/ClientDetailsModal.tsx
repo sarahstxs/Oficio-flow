@@ -1,7 +1,9 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import './client-details-modal.css'
 
 type ClientDetails = {
+  id: string
   name: string
   phone: string
   email?: string
@@ -13,7 +15,7 @@ type ClientDetailsModalProps = {
   onClose: () => void
 }
 
-type DetailView = 'overview' | 'notes' | 'orders'
+type DetailView = 'overview' | 'orders'
 
 export default function ClientDetailsModal({ client, onClose }: ClientDetailsModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -56,14 +58,14 @@ export default function ClientDetailsModal({ client, onClose }: ClientDetailsMod
               <div><dt>E-mail:</dt><dd>{client.email || 'Não informado'}</dd></div>
             </dl>
             <div className="client-details-actions">
-              <button type="button" onClick={() => setView('notes')}>Anotações</button>
+              <Link to={`/clients/${client.id}/notes`} onClick={onClose}>Anotações</Link>
               <button type="button" onClick={() => setView('orders')}>Pedidos</button>
             </div>
           </>
         ) : (
           <section className="client-details-summary" aria-live="polite">
-            <h3>{view === 'notes' ? 'Anotações' : 'Pedidos'}</h3>
-            <p>{view === 'notes' ? 'Nenhuma anotação disponível.' : `Total registrado: ${orderCount.toLocaleLowerCase('pt-BR')}.`}</p>
+            <h3>Pedidos</h3>
+            <p>Total registrado: {orderCount.toLocaleLowerCase('pt-BR')}.</p>
             <button className="initial-details" type="button" onClick={() => setView('overview')}>Voltar aos detalhes</button>
           </section>
         )}

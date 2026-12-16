@@ -1,16 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router'
+import { useOutlet, useSearchParams } from 'react-router'
 import InitialPageLayout, { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import ClientDetailsModal from '../components/modals/ClientDetailsModal'
+import type { Client } from './client-pages'
 import './clients-page.css'
-
-type Client = {
-  id: number
-  name: string
-  phone: string
-  orders: number
-  active: boolean
-}
 
 const filters = [
   { value: 'all', label: 'Todas' },
@@ -22,7 +15,7 @@ type Filter = (typeof filters)[number]['value']
 
 // A lista replica os cartões do protótipo enquanto a API não está conectada.
 const sampleClients: Client[] = [1, 2, 3, 4].map((id) => ({
-  id,
+  id: String(id),
   name: 'Marina Silva',
   phone: '(11) 95677-6155',
   email: 'Marina.silva@gmail.com.br',
@@ -42,6 +35,7 @@ export default function ClientsPage() {
   const [params, setParams] = useSearchParams()
   const showAddForm = params.has('new')
   const query = normalizeSearch(search)
+  const detailPage = useOutlet({ clients })
 
   const visibleClients = clients.filter((client) => {
     const matchesStatus = filter === 'all' || client.active === (filter === 'active')
@@ -66,11 +60,13 @@ export default function ClientsPage() {
     if (!name || !phone) return
 
     // O cadastro de demonstração vale somente durante a visita a esta tela.
-    setClients((current) => [{ id: Math.max(...current.map((client) => client.id)) + 1, name, phone, orders: 0, active: true }, ...current])
+    setClients((current) => [{ id: crypto.randomUUID(), name, phone, orders: 0, active: true }, ...current])
     setSearch('')
     setFilter('all')
     showForm(false)
   }
+
+  if (detailPage) return detailPage
 
   return (
     <InitialPageLayout tab="clients">

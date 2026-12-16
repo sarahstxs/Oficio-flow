@@ -105,7 +105,10 @@ body:has(.client-details-modal[open]) { overflow: hidden; }
   margin-top: clamp(24px, 10vw, 56px);
 }
 
-.client-details-actions button {
+.client-details-actions :is(button, a) {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
   min-height: clamp(48px, 14vw, 75px);
   border: 0;
   border-radius: 15px;
