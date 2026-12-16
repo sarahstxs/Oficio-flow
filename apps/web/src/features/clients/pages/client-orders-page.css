@@ -70,7 +70,7 @@
 .client-order-bottom { align-items: end; }
 .client-order-bottom div p { margin-top: 3px; }
 
-.client-order-bottom button {
+.client-order-bottom a {
   margin-left: auto;
   padding: 0;
   border: 0;
@@ -81,5 +81,3 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-
-.client-order-details { display: grid; gap: 4px; margin-top: 5px; }

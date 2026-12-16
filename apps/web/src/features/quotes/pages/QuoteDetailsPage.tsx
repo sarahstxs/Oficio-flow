@@ -1,15 +1,16 @@
 import { useState } from 'react'
-import { Link, Navigate, useLocation } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { saveCatalogValue } from '../../catalog/components/catalog-storage'
 import { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import { currency } from '../../orders/pages/order-demo'
-import { quoteItemsSubtotal, quoteTotal, useQuoteDraft } from '../quote-draft'
+import { quoteItemsSubtotal, quoteOrigin, quoteTotal, useQuoteDraft } from '../quote-draft'
 import { downloadQuoteImage } from '../quote-image'
 import { formatQuoteAddress } from '../quote-freight'
 import './quote-details-page.css'
 
 export default function QuoteDetailsPage() {
-  const { draft } = useQuoteDraft()
+  const { draft, clearDraft } = useQuoteDraft()
+  const navigate = useNavigate()
   const { state } = useLocation()
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>()
 
@@ -50,7 +51,8 @@ export default function QuoteDetailsPage() {
   function save() {
     try {
       saveCatalogValue(storageKey, draft)
-      setNotice({ text: 'Orçamento salvo.' })
+      clearDraft()
+      navigate(quoteOrigin(state?.from), { replace: true })
     } catch {
       setNotice({ text: 'Não foi possível salvar o orçamento neste navegador.', error: true })
     }

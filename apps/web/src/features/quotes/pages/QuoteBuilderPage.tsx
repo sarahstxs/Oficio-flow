@@ -7,7 +7,7 @@ import { matchesOrderSearch } from '../../orders/pages/order-demo'
 import AddQuoteProductModal from '../components/modals/AddQuoteProductModal'
 import QuoteSummaryModal from '../components/modals/QuoteSummaryModal'
 import EditQuoteProductModal from '../components/modals/EditQuoteProductModal'
-import { formatAmount, quoteGroups, quoteProducts, quoteTotal, useQuoteDraft, type QuoteGroup, type QuoteLine, type QuoteProduct } from '../quote-draft'
+import { formatAmount, quoteGroups, quoteOrigin, quoteProducts, quoteTotal, useQuoteDraft, type QuoteGroup, type QuoteLine, type QuoteProduct } from '../quote-draft'
 import './quote-builder-page.css'
 
 export default function QuoteBuilderPage() {
@@ -19,7 +19,7 @@ export default function QuoteBuilderPage() {
   const [showSummary, setShowSummary] = useState(false)
   const [editingLine, setEditingLine] = useState<QuoteLine>()
   const products = quoteProducts.filter((product) => product.group === group && matchesOrderSearch(product.name, search))
-  const back = ['/dashboard', '/orders', '/calendar', '/catalog', '/clients'].includes(state?.from) ? state.from : '/dashboard'
+  const back = quoteOrigin(state?.from)
 
   return (
     <CatalogSubpage title="Vamos fazer o seu orçamento!" back={back} className="quote-builder">
