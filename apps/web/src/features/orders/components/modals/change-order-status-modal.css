@@ -1,0 +1,4 @@
+.order-modal:has(.order-status-options) { width: min(286px, calc(100vw - 36px)); }
+.order-status-options { margin-top: 15px; }
+.order-status-options .order-action { position: relative; min-height: 43px; font-size: 15px; }
+.order-status-options .initial-icon { width: 21px; height: 21px; }

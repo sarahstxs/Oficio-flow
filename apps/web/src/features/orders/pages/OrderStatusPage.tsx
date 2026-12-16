@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
+import ChangeOrderStatusModal from '../components/modals/ChangeOrderStatusModal'
 import { OrderPageLayout } from './OrderPageLayout'
-import { getOrderStage, isActiveOrder, orderStages, useDemoOrder, type DemoOrder, type OrderStage } from './order-demo'
+import { getOrderStage, isActiveOrder, orderStages, saveOrderStage, useDemoOrder, type DemoOrder, type OrderStage } from './order-demo'
 import './order-status-page.css'
 
 export default function OrderStatusPage() {
@@ -15,7 +16,21 @@ export default function OrderStatusPage() {
 }
 
 function StatusTimeline({ order }: { order: DemoOrder }) {
-  const [stage] = useState<OrderStage>(() => getOrderStage(order))
+  const [stage, setStage] = useState<OrderStage>(() => getOrderStage(order))
+  const [showStatusModal, setShowStatusModal] = useState(false)
+  const [error, setError] = useState('')
+
+  function updateStage(next: OrderStage) {
+    // Evita mostrar a atualização como concluída se o navegador não puder salvá-la.
+    try {
+      saveOrderStage(order.id, next)
+      setStage(next)
+      setError('')
+    } catch {
+      setError('Não foi possível salvar a alteração neste navegador.')
+    }
+    setShowStatusModal(false)
+  }
   const progress = orderStages.findIndex(({ id }) => id === stage)
 
   return (
@@ -29,7 +44,9 @@ function StatusTimeline({ order }: { order: DemoOrder }) {
         ))}
       </ol>
       <div className="order-status-footer">
-        <button className="order-action" type="button" disabled={!isActiveOrder(stage)}>Mudar status do pedido</button>
+        {error && <p role="alert">{error}</p>}
+        {showStatusModal && <ChangeOrderStatusModal stage={stage} onChange={updateStage} onClose={() => setShowStatusModal(false)} />}
+        <button className="order-action" type="button" aria-haspopup="dialog" disabled={!isActiveOrder(stage)} onClick={() => setShowStatusModal(true)}>Mudar status do pedido</button>
       </div>
     </>
   )
