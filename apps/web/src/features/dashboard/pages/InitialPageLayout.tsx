@@ -28,12 +28,13 @@ export function InitialIcon({ name }: { name: keyof typeof iconPaths }) {
   )
 }
 
-export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'clients' | 'orders' | 'calendar'; children: ReactNode }) {
+export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'clients' | 'orders' | 'calendar' | 'catalog'; children: ReactNode }) {
   const pageClass = {
     week: 'initial-page--fixed initial-page--dashboard',
     clients: 'initial-page--fixed',
     orders: 'initial-page--fixed initial-page--orders',
     calendar: 'initial-page--agenda',
+    catalog: 'initial-page--catalog',
   }[tab]
 
   return (
@@ -74,7 +75,7 @@ export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'cl
           <Link to="/clients/new" aria-label="Adicionar cliente"><InitialIcon name="plus" /></Link>
         </div>
         <Link to="/calendar" aria-current={tab === 'calendar' ? 'page' : undefined}><InitialIcon name="agenda" />Agenda</Link>
-        <button type="button" disabled><InitialIcon name="catalog" />Catálogo</button>
+        <Link to="/catalog" aria-current={tab === 'catalog' ? 'page' : undefined}><InitialIcon name="catalog" />Catálogo</Link>
       </nav>
     </div>
   )

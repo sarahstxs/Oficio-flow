@@ -1,0 +1,19 @@
+.initial-page--catalog .initial-content { padding-top: 34px; padding-inline: 17px; }
+.catalog-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 20px; }
+.catalog-tiles a {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 107px;
+  border: 1px solid #e9e5eb;
+  border-radius: 18px;
+  background: #fff;
+  color: #29272a;
+  font-size: 18px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.catalog-tiles svg { width: 54px; height: 54px; color: var(--initial-purple); }
+.initial-page--catalog .initial-dock-center a { width: 72px; height: 72px; top: -33px; }
+.initial-page--catalog .initial-dock [aria-current] .initial-icon { fill: currentColor; stroke: var(--initial-dock); }
