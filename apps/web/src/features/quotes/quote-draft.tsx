@@ -13,6 +13,8 @@ export type QuoteProduct = { id: string; name: string; unit: 'Kilos' | 'Unidades
 export type QuoteLine = { id: string; product: QuoteProduct; quantity: number; flavor: string; extras: string[]; description: string }
 export type QuoteDraft = {
   lines: QuoteLine[]
+  id?: string
+  finalizedAt?: string
   client?: Client
   payment: string
   delivery: 'Entrega' | 'Retirada'
@@ -51,6 +53,10 @@ export function lineTotal(line: QuoteLine) {
 
 export function quoteTotal(lines: QuoteLine[]) {
   return lines.reduce((sum, line) => sum + lineTotal(line), 0)
+}
+
+export function quoteItemsSubtotal(lines: QuoteLine[]) {
+  return lines.reduce((sum, line) => sum + Math.round(line.product.cents * line.quantity), 0)
 }
 
 export function minimumQuantity(product: QuoteProduct) {

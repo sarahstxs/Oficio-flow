@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { Navigate, useLocation, useNavigate } from 'react-router'
 import { CatalogSubpage } from '../../catalog/components/CatalogSubpage'
 import { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import QuoteClientsModal from '../components/modals/QuoteClientsModal'
@@ -9,6 +9,7 @@ import './finalize-quote-page.css'
 export default function FinalizeQuotePage() {
   const { draft, setDraft } = useQuoteDraft()
   const navigate = useNavigate()
+  const { state } = useLocation()
   const [choosingClient, setChoosingClient] = useState(false)
 
   if (!draft.lines.length) return <Navigate to="/quotes/new" replace />
@@ -19,11 +20,16 @@ export default function FinalizeQuotePage() {
 
   function finalize(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (draft.client) navigate('/quotes/details')
+    if (!draft.client) return
+
+    const id = draft.id ?? crypto.randomUUID()
+    const finalizedAt = draft.finalizedAt ?? new Date().toISOString()
+    setDraft((current) => ({ ...current, id, finalizedAt }))
+    navigate('/quotes/details', { state })
   }
 
   return (
-    <CatalogSubpage title="Finalizar orçamento" back="/quotes/new" className="quote-finalize">
+    <CatalogSubpage title="Finalizar orçamento" back={{ pathname: '/quotes/new' }} backState={state} className="quote-finalize">
       <form className="quote-finalize-form" onSubmit={finalize}>
         <div className="quote-finalize-fields">
           <div className="quote-client-field">

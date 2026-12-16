@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { CatalogSheet } from '../../../catalog/components/modals/CatalogSheet'
 import { currency } from '../../../orders/pages/order-demo'
 import { lineTotal, minimumQuantity, useQuoteDraft, type QuoteLine } from '../../quote-draft'
@@ -7,6 +7,7 @@ import './quote-summary-modal.css'
 
 export default function QuoteSummaryModal({ onClose, onEdit }: { onClose: () => void; onEdit?: (line: QuoteLine) => void }) {
   const navigate = useNavigate()
+  const { state } = useLocation()
   const { draft, setDraft } = useQuoteDraft()
 
   function adjustQuantity(item: QuoteLine, direction: -1 | 1) {
@@ -37,7 +38,7 @@ export default function QuoteSummaryModal({ onClose, onEdit }: { onClose: () => 
         ))}
       </div>
       <div className="quote-sheet-footer">
-        <button className="catalog-primary" type="button" onClick={() => navigate('/quotes/finalize')} disabled={!draft.lines.length}>Finalizar orçamento</button>
+        <button className="catalog-primary" type="button" onClick={() => navigate('/quotes/finalize', { state })} disabled={!draft.lines.length}>Finalizar orçamento</button>
       </div>
     </CatalogSheet>
   )

@@ -1,0 +1,21 @@
+.quote-details { background: #f2eef6; }
+.quote-details .catalog-subpage-content { padding: 38px 8px max(24px, env(safe-area-inset-bottom)); }
+.quote-details-heading { display: grid; min-height: 112px; justify-items: center; align-content: start; gap: 6px; text-align: center; }
+.quote-details-heading h1 { margin: 0 0 6px; font-size: 23px; font-weight: 800; line-height: 1.2; }
+.quote-details-heading span { min-width: 130px; padding: 0 12px; border-radius: 999px; background: #dbc3f1; color: #633497; font-size: 13px; font-weight: 800; }
+.quote-details-heading strong, .quote-details-heading p { font-size: 13px; }
+.quote-details-heading p { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--catalog-muted); }
+.quote-details-heading .initial-icon { width: 18px; height: 18px; color: #6838a8; }
+.quote-details-card { margin-top: 14px; padding: 17px 14px 18px; border-radius: 19px; background: #fff; }
+.quote-details-card dl { display: grid; margin: 0; font-size: 13px; line-height: 1.35; }
+.quote-details-card dl div { display: flex; align-items: baseline; gap: 6px; }
+.quote-details-card dt { color: var(--catalog-muted); }
+.quote-details-card dd { margin: 0; font-weight: 800; overflow-wrap: anywhere; }
+.quote-details-card .quote-details-top { min-height: 83px; align-content: start; gap: 7px; padding-bottom: 15px; }
+.quote-details-card .quote-details-values { gap: 13px; padding-top: 21px; border-top: 1px solid #e7e3e6; }
+.quote-details-values div { justify-content: space-between; }
+.quote-details-values dd { text-align: right; }
+.quote-details-actions { display: grid; gap: 14px; margin: 15px 7px 0; }
+.quote-details-actions .quote-save { background: var(--catalog-brown); }
+.quote-details-actions .quote-back { display: grid; place-items: center; background: #a3a09b; text-decoration: none; }
+.quote-details-actions p { margin: 0; font-size: 13px; }
