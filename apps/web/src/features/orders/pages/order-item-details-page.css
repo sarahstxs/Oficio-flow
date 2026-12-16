@@ -1,0 +1,22 @@
+.order-item-heading { margin-bottom: 19px; gap: 3px; }
+.order-item-heading h2 { margin-bottom: 3px; }
+.order-item-info { padding-block: 23px 27px; }
+.order-item-facts { gap: 13px; }
+.order-item-facts div { justify-content: space-between; }
+.order-item-facts dt { flex-shrink: 1; }
+.order-item-facts dd { text-align: right; }
+
+.order-item-section { margin-top: 25px; }
+.order-item-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  color: var(--initial-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.order-item-section h3::after { flex: 1; border-top: 1px solid #eee9ef; content: ''; }
+.order-item-section dl, .order-item-section p { margin-inline-start: 13px; }
+.order-item-section p { margin-block: 0 12px; color: var(--initial-muted); font-size: 13px; line-height: 1.4; }
