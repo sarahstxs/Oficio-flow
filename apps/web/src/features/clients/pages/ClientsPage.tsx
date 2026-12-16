@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { useOutlet, useSearchParams } from 'react-router'
 import InitialPageLayout, { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import ClientDetailsModal from '../components/modals/ClientDetailsModal'
@@ -36,6 +36,12 @@ export default function ClientsPage() {
   const showAddForm = params.has('new')
   const query = normalizeSearch(search)
   const detailPage = useOutlet({ clients })
+  const listRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    // Ao pesquisar, filtrar ou abrir o cadastro, mantém o início da lista visível.
+    listRef.current?.scrollTo(0, 0)
+  }, [search, filter, showAddForm])
 
   const visibleClients = clients.filter((client) => {
     const matchesStatus = filter === 'all' || client.active === (filter === 'active')
@@ -87,19 +93,18 @@ export default function ClientsPage() {
           ))}
         </div>
 
-        {showAddForm && (
-          <form className="initial-card initial-client-form" onSubmit={addClient}>
-            <h2>Adicionar cliente</h2>
-            <label>Nome<input name="name" autoComplete="off" required /></label>
-            <label>Telefone<input name="phone" type="tel" autoComplete="off" required /></label>
-            <div className="initial-card-bottom">
-              <button className="initial-details" type="button" onClick={() => showForm(false)}>Cancelar</button>
-              <button className="initial-client-add" type="submit">Adicionar</button>
-            </div>
-          </form>
-        )}
-
-        <div className="initial-client-list">
+        <div ref={listRef} className="initial-client-list initial-scroll-list" role="region" aria-label="Cartões de clientes" tabIndex={0}>
+          {showAddForm && (
+            <form className="initial-card initial-client-form" onSubmit={addClient}>
+              <h2>Adicionar cliente</h2>
+              <label>Nome<input name="name" autoComplete="off" required /></label>
+              <label>Telefone<input name="phone" type="tel" autoComplete="off" required /></label>
+              <div className="initial-card-bottom">
+                <button className="initial-details" type="button" onClick={() => showForm(false)}>Cancelar</button>
+                <button className="initial-client-add" type="submit">Adicionar</button>
+              </div>
+            </form>
+          )}
           {visibleClients.length === 0 && <p className="initial-empty" role="status">Nenhum cliente encontrado.</p>}
           {visibleClients.map((client) => (
             <article className="initial-card initial-client-card" key={client.id}>
