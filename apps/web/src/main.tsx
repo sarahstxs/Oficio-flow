@@ -5,6 +5,7 @@ import CreateClientPage from './features/clients/pages/CreateClientPage'
 import ClientNotesPage from './features/clients/pages/ClientNotesPage'
 import ClientOrdersPage from './features/clients/pages/ClientOrdersPage'
 import DashboardPage from './features/dashboard/pages/DashboardPage'
+import OrderDetailsPage from './features/orders/pages/OrderDetailsPage'
 import OrdersPage from './features/orders/pages/OrdersPage'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import LoginPage from './features/auth/pages/LoginPage'
@@ -42,6 +43,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route path=":clientId/orders" element={<ClientOrdersPage />} />
         </Route>
         <Route path="/orders" element={<OrdersPage />} />
+        <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
         <Route path="*" element={<Navigate to="/welcome/1" replace />} />
       </Routes>
     </BrowserRouter>

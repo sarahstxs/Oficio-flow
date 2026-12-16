@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import './initial-page.css'
 
 const iconPaths = {
+  pin: 'M12 21s6-6.3 6-11a6 6 0 1 0-12 0c0 4.7 6 11 6 11Zm0-9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
   profile: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 20a8 8 0 0 1 16 0',
   calendar: 'M3 5h18v16H3zM7 2v6m10-6v6M3 10h18m-13 4h.1m4 0h.1m4 0h.1m-8.2 3h.1m4 0h.1m4 0h.1',
   agenda: 'M3 5h18v16H3zM7 2v6m10-6v6M3 9h18',
