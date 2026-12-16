@@ -183,3 +183,92 @@
   .initial-content { padding-inline: 24px; }
   .initial-tile { padding-inline: 24px; }
 }
+
+/* A altura disponível termina acima da barra fixa e do botão central. */
+.initial-page--fixed {
+  height: 100dvh;
+  min-height: 0;
+  overflow: clip;
+}
+
+.initial-page--fixed .initial-content {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100%;
+  padding-bottom: calc(110px + env(safe-area-inset-bottom));
+}
+
+.initial-page--dashboard .initial-content {
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+}
+
+.initial-page--dashboard .initial-deliveries {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.initial-scroll-list {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--initial-purple) transparent;
+  scrollbar-gutter: stable;
+  /* Mantém espaço entre os cartões e a barra, inclusive em barras sobrepostas. */
+  padding-inline-end: 16px;
+  padding-bottom: 4px;
+}
+
+@supports not (scrollbar-color: purple transparent) {
+  .initial-scroll-list::-webkit-scrollbar { width: 6px; }
+  .initial-scroll-list::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background-color: var(--initial-purple);
+  }
+  .initial-scroll-list::-webkit-scrollbar-track { background: transparent; }
+}
+
+.initial-delivery-list .initial-card {
+  padding: 11px 14px 12px;
+  border-radius: 15px;
+}
+
+.initial-delivery-list :is(h3, .initial-total) { font-size: 16px; }
+.initial-delivery-list .initial-card p { line-height: 1.4; }
+
+.initial-scroll-list:focus-visible {
+  outline: 2px solid var(--initial-purple);
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+
+/* Em telas baixas, reduz o espaço superior para preservar a área de rolagem. */
+@media (max-height: 700px) {
+  .initial-page--fixed .initial-content { padding-top: 16px; }
+  .initial-page--fixed .initial-header { margin-bottom: 16px; }
+  .initial-page--fixed .initial-tile { min-height: 82px; padding-block: 8px; }
+  .initial-page--dashboard .initial-calendar { min-height: 0; padding-bottom: 10px; }
+  .initial-page--dashboard .initial-week { margin-top: 6px; }
+  .initial-page--dashboard .initial-week button { min-height: 61px; }
+  .initial-page--dashboard .initial-deliveries { margin-top: 12px; gap: 10px; }
+}
+
+@media (max-height: 475px) {
+  .initial-page--fixed .initial-content { padding-block: 6px calc(87px + env(safe-area-inset-bottom)); }
+  .initial-page--fixed .initial-header { margin-bottom: 6px; }
+  .initial-page--fixed .initial-header p { margin-bottom: 2px; }
+  .initial-page--fixed .initial-header h1 { font-size: 18px; }
+  .initial-page--fixed .initial-profile { width: 34px; height: 34px; }
+  .initial-page--fixed .initial-profile .initial-icon { width: 27px; height: 27px; }
+  .initial-page--fixed .initial-tile { min-height: 62px; padding-block: 4px; }
+  .initial-page--fixed .initial-tile strong { font-size: 14px; }
+  .initial-page--dashboard .initial-calendar { margin-top: 6px; padding-block: 3px; }
+  .initial-page--dashboard .initial-week { margin-top: 2px; }
+  .initial-page--dashboard .initial-week button { min-height: 40px; }
+  .initial-page--dashboard .initial-week strong { font-size: 18px; }
+  .initial-page--dashboard .initial-deliveries { margin-top: 5px; gap: 4px; }
+  .initial-page--fixed .initial-dock { min-height: calc(54px + env(safe-area-inset-bottom)); }
+  .initial-page--fixed .initial-dock-center a { top: -25px; width: 56px; height: 56px; }
+}

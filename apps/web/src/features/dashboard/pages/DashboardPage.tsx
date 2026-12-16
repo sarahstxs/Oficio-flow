@@ -41,23 +41,25 @@ export default function DashboardPage() {
 
       <section className="initial-deliveries" aria-labelledby="initial-deliveries-title">
         <h2 id="initial-deliveries-title">Entregas do dia</h2>
-        {visibleDeliveries.length === 0 && <p className="initial-empty">Nenhuma entrega para este dia.</p>}
-        {visibleDeliveries.map((delivery) => (
-          <article className="initial-card" key={delivery.id}>
-            <div className="initial-card-top">
-              <h3>{delivery.name}</h3>
-              <strong className="initial-total">{currency.format(delivery.total)}</strong>
-            </div>
-            <p>{delivery.items} itens - {delivery.date} - {delivery.time}</p>
-            <div className="initial-card-bottom">
-              <p>Frete: {currency.format(delivery.shipping)}</p>
-              <button className="initial-details" type="button" aria-expanded={expandedDelivery === delivery.id} onClick={() => setExpandedDelivery(expandedDelivery === delivery.id ? undefined : delivery.id)}>
-                {expandedDelivery === delivery.id ? 'Ocultar detalhes' : 'Ver detalhes'}
-              </button>
-            </div>
-            {expandedDelivery === delivery.id && <p className="initial-extra">Subtotal dos itens: {currency.format(delivery.total - delivery.shipping)}</p>}
-          </article>
-        ))}
+        <div key={selectedDay} className="initial-delivery-list initial-scroll-list" role="region" aria-label="Lista de entregas" tabIndex={0}>
+          {visibleDeliveries.length === 0 && <p className="initial-empty">Nenhuma entrega para este dia.</p>}
+          {visibleDeliveries.map((delivery) => (
+            <article className="initial-card" key={delivery.id}>
+              <div className="initial-card-top">
+                <h3>{delivery.name}</h3>
+                <strong className="initial-total">{currency.format(delivery.total)}</strong>
+              </div>
+              <p>{delivery.items} itens - {delivery.date} - {delivery.time}</p>
+              <div className="initial-card-bottom">
+                <p>Frete: {currency.format(delivery.shipping)}</p>
+                <button className="initial-details" type="button" aria-expanded={expandedDelivery === delivery.id} onClick={() => setExpandedDelivery(expandedDelivery === delivery.id ? undefined : delivery.id)}>
+                  {expandedDelivery === delivery.id ? 'Ocultar detalhes' : 'Ver detalhes'}
+                </button>
+              </div>
+              {expandedDelivery === delivery.id && <p className="initial-extra">Subtotal dos itens: {currency.format(delivery.total - delivery.shipping)}</p>}
+            </article>
+          ))}
+        </div>
       </section>
     </InitialPageLayout>
   )

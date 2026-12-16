@@ -24,7 +24,7 @@ export function InitialIcon({ name }: { name: keyof typeof iconPaths }) {
 
 export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'clients'; children: ReactNode }) {
   return (
-    <div className="initial-page">
+    <div className={tab === 'week' ? 'initial-page initial-page--fixed initial-page--dashboard' : 'initial-page initial-page--fixed'}>
       <main className="initial-content">
         <header className="initial-header">
           <div>
