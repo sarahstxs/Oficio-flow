@@ -28,6 +28,21 @@ export function InitialIcon({ name }: { name: keyof typeof iconPaths }) {
   )
 }
 
+const activeDockIcons = {
+  home: 'M2 11 12 2l10 9h-2v10h-6v-7h-4v7H4V11z',
+  orders: 'M7 2h13a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7V2ZM2 5h4v2H2zm0 6h4v2H2zm0 6h4v2H2z',
+  agenda: 'M7 2h2v3h6V2h2v3h3a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3z',
+  catalog: 'M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22ZM7 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z',
+}
+
+function DockIcon({ name, active }: { name: keyof typeof activeDockIcons; active: boolean }) {
+  return active ? (
+    <svg className="initial-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path fillRule="evenodd" d={activeDockIcons[name]} />
+    </svg>
+  ) : <InitialIcon name={name} />
+}
+
 export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'clients' | 'orders' | 'calendar' | 'catalog'; children: ReactNode }) {
   const pageClass = {
     week: 'initial-page--fixed initial-page--dashboard',
@@ -36,6 +51,7 @@ export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'cl
     calendar: 'initial-page--agenda',
     catalog: 'initial-page--catalog',
   }[tab]
+  const homeActive = tab === 'week' || tab === 'clients'
 
   return (
     <div className={`initial-page ${pageClass}`}>
@@ -69,13 +85,13 @@ export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'cl
       </main>
 
       <nav className="initial-dock" aria-label="Menu principal">
-        <Link to="/dashboard" aria-current={tab === 'week' || tab === 'clients' ? 'page' : undefined}><InitialIcon name="home" />Início</Link>
-        <Link to="/orders" aria-current={tab === 'orders' ? 'page' : undefined}><InitialIcon name="orders" />Pedidos</Link>
+        <Link to="/dashboard" aria-current={homeActive ? 'page' : undefined}><DockIcon name="home" active={homeActive} />Início</Link>
+        <Link to="/orders" aria-current={tab === 'orders' ? 'page' : undefined}><DockIcon name="orders" active={tab === 'orders'} />Pedidos</Link>
         <div className="initial-dock-center">
           <Link to="/quotes/new" state={{ from: { week: '/dashboard', clients: '/clients', orders: '/orders', calendar: '/calendar', catalog: '/catalog' }[tab] }} aria-label="Criar orçamento"><InitialIcon name="plus" /></Link>
         </div>
-        <Link to="/calendar" aria-current={tab === 'calendar' ? 'page' : undefined}><InitialIcon name="agenda" />Agenda</Link>
-        <Link to="/catalog" aria-current={tab === 'catalog' ? 'page' : undefined}><InitialIcon name="catalog" />Catálogo</Link>
+        <Link to="/calendar" aria-current={tab === 'calendar' ? 'page' : undefined}><DockIcon name="agenda" active={tab === 'calendar'} />Agenda</Link>
+        <Link to="/catalog" aria-current={tab === 'catalog' ? 'page' : undefined}><DockIcon name="catalog" active={tab === 'catalog'} />Catálogo</Link>
       </nav>
     </div>
   )
