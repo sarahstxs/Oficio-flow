@@ -3,6 +3,11 @@ import { Link } from 'react-router'
 import './initial-page.css'
 
 const iconPaths = {
+  money: 'M12 2v20m5-16h-7a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H7',
+  prepare: 'M13 20H4V4h16v7M4 8h16m-11 4h4m-4 4h2m3 5 1-4 6-5 2 2-6 6z',
+  ready: 'M3 5h14v12H3zM3 9h14m-8 8h2m5 2 2 2 5-6',
+  check: 'm3 12 6 6 12-12',
+  close: 'm4 4 16 16M20 4 4 20',
   pin: 'M12 21s6-6.3 6-11a6 6 0 1 0-12 0c0 4.7 6 11 6 11Zm0-9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
   profile: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 20a8 8 0 0 1 16 0',
   calendar: 'M3 5h18v16H3zM7 2v6m10-6v6M3 10h18m-13 4h.1m4 0h.1m4 0h.1m-8.2 3h.1m4 0h.1m4 0h.1',
