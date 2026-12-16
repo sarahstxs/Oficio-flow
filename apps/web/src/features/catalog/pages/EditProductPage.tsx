@@ -4,6 +4,7 @@ import { CatalogSubpage } from '../components/CatalogSubpage'
 import { ProductOptionsList } from '../components/ProductOptionsList'
 import AddProductExtraModal from '../components/modals/AddProductExtraModal'
 import ProductExtraDetailsModal from '../components/modals/ProductExtraDetailsModal'
+import AvailableProductTypesModal from '../components/modals/AvailableProductTypesModal'
 import { readCatalogValue, saveCatalogValue } from '../components/catalog-storage'
 import { catalogProducts } from './catalog-products'
 import { initialProductSettings, type ProductOption, type ProductSettings } from './product-settings'
@@ -26,6 +27,7 @@ function ProductEditor({ product }: { product: (typeof catalogProducts)[number] 
   const [message, setMessage] = useState('')
   const [addingExtra, setAddingExtra] = useState(false)
   const [editingExtra, setEditingExtra] = useState<ProductOption>()
+  const [showTypes, setShowTypes] = useState(false)
 
   function update<K extends keyof ProductSettings>(field: K, value: ProductSettings[K]) {
     setSettings((current) => ({ ...current, [field]: value }))
@@ -72,7 +74,7 @@ function ProductEditor({ product }: { product: (typeof catalogProducts)[number] 
       </div>
       <footer className="catalog-edit-footer">
         {message && <p role="status">{message}</p>}
-        <button className="catalog-primary catalog-secondary" type="button">Tipos disponíveis</button>
+        <button className="catalog-primary catalog-secondary" type="button" aria-haspopup="dialog" onClick={() => setShowTypes(true)}>Tipos disponíveis</button>
         <button className="catalog-primary" type="button" onClick={save}>Salvar produto</button>
       </footer>
       {addingExtra && (
@@ -94,6 +96,7 @@ function ProductEditor({ product }: { product: (typeof catalogProducts)[number] 
           }}
         />
       )}
+      {showTypes && <AvailableProductTypesModal entries={settings.types} onClose={() => setShowTypes(false)} />}
     </>
   )
 }

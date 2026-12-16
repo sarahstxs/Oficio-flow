@@ -29,6 +29,9 @@ body:has(.catalog-sheet[open]) { overflow: hidden; }
 .catalog-option-fields textarea { min-height: 106px; resize: vertical; }
 .catalog-option-fields :is(input, textarea)::placeholder { color: var(--catalog-muted); opacity: 1; }
 .catalog-option-form-footer p { margin: 0 0 6px; color: #9b3448; font-size: 13px; }
+.catalog-sheet--types { height: min(664px, 100dvh); }
+.catalog-sheet--types .catalog-sheet-content { display: flex; flex-direction: column; height: 100%; }
+.catalog-sheet--types .catalog-options { flex: 1; min-height: 0; margin: 26px 10px 43px 14px; padding: 2px 11px 2px 0; scrollbar-gutter: stable; }
 @media (max-height: 535px) {
   .catalog-sheet-header { padding-top: 24px; }
   .catalog-option-form { padding-top: 20px; gap: 16px; }
