@@ -16,6 +16,8 @@ import OrderItemDetailsPage from './features/orders/pages/OrderItemDetailsPage'
 import OrderItemsPage from './features/orders/pages/OrderItemsPage'
 import OrderDetailsPage from './features/orders/pages/OrderDetailsPage'
 import OrdersPage from './features/orders/pages/OrdersPage'
+import { QuoteDraftLayout } from './features/quotes/quote-draft'
+import QuoteBuilderPage from './features/quotes/pages/QuoteBuilderPage'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import LoginPage from './features/auth/pages/LoginPage'
 import PasswordRecoveryCodePage from './features/auth/pages/PasswordRecoveryCodePage'
@@ -62,6 +64,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/orders/:orderId/items" element={<OrderItemsPage />} />
         <Route path="/orders/:orderId/items/:itemId" element={<OrderItemDetailsPage />} />
         <Route path="/orders/:orderId/status" element={<OrderStatusPage />} />
+        <Route path="/quotes" element={<QuoteDraftLayout />}>
+          <Route path="new" element={<QuoteBuilderPage />} />
+        </Route>
         <Route path="*" element={<Navigate to="/welcome/1" replace />} />
       </Routes>
     </BrowserRouter>

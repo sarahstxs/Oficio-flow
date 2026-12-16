@@ -72,7 +72,7 @@ export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'cl
         <Link to="/dashboard" aria-current={tab === 'week' || tab === 'clients' ? 'page' : undefined}><InitialIcon name="home" />Início</Link>
         <Link to="/orders" aria-current={tab === 'orders' ? 'page' : undefined}><InitialIcon name="orders" />Pedidos</Link>
         <div className="initial-dock-center">
-          <Link to="/clients/new" aria-label="Adicionar cliente"><InitialIcon name="plus" /></Link>
+          <Link to="/quotes/new" state={{ from: { week: '/dashboard', clients: '/clients', orders: '/orders', calendar: '/calendar', catalog: '/catalog' }[tab] }} aria-label="Criar orçamento"><InitialIcon name="plus" /></Link>
         </div>
         <Link to="/calendar" aria-current={tab === 'calendar' ? 'page' : undefined}><InitialIcon name="agenda" />Agenda</Link>
         <Link to="/catalog" aria-current={tab === 'catalog' ? 'page' : undefined}><InitialIcon name="catalog" />Catálogo</Link>
