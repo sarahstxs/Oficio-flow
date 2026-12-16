@@ -22,39 +22,41 @@ export function InitialIcon({ name }: { name: keyof typeof iconPaths }) {
   )
 }
 
-export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'clients'; children: ReactNode }) {
+export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'clients' | 'orders'; children: ReactNode }) {
   return (
-    <div className={tab === 'week' ? 'initial-page initial-page--fixed initial-page--dashboard' : 'initial-page initial-page--fixed'}>
+    <div className={tab === 'week' ? 'initial-page initial-page--fixed initial-page--dashboard' : tab === 'orders' ? 'initial-page initial-page--fixed initial-page--orders' : 'initial-page initial-page--fixed'}>
       <main className="initial-content">
-        <header className="initial-header">
-          <div>
-            <p>QUARTA-FEIRA, 14 DE JANEIRO</p>
-            <h1>Bom dia, Sarah</h1>
-          </div>
-          <button className="initial-profile" type="button" aria-label="Perfil" disabled>
-            <InitialIcon name="profile" />
-          </button>
-        </header>
+        {tab !== 'orders' && <>
+          <header className="initial-header">
+            <div>
+              <p>QUARTA-FEIRA, 14 DE JANEIRO</p>
+              <h1>Bom dia, Sarah</h1>
+            </div>
+            <button className="initial-profile" type="button" aria-label="Perfil" disabled>
+              <InitialIcon name="profile" />
+            </button>
+          </header>
 
-        <nav className="initial-overview" aria-label="Visão geral">
-          <Link className="initial-tile" to="/dashboard" aria-current={tab === 'week' ? 'page' : undefined}>
-            <strong>Minha<br />semana</strong>
-            <InitialIcon name="calendar" />
-            <span>4 entregas</span>
-          </Link>
-          <Link className="initial-tile" to="/clients" aria-current={tab === 'clients' ? 'page' : undefined}>
-            <strong>Clientes</strong>
-            <InitialIcon name="clients" />
-            <span>44 Clientes</span>
-          </Link>
-        </nav>
+          <nav className="initial-overview" aria-label="Visão geral">
+            <Link className="initial-tile" to="/dashboard" aria-current={tab === 'week' ? 'page' : undefined}>
+              <strong>Minha<br />semana</strong>
+              <InitialIcon name="calendar" />
+              <span>4 entregas</span>
+            </Link>
+            <Link className="initial-tile" to="/clients" aria-current={tab === 'clients' ? 'page' : undefined}>
+              <strong>Clientes</strong>
+              <InitialIcon name="clients" />
+              <span>44 Clientes</span>
+            </Link>
+          </nav>
+        </>}
 
         {children}
       </main>
 
       <nav className="initial-dock" aria-label="Menu principal">
-        <Link to="/dashboard" aria-current="true"><InitialIcon name="home" />Início</Link>
-        <button type="button" disabled><InitialIcon name="orders" />Pedidos</button>
+        <Link to="/dashboard" aria-current={tab === 'orders' ? undefined : 'true'}><InitialIcon name="home" />Início</Link>
+        <Link to="/orders" aria-current={tab === 'orders' ? 'page' : undefined}><InitialIcon name="orders" />Pedidos</Link>
         <div className="initial-dock-center">
           <Link to="/clients/new" aria-label="Adicionar cliente"><InitialIcon name="plus" /></Link>
         </div>
