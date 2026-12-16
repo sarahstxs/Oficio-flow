@@ -5,6 +5,7 @@ import { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import { OrderFilters } from '../../orders/pages/OrderPageLayout'
 import { matchesOrderSearch } from '../../orders/pages/order-demo'
 import AddQuoteProductModal from '../components/modals/AddQuoteProductModal'
+import QuoteSummaryModal from '../components/modals/QuoteSummaryModal'
 import { formatAmount, quoteGroups, quoteProducts, quoteTotal, useQuoteDraft, type QuoteGroup, type QuoteProduct } from '../quote-draft'
 import './quote-builder-page.css'
 
@@ -14,6 +15,7 @@ export default function QuoteBuilderPage() {
   const [group, setGroup] = useState<QuoteGroup>('items')
   const [search, setSearch] = useState('')
   const [selectedProduct, setSelectedProduct] = useState<QuoteProduct>()
+  const [showSummary, setShowSummary] = useState(false)
   const products = quoteProducts.filter((product) => product.group === group && matchesOrderSearch(product.name, search))
   const back = ['/dashboard', '/orders', '/calendar', '/catalog', '/clients'].includes(state?.from) ? state.from : '/dashboard'
 
@@ -47,10 +49,11 @@ export default function QuoteBuilderPage() {
       )}
       <div className="quote-total-bar">
         <p>Valor total: <strong>R$ {formatAmount(quoteTotal(draft.lines))}</strong></p>
-        <button type="button" aria-label="Conferir itens do orçamento" disabled={!draft.lines.length}>
+        <button type="button" aria-label="Conferir itens do orçamento" aria-haspopup="dialog" disabled={!draft.lines.length} onClick={() => setShowSummary(true)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-8-8 8 8-8 8" /></svg>
         </button>
       </div>
+      {showSummary && <QuoteSummaryModal onClose={() => setShowSummary(false)} />}
     </CatalogSubpage>
   )
 }
