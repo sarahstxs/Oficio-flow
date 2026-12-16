@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import InitialPageLayout, { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import OrderSummaryModal from '../components/modals/OrderSummaryModal'
 import { OrderFilters, OrderSearch } from './OrderPageLayout'
@@ -29,7 +30,7 @@ export default function OrdersPage() {
     <InitialPageLayout tab="orders">
       <div className="order-index-toolbar">
         <OrderSearch label="Pesquisar pedidos" value={search} onChange={setSearch} />
-        <button className="initial-profile" type="button" aria-label="Perfil" disabled><InitialIcon name="profile" /></button>
+        <Link className="initial-profile" to="/profile" state={{ from: '/orders' }} aria-label="Perfil"><InitialIcon name="profile" /></Link>
       </div>
       <OrderFilters options={filters} value={filter} onChange={setFilter} label="Filtrar pedidos" />
       <div ref={listRef} className="order-list initial-scroll-list" role="region" aria-label="Lista de pedidos" tabIndex={0}>

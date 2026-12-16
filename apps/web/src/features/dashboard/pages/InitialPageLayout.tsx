@@ -46,9 +46,9 @@ export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'cl
               <p>QUARTA-FEIRA, 14 DE JANEIRO</p>
               <h1>Bom dia, Sarah</h1>
             </div>
-            <button className="initial-profile" type="button" aria-label="Perfil" disabled>
+            <Link className="initial-profile" to="/profile" state={{ from: tab === 'clients' ? '/clients' : '/dashboard' }} aria-label="Perfil">
               <InitialIcon name="profile" />
-            </button>
+            </Link>
           </header>
 
           <nav className="initial-overview" aria-label="Visão geral">
