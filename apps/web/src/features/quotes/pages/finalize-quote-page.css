@@ -1,0 +1,28 @@
+.quote-finalize { background: #f2eef6; }
+.quote-finalize .catalog-subpage-heading { padding-left: 15px; gap: 9px; }
+.quote-finalize-form { display: flex; flex: 1; flex-direction: column; }
+.quote-finalize-fields { display: grid; gap: 19px; margin: 24px 22px 0 23px; color: #242225; font-size: 13px; }
+.quote-finalize-fields :is(label, .quote-client-field) { display: grid; gap: 7px; }
+.quote-finalize-fields :is(input, select, textarea, .quote-client-select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 9px 17px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--catalog-muted);
+}
+.quote-finalize-fields :is(select, .quote-client-select) { font-weight: 600; }
+.quote-finalize .quote-select select { padding-right: 45px; background: #fff; }
+.quote-client-select { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
+.quote-client-select .initial-icon { width: 23px; height: 23px; color: var(--catalog-ink); }
+.quote-finalize-fields fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; gap: 12px; padding: 0; margin: 0; border: 0; }
+.quote-finalize-fields legend { margin-bottom: 8px; padding: 0; }
+.quote-finalize-fields .quote-delivery-choice { padding-inline: 5px; }
+.quote-delivery-choice button { min-height: 43px; border: 0; border-radius: 9px; background: #a3a09b; color: #fff; font-weight: 700; }
+.quote-delivery-choice [aria-pressed="true"] { background: var(--catalog-action); }
+.quote-finalize-fields textarea { min-height: 143px; resize: vertical; line-height: 1.4; }
+.quote-finalize-fields textarea::placeholder { color: inherit; opacity: 1; }
+.quote-finalize-footer { margin-top: auto; padding: 24px 16px 30px; }
+.quote-finalize-footer button:disabled { opacity: .72; }
