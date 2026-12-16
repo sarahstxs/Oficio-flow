@@ -5,6 +5,7 @@ import { ProductOptionsList } from '../components/ProductOptionsList'
 import AddProductExtraModal from '../components/modals/AddProductExtraModal'
 import ProductExtraDetailsModal from '../components/modals/ProductExtraDetailsModal'
 import AvailableProductTypesModal from '../components/modals/AvailableProductTypesModal'
+import AddProductTypeModal from '../components/modals/AddProductTypeModal'
 import { readCatalogValue, saveCatalogValue } from '../components/catalog-storage'
 import { catalogProducts } from './catalog-products'
 import { initialProductSettings, type ProductOption, type ProductSettings } from './product-settings'
@@ -28,6 +29,7 @@ function ProductEditor({ product }: { product: (typeof catalogProducts)[number] 
   const [addingExtra, setAddingExtra] = useState(false)
   const [editingExtra, setEditingExtra] = useState<ProductOption>()
   const [showTypes, setShowTypes] = useState(false)
+  const [addingType, setAddingType] = useState(false)
 
   function update<K extends keyof ProductSettings>(field: K, value: ProductSettings[K]) {
     setSettings((current) => ({ ...current, [field]: value }))
@@ -96,7 +98,16 @@ function ProductEditor({ product }: { product: (typeof catalogProducts)[number] 
           }}
         />
       )}
-      {showTypes && <AvailableProductTypesModal entries={settings.types} onClose={() => setShowTypes(false)} />}
+      {showTypes && <AvailableProductTypesModal entries={settings.types} onClose={() => setShowTypes(false)} onAdd={() => setAddingType(true)} />}
+      {addingType && (
+        <AddProductTypeModal
+          onClose={() => setAddingType(false)}
+          onSave={(entry) => {
+            update('types', [...settings.types, entry])
+            setAddingType(false)
+          }}
+        />
+      )}
     </>
   )
 }
