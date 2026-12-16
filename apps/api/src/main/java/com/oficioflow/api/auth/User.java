@@ -66,6 +66,22 @@ public class User {
         updatedAt = Instant.now();
     }
 
+    String passwordHash() {
+        return passwordHash;
+    }
+
+    void replacePasswordHash(String newHash) {
+        passwordHash = newHash;
+    }
+
+    void rename(String newName) {
+        fullName = newName;
+    }
+
+    void changeEmail(String newEmail) {
+        email = newEmail;
+    }
+
     public BigInteger getId() {
         return id;
     }

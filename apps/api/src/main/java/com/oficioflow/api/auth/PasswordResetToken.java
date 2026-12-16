@@ -33,4 +33,8 @@ public class PasswordResetToken extends CreatedEntity {
 
     @Column(name = "used_at")
     private Instant usedAt;
+
+    String storedHash() {
+        return tokenHash;
+    }
 }
