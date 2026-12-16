@@ -79,8 +79,6 @@
 .agenda-deliveries .initial-card p { line-height: 1.55; }
 .agenda-deliveries .initial-empty { padding: 12px 2px; }
 
-.initial-page--agenda .initial-dock-center a { width: 72px; height: 72px; top: -32px; }
-.initial-page--agenda .initial-dock [aria-current] .initial-icon { fill: currentColor; }
 
 @media (max-height: 700px) {
   .initial-page--agenda .initial-content { padding-top: 16px; }

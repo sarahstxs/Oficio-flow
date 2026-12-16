@@ -15,5 +15,3 @@
   text-decoration: none;
 }
 .catalog-tiles svg { width: 54px; height: 54px; color: var(--initial-purple); }
-.initial-page--catalog .initial-dock-center a { width: 72px; height: 72px; top: -33px; }
-.initial-page--catalog .initial-dock [aria-current] .initial-icon { fill: currentColor; stroke: var(--initial-dock); }

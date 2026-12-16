@@ -124,6 +124,8 @@
 .initial-card .initial-extra { margin-top: 9px; }
 
 .initial-dock {
+  --dock-button-size: 72px;
+  --dock-button-rise: 33px;
   position: fixed;
   inset: auto 0 0;
   z-index: 2;
@@ -134,7 +136,18 @@
   margin-inline: auto;
   padding: 0 4px env(safe-area-inset-bottom);
   border-radius: 17px 17px 0 0;
+  isolation: isolate;
+}
+
+.initial-dock::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background: var(--initial-dock);
+  mask-image: radial-gradient(circle at 50% calc(var(--dock-button-size) / 2 - var(--dock-button-rise)), transparent calc(var(--dock-button-size) / 2 + 5px), #000 calc(var(--dock-button-size) / 2 + 6px));
+  pointer-events: none;
+  content: '';
 }
 
 .initial-dock > :is(a, button) {
@@ -153,22 +166,20 @@
 }
 
 .initial-dock > [aria-current] { color: var(--initial-brown); }
-.initial-dock > [aria-current] .initial-icon--home { fill: currentColor; }
 .initial-dock-center { position: relative; }
 
 .initial-dock-center a {
   position: absolute;
-  top: -34px;
+  top: calc(-1 * var(--dock-button-rise));
   left: 50%;
   transform: translateX(-50%);
   display: grid;
   place-items: center;
-  width: 76px;
-  height: 76px;
-  border: 3px solid var(--initial-purple);
+  width: var(--dock-button-size);
+  height: var(--dock-button-size);
+  border: 2px solid var(--initial-purple);
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 0 4px var(--initial-background);
   color: #111;
 }
 
@@ -270,6 +281,6 @@
   .initial-page--dashboard .initial-week button { min-height: 40px; }
   .initial-page--dashboard .initial-week strong { font-size: 18px; }
   .initial-page--dashboard .initial-deliveries { margin-top: 5px; gap: 4px; }
-  .initial-page--fixed .initial-dock { min-height: calc(54px + env(safe-area-inset-bottom)); }
-  .initial-page--fixed .initial-dock-center a { top: -25px; width: 56px; height: 56px; }
+  .initial-dock { --dock-button-size: 56px; --dock-button-rise: 25px; min-height: calc(54px + env(safe-area-inset-bottom)); }
+  .initial-dock-center .initial-icon { width: 27px; height: 27px; }
 }
