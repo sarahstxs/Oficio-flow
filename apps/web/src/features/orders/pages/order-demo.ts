@@ -47,14 +47,20 @@ export const demoOrders = [
   discount: 23,
   extra: 4.99,
   shipping: 0,
+  deliveryMode: 'Retirada',
   total: 180.90,
 }))
 
 export type DemoOrder = (typeof demoOrders)[number]
 
+export const demoDeliveries: DemoOrder[] = [
+  { ...demoOrders[2], id: 'delivery-marina', shortDate: '11 jan - 11h', deliveryDate: '11/01/28', deliveryTime: '11h', placedAt: 'Não informado', subtotal: 157.90, discount: 0, extra: 0, shipping: 23, total: 180.90, deliveryMode: 'Entrega' },
+  { ...demoOrders[2], id: 'delivery-rodolfo', customer: 'Rodolfo Campos', quantity: 33, shortDate: '11 jan - 18h', deliveryDate: '11/01/28', deliveryTime: '18h', placedAt: 'Não informado', address: 'Não informado', distance: 'Não informada', subtotal: 1760.90, discount: 0, extra: 0, shipping: 200, total: 1960.90, deliveryMode: 'Entrega' },
+]
+
 export function useDemoOrder() {
   const { orderId } = useParams()
-  return demoOrders.find((order) => order.id === orderId)
+  return demoOrders.find((order) => order.id === orderId) ?? demoDeliveries.find((order) => order.id === orderId)
 }
 
 export function getOrderStage(order: DemoOrder): OrderStage {

@@ -25,7 +25,7 @@ function OrderDetails() {
     ['Valor dos itens:', currency.format(order.subtotal)],
     ['Desconto:', `− ${currency.format(order.discount)}`],
     ['Valor extra:', currency.format(order.extra)],
-    ['Modalidade de entrega:', 'Retirada'],
+    ['Modalidade de entrega:', order.deliveryMode],
     ['Taxa de entrega:', currency.format(order.shipping)],
     ['Status do pagamento:', stage === 'received' ? 'Pendente' : 'Parcial'],
     ['Forma de pagamento:', 'Pix'],
