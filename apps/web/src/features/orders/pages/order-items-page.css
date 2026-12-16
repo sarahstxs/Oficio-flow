@@ -1,0 +1,13 @@
+.order-page--items {
+  height: 100dvh;
+  min-height: 0;
+  overflow: clip;
+}
+
+.order-page--items .order-page-content { height: 100%; min-height: 0; }
+.order-page--items .order-page-content > .order-search { flex: none; margin: 0 1px 17px; }
+.order-page--items .order-page-header { margin-bottom: 17px; }
+.order-page--items .order-back { flex-basis: 33px; }
+.order-page--items .order-filters { margin-bottom: 20px; }
+.order-items-list.initial-scroll-list { flex: 1 1 0; gap: 11px; }
+.order-items-list .order-card p strong { color: #393838; }
