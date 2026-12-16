@@ -22,6 +22,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/login" element={<LoginPage />} />
         <Route path="/password-recovery/email" element={<PasswordRecoveryEmailPage />} />
         <Route path="/password-recovery/code" element={<PasswordRecoveryCodePage />} />
+        <Route path="/signup" element={<Navigate to="/signup/business" replace />} />
         <Route path="/signup/business" element={<SignUpBusinessPage />} />
         <Route path="/signup/account" element={<SignUpAccountPage />} />
         <Route path="/signup/preferences" element={<SignUpPreferencesPage />} />
