@@ -22,7 +22,7 @@
 .quote-finalize-fields .quote-delivery-choice { padding-inline: 5px; }
 .quote-delivery-choice button { min-height: 43px; border: 0; border-radius: 9px; background: #a3a09b; color: #fff; font-weight: 700; }
 .quote-delivery-choice [aria-pressed="true"] { background: var(--catalog-action); }
-.quote-finalize-fields textarea { min-height: 143px; resize: vertical; line-height: 1.4; }
+.quote-finalize-fields textarea { min-height: 200px; resize: vertical; line-height: 1.4; }
 .quote-finalize-fields textarea::placeholder { color: inherit; opacity: 1; }
 .quote-finalize-footer { margin-top: auto; padding: 24px 16px 30px; }
 .quote-finalize-footer button:disabled { opacity: .72; }
