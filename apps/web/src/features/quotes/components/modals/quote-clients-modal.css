@@ -1,0 +1,14 @@
+.quote-clients-sheet { height: min(600px, 100dvh); }
+.quote-clients-sheet .catalog-sheet-content { height: 100%; }
+.quote-clients-sheet .catalog-sheet-header { padding-top: 54px; }
+.quote-clients-sheet .catalog-sheet-header button { right: 13px; }
+.quote-clients-toolbar { display: grid; gap: 11px; padding: 19px 8px 0 11px; }
+.quote-clients-toolbar .quote-search { background: var(--catalog-field); }
+.quote-clients-toolbar .order-filters { justify-content: center; gap: 8px; margin: 0; }
+.quote-clients-toolbar .order-filters button { min-width: 81px; min-height: 26px; padding: 3px 9px; border: 0; border-radius: 999px; background: var(--catalog-field); color: var(--catalog-muted); font-size: 13px; font-weight: 600; }
+.quote-clients-toolbar .order-filters [aria-pressed="true"] { background: var(--catalog-purple); color: #fff; }
+.quote-clients-list { display: grid; flex: 1; align-content: start; min-height: 0; gap: 15px; margin: 18px 8px 14px 11px; overflow-y: auto; }
+.quote-clients-list p { margin: 10px 15px; color: var(--catalog-muted); font-size: 13px; }
+.quote-clients-list .quote-client-card { display: grid; align-content: center; justify-items: start; gap: 4px; min-height: 81px; padding: 11px 19px; border: 0; border-radius: 18px; background: var(--catalog-field); color: var(--catalog-ink); text-align: left; }
+.quote-client-card strong { font-size: 17px; font-weight: 800; }
+.quote-client-card span { color: var(--catalog-muted); font-size: 13px; }

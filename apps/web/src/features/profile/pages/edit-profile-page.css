@@ -1,0 +1,9 @@
+.edit-profile-page .catalog-subpage-heading { padding-top: 32px; }
+.edit-profile-page .business-fields { gap: 19px; margin: 39px 19px 0 22px; }
+.edit-profile-page .business-form-footer { padding-bottom: 21px; }
+.edit-profile-password h2 { margin: 0 0 8px; color: #262426; font-size: 13px; font-weight: 500; }
+.edit-profile-password-row { display: grid; grid-template-columns: minmax(0, 1.54fr) minmax(0, 1fr); gap: 7px; }
+.edit-profile-mask { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-height: 43px; align-self: start; padding: 8px 18px; border-radius: 9px; background: #f0f0f0; color: #95948e; font-size: 13px; }
+.edit-profile-mask svg { width: 19px; height: 19px; flex-shrink: 0; }
+.edit-profile-password-link { display: grid; place-items: center; text-decoration: none; }
+.edit-profile-password p { margin: 10px 0 0; color: var(--catalog-muted); font-size: 13px; line-height: 1.35; }

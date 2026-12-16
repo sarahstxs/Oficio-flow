@@ -1,0 +1,46 @@
+.catalog-subpage {
+  --catalog-ink: #393838;
+  --catalog-muted: #817265;
+  --catalog-brown: #503013;
+  --catalog-purple: #875eb0;
+  --catalog-action: #9d79bf;
+  --catalog-lavender: #d7c7eb;
+  --catalog-field: #f2eef6;
+  --catalog-background: #f3eff8;
+  min-height: 100dvh;
+  background: #fff;
+  color: var(--catalog-ink);
+  font-family: 'DM Sans', Arial, sans-serif;
+}
+.catalog-subpage-content {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 560px);
+  min-height: inherit;
+  margin-inline: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.catalog-subpage-heading { display: flex; align-items: center; gap: 8px; padding: 27px 14px 0; }
+.catalog-subpage-heading h1 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2; }
+.catalog-subpage-heading a { display: grid; flex: 0 0 34px; height: 44px; place-items: center; color: #111; border-radius: 6px; }
+.catalog-subpage-heading a span { width: 13px; height: 13px; border: solid currentColor; border-width: 0 0 3px 3px; border-radius: 2px; transform: rotate(45deg); }
+.catalog-subpage :is(button, input, select, textarea) { font: inherit; }
+.catalog-subpage :is(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--catalog-purple); outline-offset: 2px; }
+.catalog-subpage button:not(:disabled) { cursor: pointer; }
+.catalog-subpage .catalog-primary {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--catalog-action);
+  color: #fff;
+  box-shadow: 0 1px 5px #35214530;
+  font-size: 17px;
+  font-weight: 700;
+}
+.catalog-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--catalog-lavender) #d7d7d7;
+  overscroll-behavior: contain;
+}

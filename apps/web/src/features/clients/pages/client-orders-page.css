@@ -1,0 +1,85 @@
+.client-subpage--orders {
+  height: 100dvh;
+  min-height: 0;
+  overflow: clip;
+}
+
+.client-subpage--orders .client-subpage-content {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+}
+
+.client-subpage--orders .client-subpage-header {
+  flex: none;
+  margin-bottom: 24px;
+}
+
+.client-orders-filters {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.client-orders-filters button {
+  min-width: min(81px, 28%);
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--client-subpage-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.client-orders-filters [aria-pressed="true"] { background: var(--client-subpage-purple); color: #fff; }
+/* Reutiliza a barra roxa e o espaço lateral das listas da página inicial. */
+.client-orders-list.initial-scroll-list {
+  --initial-purple: var(--client-subpage-purple);
+  flex: 1 1 0;
+  gap: 17px;
+}
+
+.client-order-card {
+  display: grid;
+  gap: 4px;
+  min-height: 106px;
+  padding: 15px clamp(14px, 5vw, 20px) 17px;
+  border-radius: 19px;
+  background: #fff;
+}
+
+.client-order-top, .client-order-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+}
+
+.client-order-top h2 { margin: 0; font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
+.client-order-top > strong { color: var(--client-subpage-brown); font-size: 17px; font-weight: 800; white-space: nowrap; }
+.client-order-card p { margin: 0; color: var(--client-subpage-muted); font-size: 13px; }
+.client-order-status { color: #72429f; font-size: 13px; }
+.client-order-status[data-status="delivered"] { color: #287530; }
+.client-order-status[data-status="quote"] { color: #a84f56; }
+.client-order-bottom { align-items: end; }
+.client-order-bottom div p { margin-top: 3px; }
+
+.client-order-bottom button {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #77539a;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.client-order-details { display: grid; gap: 4px; margin-top: 5px; }

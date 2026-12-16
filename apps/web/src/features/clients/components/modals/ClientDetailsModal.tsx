@@ -1,0 +1,62 @@
+import { useId, useLayoutEffect, useRef } from 'react'
+import { Link } from 'react-router'
+import './client-details-modal.css'
+
+type ClientDetails = {
+  id: string
+  name: string
+  phone: string
+  email?: string
+  orders: number
+}
+
+type ClientDetailsModalProps = {
+  client: ClientDetails
+  onClose: () => void
+}
+
+export default function ClientDetailsModal({ client, onClose }: ClientDetailsModalProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
+  const orderCount = `${client.orders} ${client.orders === 1 ? 'Pedido' : 'Pedidos'}`
+
+  useLayoutEffect(() => {
+    // O diálogo nativo mantém a navegação por teclado dentro do pop-up.
+    const dialog = dialogRef.current
+    dialog?.showModal()
+    return () => dialog?.close()
+  }, [])
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="client-details-modal"
+      aria-labelledby={titleId}
+      onCancel={(event) => { event.preventDefault(); onClose() }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose() }}
+    >
+      <div className="client-details-content">
+        <button className="client-details-close" type="button" aria-label="Fechar detalhes" onClick={onClose}>
+          <span aria-hidden="true" />
+        </button>
+
+        <header className="client-details-header">
+          <div className="client-details-avatar" aria-hidden="true" />
+          <div>
+            <h2 id={titleId}>{client.name}</h2>
+            <p>{orderCount}</p>
+          </div>
+        </header>
+
+        <dl className="client-details-contact">
+          <div><dt>Telefone:</dt><dd>{client.phone || 'Não informado'}</dd></div>
+          <div><dt>E-mail:</dt><dd>{client.email || 'Não informado'}</dd></div>
+        </dl>
+        <div className="client-details-actions">
+          <Link to={`/clients/${client.id}/notes`} onClick={onClose}>Anotações</Link>
+          <Link to={`/clients/${client.id}/orders`} onClick={onClose}>Pedidos</Link>
+        </div>
+      </div>
+    </dialog>
+  )
+}

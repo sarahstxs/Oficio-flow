@@ -1,0 +1,32 @@
+.order-details-heading { display: grid; justify-items: center; gap: 7px; margin: 0 0 15px; text-align: center; }
+.order-details-heading h2 { margin: 0 0 5px; font-size: 23px; font-weight: 800; line-height: 1.25; }
+.order-details-heading strong { font-size: 13px; font-weight: 800; }
+.order-details-heading p { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--initial-muted); font-size: 13px; }
+.order-details-heading p .initial-icon { width: 17px; height: 17px; color: #6838a8; }
+
+.order-pill {
+  display: inline-block;
+  min-width: 130px;
+  padding-inline: 11px;
+  border-radius: 999px;
+  background: #dfc8f4;
+  color: #623198;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.order-pill[data-stage="completed"], .order-pill--available { background: #c2e8bb; color: #246c21; }
+.order-pill[data-stage="received"], .order-pill[data-stage="cancelled"] { background: #f3d6d6; color: #98363c; }
+
+.order-info-card { padding: 17px 15px; border-radius: 19px; background: #fff; }
+.order-info-lines { display: grid; margin: 0; font-size: 13px; line-height: 1.35; }
+.order-info-lines div { display: flex; align-items: baseline; gap: 4px 6px; }
+.order-info-lines dt { flex-shrink: 0; color: var(--initial-muted); }
+.order-info-lines dd { min-width: 0; margin: 0; font-weight: 800; overflow-wrap: anywhere; }
+.order-info-lines--top { gap: 7px; padding-bottom: 21px; }
+.order-info-lines--values { gap: 13px; padding-top: 21px; border-top: 1px solid #e7e3e6; }
+.order-info-lines--values div { justify-content: space-between; }
+.order-info-lines--values dd { text-align: right; }
+.order-details-actions { margin-inline: 8px; }
+.order-details-actions .order-action { min-height: 46px; font-size: 16px; }

@@ -1,0 +1,10 @@
+.quote-summary-list { display: grid; flex: 1; align-content: start; gap: 8px; overflow-y: auto; margin: 23px 6px 0 8px; padding-right: 6px; scrollbar-gutter: stable; }
+.quote-summary-list > p { margin: 12px; color: var(--catalog-muted); }
+.quote-summary-card { min-height: 105px; display: grid; align-content: start; gap: 3px; padding: 15px 17px 12px 19px; border-radius: 17px; background: var(--catalog-field); }
+.quote-summary-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.quote-summary-row h3 { margin: 0; font-size: 17px; font-weight: 800; }
+.quote-summary-row > strong { color: var(--catalog-brown); white-space: nowrap; font-size: 17px; font-weight: 800; }
+.quote-summary-card p { margin: 0; color: var(--catalog-muted); font-size: 13px; }
+.quote-summary-card p strong { color: var(--catalog-ink); }
+.quote-summary-row .quote-summary-edit { border: 0; padding: 0; background: transparent; color: var(--catalog-purple); font-size: 13px; font-weight: 700; text-decoration: underline; }
+.quote-summary-sheet .catalog-primary:disabled { opacity: .55; }

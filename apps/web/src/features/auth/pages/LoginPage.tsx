@@ -46,7 +46,7 @@ export default function LoginPage() {
           <button className="login-submit" type="submit">Entrar</button>
         </form>
 
-        <p className="login-signup">Ainda não tem uma conta? <Link to="/signup/account">Criar meu espaço!</Link></p>
+        <p className="login-signup">Ainda não tem uma conta? <Link to="/signup/business">Criar meu espaço!</Link></p>
         <Link className="login-home" to="/welcome/1">Voltar ao início</Link>
       </section>
     </main>
