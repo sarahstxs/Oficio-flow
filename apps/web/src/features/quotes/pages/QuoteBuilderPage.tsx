@@ -4,14 +4,16 @@ import { CatalogSubpage } from '../../catalog/components/CatalogSubpage'
 import { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import { OrderFilters } from '../../orders/pages/OrderPageLayout'
 import { matchesOrderSearch } from '../../orders/pages/order-demo'
-import { formatAmount, quoteGroups, quoteProducts, quoteTotal, useQuoteDraft, type QuoteGroup } from '../quote-draft'
+import AddQuoteProductModal from '../components/modals/AddQuoteProductModal'
+import { formatAmount, quoteGroups, quoteProducts, quoteTotal, useQuoteDraft, type QuoteGroup, type QuoteProduct } from '../quote-draft'
 import './quote-builder-page.css'
 
 export default function QuoteBuilderPage() {
-  const { draft } = useQuoteDraft()
+  const { draft, setDraft } = useQuoteDraft()
   const { state } = useLocation()
   const [group, setGroup] = useState<QuoteGroup>('items')
   const [search, setSearch] = useState('')
+  const [selectedProduct, setSelectedProduct] = useState<QuoteProduct>()
   const products = quoteProducts.filter((product) => product.group === group && matchesOrderSearch(product.name, search))
   const back = ['/dashboard', '/orders', '/calendar', '/catalog', '/clients'].includes(state?.from) ? state.from : '/dashboard'
 
@@ -27,12 +29,22 @@ export default function QuoteBuilderPage() {
       <div className="quote-product-grid" role="region" aria-label="Produtos do orçamento">
         {!products.length && <p role="status">Nenhum produto encontrado.</p>}
         {products.map((product) => (
-          <button key={product.id} type="button" className="quote-product-card">
+          <button key={product.id} type="button" className="quote-product-card" aria-haspopup="dialog" onClick={() => setSelectedProduct(product)}>
             <strong>{product.name}</strong>
             <span>Preço base: {formatAmount(product.cents)}</span>
           </button>
         ))}
       </div>
+      {selectedProduct && (
+        <AddQuoteProductModal
+          product={selectedProduct}
+          onClose={() => setSelectedProduct(undefined)}
+          onSave={(line) => {
+            setDraft((current) => ({ ...current, lines: [...current.lines, line] }))
+            setSelectedProduct(undefined)
+          }}
+        />
+      )}
       <div className="quote-total-bar">
         <p>Valor total: <strong>R$ {formatAmount(quoteTotal(draft.lines))}</strong></p>
         <button type="button" aria-label="Conferir itens do orçamento" disabled={!draft.lines.length}>
