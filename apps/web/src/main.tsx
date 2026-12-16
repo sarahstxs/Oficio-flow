@@ -8,6 +8,7 @@ import DashboardPage from './features/dashboard/pages/DashboardPage'
 import CalendarPage from './features/calendar/pages/CalendarPage'
 import CatalogPage from './features/catalog/pages/CatalogPage'
 import ProductsPage from './features/catalog/pages/ProductsPage'
+import EditProductPage from './features/catalog/pages/EditProductPage'
 import OrderStatusPage from './features/orders/pages/OrderStatusPage'
 import OrderItemDetailsPage from './features/orders/pages/OrderItemDetailsPage'
 import OrderItemsPage from './features/orders/pages/OrderItemsPage'
@@ -46,6 +47,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/calendar" element={<CalendarPage />} />
         <Route path="/catalog" element={<CatalogPage />} />
         <Route path="/catalog/products" element={<ProductsPage />} />
+        <Route path="/catalog/products/:productId" element={<EditProductPage />} />
         <Route path="/clients" element={<ClientsPage />}>
           <Route path="new" element={<CreateClientPage />} />
           <Route path=":clientId/notes" element={<ClientNotesPage />} />
