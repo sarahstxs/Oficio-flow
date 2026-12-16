@@ -6,6 +6,7 @@ import AddProductExtraModal from '../components/modals/AddProductExtraModal'
 import ProductExtraDetailsModal from '../components/modals/ProductExtraDetailsModal'
 import AvailableProductTypesModal from '../components/modals/AvailableProductTypesModal'
 import AddProductTypeModal from '../components/modals/AddProductTypeModal'
+import ProductTypeDetailsModal from '../components/modals/ProductTypeDetailsModal'
 import { readCatalogValue, saveCatalogValue } from '../components/catalog-storage'
 import { catalogProducts } from './catalog-products'
 import { initialProductSettings, type ProductOption, type ProductSettings } from './product-settings'
@@ -30,6 +31,7 @@ function ProductEditor({ product }: { product: (typeof catalogProducts)[number] 
   const [editingExtra, setEditingExtra] = useState<ProductOption>()
   const [showTypes, setShowTypes] = useState(false)
   const [addingType, setAddingType] = useState(false)
+  const [editingType, setEditingType] = useState<ProductOption>()
 
   function update<K extends keyof ProductSettings>(field: K, value: ProductSettings[K]) {
     setSettings((current) => ({ ...current, [field]: value }))
@@ -98,13 +100,30 @@ function ProductEditor({ product }: { product: (typeof catalogProducts)[number] 
           }}
         />
       )}
-      {showTypes && <AvailableProductTypesModal entries={settings.types} onClose={() => setShowTypes(false)} onAdd={() => setAddingType(true)} />}
+      {showTypes && (
+        <AvailableProductTypesModal
+          entries={settings.types}
+          onClose={() => setShowTypes(false)}
+          onAdd={() => setAddingType(true)}
+          onEdit={setEditingType}
+        />
+      )}
       {addingType && (
         <AddProductTypeModal
           onClose={() => setAddingType(false)}
           onSave={(entry) => {
             update('types', [...settings.types, entry])
             setAddingType(false)
+          }}
+        />
+      )}
+      {editingType && (
+        <ProductTypeDetailsModal
+          entry={editingType}
+          onClose={() => setEditingType(undefined)}
+          onSave={(entry) => {
+            update('types', settings.types.map((type) => type.id === entry.id ? entry : type))
+            setEditingType(undefined)
           }}
         />
       )}
