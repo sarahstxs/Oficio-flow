@@ -1,0 +1,19 @@
+.quote-address { background: #f2eef6; }
+.quote-address .catalog-subpage-heading { padding: 31px 15px 0; gap: 10px; }
+.quote-address .catalog-subpage-heading h1 { font-size: clamp(20px, 6.25vw, 24px); }
+.quote-address-form { display: flex; flex: 1; flex-direction: column; }
+.quote-address-fields { display: grid; gap: 21px; margin: 22px 21px 0 26px; }
+.quote-address-field { display: grid; gap: 7px; min-width: 0; color: #262426; font-size: 14px; }
+.quote-address-field input { width: 100%; min-width: 0; min-height: 46px; padding: 9px 19px; border: 0; border-radius: 9px; background: #fff; color: var(--catalog-ink); font-size: 14px; }
+.quote-address-field input::placeholder { color: var(--catalog-muted); opacity: 1; }
+.quote-address-city { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 10px; }
+.quote-freight-card { margin-top: 5px; padding: 12px 13px 11px; border-radius: 9px; background: #fff; font-size: 14px; color: var(--catalog-muted); }
+.quote-freight-card h2 { margin: 0 0 13px; color: var(--catalog-ink); font-size: 14px; font-weight: 800; text-align: center; }
+.quote-freight-card dl { display: grid; gap: 5px; margin: 4px 0 0; }
+.quote-freight-card dl div, .quote-freight-distance { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.quote-freight-card dd { margin: 0; color: var(--catalog-ink); font-weight: 800; }
+.quote-address .quote-freight-distance input { width: 94px; min-height: 25px; padding: 2px 5px; border: 0; border-radius: 5px; background: var(--catalog-field); color: var(--catalog-ink); font-weight: 700; text-align: right; }
+.quote-freight-card p { margin: 6px 0 0; font-size: 12px; }
+.quote-address-footer { margin-top: auto; padding: 26px 16px 27px; }
+.quote-address-footer button { min-height: 48px; }
+.quote-address-footer button:disabled { opacity: .72; }

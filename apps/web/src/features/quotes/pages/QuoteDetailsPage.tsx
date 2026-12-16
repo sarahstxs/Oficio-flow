@@ -5,6 +5,7 @@ import { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import { currency } from '../../orders/pages/order-demo'
 import { quoteItemsSubtotal, quoteTotal, useQuoteDraft } from '../quote-draft'
 import { downloadQuoteImage } from '../quote-image'
+import { formatQuoteAddress } from '../quote-freight'
 import './quote-details-page.css'
 
 export default function QuoteDetailsPage() {
@@ -13,7 +14,10 @@ export default function QuoteDetailsPage() {
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>()
 
   if (!draft.lines.length) return <Navigate to="/quotes/new" replace state={state} />
-  if (!draft.client || !draft.id || !draft.finalizedAt || !draft.payment || !draft.date || !draft.time) return <Navigate to="/quotes/finalize" replace state={state} />
+  if (!draft.client || !draft.payment || !draft.date || !draft.time) return <Navigate to="/quotes/finalize" replace state={state} />
+  const freight = draft.delivery === 'Entrega' ? draft.freight : undefined
+  if (draft.delivery === 'Entrega' && !freight) return <Navigate to="/quotes/address" replace state={state} />
+  if (!draft.id || !draft.finalizedAt) return <Navigate to="/quotes/finalize" replace state={state} />
 
   const storageKey = `oficio:saved-quote:${draft.id}`
   const subtotal = quoteItemsSubtotal(draft.lines)
@@ -21,17 +25,17 @@ export default function QuoteDetailsPage() {
   const isDelivery = draft.delivery === 'Entrega'
   const scheduling = `${draft.date.split('-').reverse().join('/')} | ${draft.time.replace(':', 'h')}`
   const createdAt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(draft.finalizedAt))
-  const address = isDelivery ? 'A combinar' : 'Retirada no local'
+  const address = freight ? formatQuoteAddress(freight.address) : 'Retirada no local'
   const facts = [
     ['Quantidade de itens:', String(draft.lines.length)],
     ['Valor dos itens:', currency.format(subtotal / 100)],
     ['Desconto:', currency.format(0)],
     ['Valor extra:', currency.format((total - subtotal) / 100)],
     ['Modalidade de entrega:', draft.delivery],
-    ['Taxa de entrega:', isDelivery ? 'A combinar' : currency.format(0)],
+    ['Taxa de entrega:', currency.format((freight?.totalCents ?? 0) / 100)],
     ['Status do pagamento:', 'Pendente'],
     ['Forma de pagamento:', draft.payment],
-    ['Valor total do pedido:', currency.format(total / 100) + (isDelivery ? ' + frete' : '')],
+    ['Valor total do pedido:', currency.format((total + (freight?.totalCents ?? 0)) / 100)],
   ]
 
   async function generateImage() {
@@ -59,7 +63,7 @@ export default function QuoteDetailsPage() {
           <h1>{draft.client.name}</h1>
           <span>{isDelivery ? 'A ser entregue' : 'Retirada'}</span>
           <strong>{scheduling}</strong>
-          <p><InitialIcon name="pin" /> {address}</p>
+          <p><InitialIcon name="pin" /> {freight ? `${(freight.oneWayKm * 2).toLocaleString('pt-BR', { maximumFractionDigits: 3 })} km ida e volta` : address}</p>
         </header>
         <section className="quote-details-card" aria-label="Dados do orçamento">
           <dl className="quote-details-top">

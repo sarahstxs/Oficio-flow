@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router'
 import { CatalogSubpage } from '../../catalog/components/CatalogSubpage'
 import { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import QuoteClientsModal from '../components/modals/QuoteClientsModal'
-import { useQuoteDraft, type QuoteDraft } from '../quote-draft'
+import { canFinalizeQuote, finalizeQuoteDraft, useQuoteDraft, type QuoteDraft } from '../quote-draft'
 import './finalize-quote-page.css'
 
 export default function FinalizeQuotePage() {
@@ -20,11 +20,13 @@ export default function FinalizeQuotePage() {
 
   function finalize(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!draft.client) return
+    if (!canFinalizeQuote(draft)) return
+    if (draft.delivery === 'Entrega') {
+      navigate('/quotes/address', { state })
+      return
+    }
 
-    const id = draft.id ?? crypto.randomUUID()
-    const finalizedAt = draft.finalizedAt ?? new Date().toISOString()
-    setDraft((current) => ({ ...current, id, finalizedAt }))
+    setDraft(finalizeQuoteDraft)
     navigate('/quotes/details', { state })
   }
 

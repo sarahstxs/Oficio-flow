@@ -1,6 +1,7 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { Outlet, useOutletContext } from 'react-router'
 import type { Client } from '../clients/pages/client-pages'
+import type { QuoteFreight } from './quote-freight'
 
 export const quoteGroups = [
   { value: 'items', label: 'Itens' },
@@ -18,6 +19,7 @@ export type QuoteDraft = {
   client?: Client
   payment: string
   delivery: 'Entrega' | 'Retirada'
+  freight?: QuoteFreight
   date: string
   time: string
   notes: string
@@ -57,6 +59,19 @@ export function quoteTotal(lines: QuoteLine[]) {
 
 export function quoteItemsSubtotal(lines: QuoteLine[]) {
   return lines.reduce((sum, line) => sum + Math.round(line.product.cents * line.quantity), 0)
+}
+
+export function canFinalizeQuote(draft: QuoteDraft) {
+  return Boolean(draft.lines.length && draft.client && draft.payment && draft.date && draft.time)
+}
+
+export function finalizeQuoteDraft(draft: QuoteDraft): QuoteDraft {
+  return {
+    ...draft,
+    id: draft.id ?? crypto.randomUUID(),
+    finalizedAt: draft.finalizedAt ?? new Date().toISOString(),
+    freight: draft.delivery === 'Entrega' ? draft.freight : undefined,
+  }
 }
 
 export function minimumQuantity(product: QuoteProduct) {
