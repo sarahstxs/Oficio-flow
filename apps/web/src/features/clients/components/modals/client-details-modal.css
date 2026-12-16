@@ -105,7 +105,7 @@ body:has(.client-details-modal[open]) { overflow: hidden; }
   margin-top: clamp(24px, 10vw, 56px);
 }
 
-.client-details-actions :is(button, a) {
+.client-details-actions a {
   display: grid;
   place-items: center;
   text-decoration: none;
@@ -119,13 +119,4 @@ body:has(.client-details-modal[open]) { overflow: hidden; }
   font-weight: 700;
 }
 
-.client-details-actions button + button { background: var(--initial-brown); }
-
-.client-details-summary {
-  display: grid;
-  justify-items: start;
-  gap: 10px;
-  margin-top: 24px;
-}
-
-.client-details-summary p { color: var(--initial-muted); }
+.client-details-actions a + a { background: var(--initial-brown); }

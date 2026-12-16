@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import './client-details-modal.css'
 
@@ -15,12 +15,9 @@ type ClientDetailsModalProps = {
   onClose: () => void
 }
 
-type DetailView = 'overview' | 'orders'
-
 export default function ClientDetailsModal({ client, onClose }: ClientDetailsModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
-  const [view, setView] = useState<DetailView>('overview')
   const orderCount = `${client.orders} ${client.orders === 1 ? 'Pedido' : 'Pedidos'}`
 
   useLayoutEffect(() => {
@@ -51,24 +48,14 @@ export default function ClientDetailsModal({ client, onClose }: ClientDetailsMod
           </div>
         </header>
 
-        {view === 'overview' ? (
-          <>
-            <dl className="client-details-contact">
-              <div><dt>Telefone:</dt><dd>{client.phone}</dd></div>
-              <div><dt>E-mail:</dt><dd>{client.email || 'Não informado'}</dd></div>
-            </dl>
-            <div className="client-details-actions">
-              <Link to={`/clients/${client.id}/notes`} onClick={onClose}>Anotações</Link>
-              <button type="button" onClick={() => setView('orders')}>Pedidos</button>
-            </div>
-          </>
-        ) : (
-          <section className="client-details-summary" aria-live="polite">
-            <h3>Pedidos</h3>
-            <p>Total registrado: {orderCount.toLocaleLowerCase('pt-BR')}.</p>
-            <button className="initial-details" type="button" onClick={() => setView('overview')}>Voltar aos detalhes</button>
-          </section>
-        )}
+        <dl className="client-details-contact">
+          <div><dt>Telefone:</dt><dd>{client.phone}</dd></div>
+          <div><dt>E-mail:</dt><dd>{client.email || 'Não informado'}</dd></div>
+        </dl>
+        <div className="client-details-actions">
+          <Link to={`/clients/${client.id}/notes`} onClick={onClose}>Anotações</Link>
+          <Link to={`/clients/${client.id}/orders`} onClick={onClose}>Pedidos</Link>
+        </div>
       </div>
     </dialog>
   )
