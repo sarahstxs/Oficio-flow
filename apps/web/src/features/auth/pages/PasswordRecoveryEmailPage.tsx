@@ -39,7 +39,7 @@ export default function PasswordRecoveryEmailPage() {
           <button className="recovery-submit" type="submit">Enviar código</button>
         </form>
 
-        <p className="recovery-signup">Ainda não tem uma conta? <Link to="/signup/account">Criar meu espaço!</Link></p>
+        <p className="recovery-signup">Ainda não tem uma conta? <Link to="/signup/business">Criar meu espaço!</Link></p>
         <Link className="recovery-back" to="/login">Voltar ao login</Link>
       </section>
     </main>
