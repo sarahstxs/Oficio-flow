@@ -3,9 +3,10 @@ import { useParams } from 'react-router'
 import { CatalogSubpage } from '../components/CatalogSubpage'
 import { ProductOptionsList } from '../components/ProductOptionsList'
 import AddProductExtraModal from '../components/modals/AddProductExtraModal'
+import ProductExtraDetailsModal from '../components/modals/ProductExtraDetailsModal'
 import { readCatalogValue, saveCatalogValue } from '../components/catalog-storage'
 import { catalogProducts } from './catalog-products'
-import { initialProductSettings, type ProductSettings } from './product-settings'
+import { initialProductSettings, type ProductOption, type ProductSettings } from './product-settings'
 import './edit-product-page.css'
 
 export default function EditProductPage() {
@@ -24,6 +25,7 @@ function ProductEditor({ product }: { product: (typeof catalogProducts)[number] 
   const [settings, setSettings] = useState(() => readCatalogValue(storageKey, initialProductSettings(product.name)))
   const [message, setMessage] = useState('')
   const [addingExtra, setAddingExtra] = useState(false)
+  const [editingExtra, setEditingExtra] = useState<ProductOption>()
 
   function update<K extends keyof ProductSettings>(field: K, value: ProductSettings[K]) {
     setSettings((current) => ({ ...current, [field]: value }))
@@ -60,7 +62,7 @@ function ProductEditor({ product }: { product: (typeof catalogProducts)[number] 
         <section className="catalog-extras" aria-labelledby="catalog-extras-title">
           <h2 id="catalog-extras-title">Extras disponíveis</h2>
           <div className="catalog-options catalog-scroll">
-            <ProductOptionsList entries={settings.extras} addLabel="Adicionar extra" onAdd={() => setAddingExtra(true)} />
+            <ProductOptionsList entries={settings.extras} addLabel="Adicionar extra" onAdd={() => setAddingExtra(true)} onEdit={setEditingExtra} />
           </div>
         </section>
         <label className="catalog-description">
@@ -79,6 +81,16 @@ function ProductEditor({ product }: { product: (typeof catalogProducts)[number] 
           onSave={(entry) => {
             update('extras', [...settings.extras, entry])
             setAddingExtra(false)
+          }}
+        />
+      )}
+      {editingExtra && (
+        <ProductExtraDetailsModal
+          entry={editingExtra}
+          onClose={() => setEditingExtra(undefined)}
+          onSave={(entry) => {
+            update('extras', settings.extras.map((extra) => extra.id === entry.id ? entry : extra))
+            setEditingExtra(undefined)
           }}
         />
       )}
