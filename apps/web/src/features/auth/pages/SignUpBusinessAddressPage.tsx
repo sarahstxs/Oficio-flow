@@ -11,7 +11,7 @@ export default function SignUpBusinessAddressPage() {
     navigate('/signup/complete')
   }
   return (
-    <main className="signup-page signup-page--address"><section className="signup-panel" aria-labelledby="signup-address-title">
+    <main className="signup-page"><section className="signup-panel" aria-labelledby="signup-address-title">
       <Brand /><Progress currentStep={4} />
       <header className="signup-heading"><h1 id="signup-address-title">Endereço do negócio</h1><p>Digite seu endereço para calcularmos os fretes da sua casa, você poderá reajustar tudo nas configurações</p></header>
       <form className="signup-form" onSubmit={handleSubmit}>

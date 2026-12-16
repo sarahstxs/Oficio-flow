@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { Link } from 'react-router'
 import './sign-up.css'
@@ -34,11 +35,15 @@ export default function SignUpBusinessPage() {
 }
 
 export function Brand() {
+  useLayoutEffect(() => {
+    // Cada etapa começa no topo, mesmo quando a anterior precisou de rolagem.
+    window.scrollTo(0, 0)
+  }, [])
   return <Link className="signup-brand" to="/welcome/1" aria-label="Ofício, voltar ao início"><img src="/images/oficio-logo.png" alt="Ofício — Seu negócio com mais leveza" /></Link>
 }
 
 export function Progress({ currentStep }: { currentStep: number }) {
-  return <div className="signup-progress" aria-label={`Etapa ${currentStep} de 5`}>{[1, 2, 3, 4, 5].map((step) => <span key={step} className={step === currentStep ? 'is-active' : ''} />)}</div>
+  return <div className="signup-progress" role="img" aria-label={`Etapa ${currentStep} de 5`}>{[1, 2, 3, 4, 5].map((step) => <span key={step} className={step === currentStep ? 'is-active' : ''} />)}</div>
 }
 
 export function Field({ label, name, placeholder, type = 'text', required = false }: { label: string; name: string; placeholder: string; type?: string; required?: boolean }) {
