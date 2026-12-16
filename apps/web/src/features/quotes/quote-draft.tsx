@@ -91,6 +91,10 @@ function readDraft(): QuoteDraft {
   }
 }
 
+export function quoteOrigin(from: unknown) {
+  return typeof from === 'string' && ['/dashboard', '/orders', '/calendar', '/catalog', '/clients'].includes(from) ? from : '/dashboard'
+}
+
 export function QuoteDraftLayout() {
   const [draft, setDraft] = useState(readDraft)
 
@@ -102,9 +106,18 @@ export function QuoteDraftLayout() {
     }
   }, [draft])
 
-  return <Outlet context={{ draft, setDraft }} />
+  function clearDraft() {
+    setDraft(emptyDraft)
+    try {
+      sessionStorage.removeItem(draftKey)
+    } catch {
+      // O rascunho em memória já foi limpo.
+    }
+  }
+
+  return <Outlet context={{ draft, setDraft, clearDraft }} />
 }
 
 export function useQuoteDraft() {
-  return useOutletContext<{ draft: QuoteDraft; setDraft: Dispatch<SetStateAction<QuoteDraft>> }>()
+  return useOutletContext<{ draft: QuoteDraft; setDraft: Dispatch<SetStateAction<QuoteDraft>>; clearDraft: () => void }>()
 }

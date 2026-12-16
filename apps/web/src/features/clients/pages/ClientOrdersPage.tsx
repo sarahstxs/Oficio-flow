@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router'
 import { ClientPageLayout, useSelectedClient } from './client-pages'
 import './client-orders-page.css'
 
@@ -30,12 +31,11 @@ const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: '
 export default function ClientOrdersPage() {
   const client = useSelectedClient()
   const [filter, setFilter] = useState<Filter>('all')
-  const [expandedOrder, setExpandedOrder] = useState<number>()
+  const { pathname } = useLocation()
   const listRef = useRef<HTMLDivElement>(null)
 
   function chooseFilter(value: Filter) {
     setFilter(value)
-    setExpandedOrder(undefined)
     listRef.current?.scrollTo(0, 0)
   }
 
@@ -65,16 +65,8 @@ export default function ClientOrdersPage() {
                     <strong className="client-order-status" data-status={order.status}>{statusLabels[order.status]}</strong>
                     {!order.showDelivery && <p>Frete: {currency.format(23)}</p>}
                   </div>
-                  <button type="button" aria-expanded={expandedOrder === order.id} onClick={() => setExpandedOrder(expandedOrder === order.id ? undefined : order.id)}>
-                    {expandedOrder === order.id ? 'Ocultar detalhes' : 'Ver detalhes'}
-                  </button>
+                  <Link to={`/orders/${order.id}`} state={{ back: pathname }}>Ver detalhes</Link>
                 </div>
-                {expandedOrder === order.id && (
-                  <div className="client-order-details">
-                    <p>{order.showDelivery ? `Frete: ${currency.format(23)}` : '12 itens – 11 jan – 11h'}</p>
-                    <p>Subtotal dos itens: {currency.format(157.90)}</p>
-                  </div>
-                )}
               </article>
             ))}
           </div>
