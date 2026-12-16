@@ -1,0 +1,66 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router'
+import './initial-page.css'
+
+const iconPaths = {
+  profile: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 20a8 8 0 0 1 16 0',
+  calendar: 'M3 5h18v16H3zM7 2v6m10-6v6M3 10h18m-13 4h.1m4 0h.1m4 0h.1m-8.2 3h.1m4 0h.1m4 0h.1',
+  agenda: 'M3 5h18v16H3zM7 2v6m10-6v6M3 9h18',
+  clients: 'M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM6 19v-2a6 4 0 0 1 12 0v2ZM2 19v-2a4 3 0 0 1 2-2.6M22 19v-2a4 3 0 0 0-2-2.6M5 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm16 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z',
+  home: 'M1 11 12 1l11 10-2 2-2-2v11h-5v-7h-4v7H5V11l-2 2z',
+  orders: 'M5 3h15v18H5zM9 3v18M4 7h3m-3 5h3m-3 5h3m10-14v6',
+  catalog: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM7 12h.2m4.8 0h.2m4.8 0h.2',
+  plus: 'M4 12h16M12 4v16',
+  search: 'M16.5 10a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Zm-2 5 6 6',
+}
+
+export function InitialIcon({ name }: { name: keyof typeof iconPaths }) {
+  return (
+    <svg className="initial-icon" viewBox="0 0 24 24" fill={name === 'home' ? 'currentColor' : 'none'} stroke={name === 'home' ? 'none' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={iconPaths[name]} />
+    </svg>
+  )
+}
+
+export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'clients'; children: ReactNode }) {
+  return (
+    <div className="initial-page">
+      <main className="initial-content">
+        <header className="initial-header">
+          <div>
+            <p>QUARTA-FEIRA, 14 DE JANEIRO</p>
+            <h1>Bom dia, Sarah</h1>
+          </div>
+          <button className="initial-profile" type="button" aria-label="Perfil" disabled>
+            <InitialIcon name="profile" />
+          </button>
+        </header>
+
+        <nav className="initial-overview" aria-label="Visão geral">
+          <Link className="initial-tile" to="/dashboard" aria-current={tab === 'week' ? 'page' : undefined}>
+            <strong>Minha<br />semana</strong>
+            <InitialIcon name="calendar" />
+            <span>4 entregas</span>
+          </Link>
+          <Link className="initial-tile" to="/clients" aria-current={tab === 'clients' ? 'page' : undefined}>
+            <strong>Clientes</strong>
+            <InitialIcon name="clients" />
+            <span>44 Clientes</span>
+          </Link>
+        </nav>
+
+        {children}
+      </main>
+
+      <nav className="initial-dock" aria-label="Menu principal">
+        <Link to="/dashboard" aria-current="true"><InitialIcon name="home" />Início</Link>
+        <button type="button" disabled><InitialIcon name="orders" />Pedidos</button>
+        <div className="initial-dock-center">
+          <Link to="/clients?new=1" aria-label="Adicionar cliente"><InitialIcon name="plus" /></Link>
+        </div>
+        <button type="button" disabled><InitialIcon name="agenda" />Agenda</button>
+        <button type="button" disabled><InitialIcon name="catalog" />Catálogo</button>
+      </nav>
+    </div>
+  )
+}
