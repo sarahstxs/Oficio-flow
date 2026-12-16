@@ -153,6 +153,7 @@
 }
 
 .initial-dock > [aria-current] { color: var(--initial-brown); }
+.initial-dock > [aria-current] .initial-icon--home { fill: currentColor; }
 .initial-dock-center { position: relative; }
 
 .initial-dock-center a {
