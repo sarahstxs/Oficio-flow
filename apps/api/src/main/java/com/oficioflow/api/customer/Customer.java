@@ -32,6 +32,9 @@ public class Customer extends AuditedEntity {
     @Column(name = "email", length = 254)
     private String email;
 
+    @Column(name = "is_active", nullable = false)
+    private boolean active = true;
+
     @Column(name = "notes", columnDefinition = "text")
     private String notes;
 }
