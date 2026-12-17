@@ -45,8 +45,8 @@ class CustomerService {
                 and (locate(:search, lower(c.customerName)) > 0
                     or locate(:search, lower(coalesce(c.email, ''))) > 0
                     or locate(:search, coalesce(c.phone, '')) > 0
-                    or (:digits <> '' and locate(:digits, function('regexp_replace',
-                        coalesce(c.phone, ''), '[^0-9]', '', 'g')) > 0))
+                    or (:digits <> '' and locate(:digits, cast(function('regexp_replace',
+                        coalesce(c.phone, ''), '[^0-9]', '', 'g') as String) > 0))
                 """ + (active == null ? "" : " and c.active = :active");
         String q = search.strip().toLowerCase(Locale.ROOT);
         String digits = q.matches("[0-9()+. -]+") ? q.replaceAll("[^0-9]", "") : "";
