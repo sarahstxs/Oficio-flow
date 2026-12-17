@@ -7,6 +7,7 @@ export type QuoteAddress = {
   city: string
   state: string
   number: string
+  complement?: string
 }
 
 export type QuoteFreight = {
@@ -31,5 +32,6 @@ export function calculateFreight(roundTripKm: number, rateCents: number) {
 }
 
 export function formatQuoteAddress(address: QuoteAddress) {
-  return `${address.street}, ${address.number} - ${address.district}, ${address.city} - ${address.state}, ${address.zip}`
+  const street = [address.street, address.number, address.complement].filter(Boolean).join(', ')
+  return `${street} - ${address.district}, ${address.city} - ${address.state}, ${address.zip}`
 }

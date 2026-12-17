@@ -70,7 +70,11 @@ export default function FinalizeQuotePage() {
         <QuoteClientsModal
           onClose={() => setChoosingClient(false)}
           onSelect={(client) => {
-            update('client', client)
+            setDraft((current) => ({
+              ...current,
+              client: { id: client.id, name: client.name },
+              freight: current.client?.id === client.id ? current.freight : undefined,
+            }))
             setChoosingClient(false)
           }}
         />

@@ -1,6 +1,6 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { Outlet, useOutletContext } from 'react-router'
-import type { Client } from '../clients/pages/client-pages'
+import type { CustomerSummary } from '../clients/customer-api'
 import type { QuoteFreight } from './quote-freight'
 
 export const quoteGroups = [
@@ -16,7 +16,7 @@ export type QuoteDraft = {
   lines: QuoteLine[]
   id?: string
   finalizedAt?: string
-  client?: Client
+  client?: Pick<CustomerSummary, 'id' | 'name'>
   payment: string
   delivery: 'Entrega' | 'Retirada'
   freight?: QuoteFreight

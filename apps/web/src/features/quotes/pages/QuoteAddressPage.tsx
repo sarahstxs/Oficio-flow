@@ -3,6 +3,8 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { CatalogSubpage } from '../../catalog/components/CatalogSubpage'
 import { readCatalogValue } from '../../catalog/components/catalog-storage'
 import { currency } from '../../orders/pages/order-demo'
+import { customerPath, useCustomerData, type CustomerAddress } from '../../clients/customer-api'
+import { CustomerFeedback } from '../../clients/pages/client-pages'
 import { canFinalizeQuote, finalizeQuoteDraft, useQuoteDraft } from '../quote-draft'
 import { calculateFreight, readFreightRate } from '../quote-freight'
 import { measureQuoteRoute, normalizeCep, type QuoteRoute } from '../quote-route'
@@ -13,8 +15,20 @@ export default function QuoteAddressPage() {
   const navigate = useNavigate()
   const { state } = useLocation()
   const [rateCents] = useState(() => draft.freight?.rateCents ?? readFreightRate())
-  const address = draft.freight?.address
-  const [zip, setZip] = useState(address?.zip ?? '')
+  const [selectedAddressId, setSelectedAddressId] = useState('')
+  const customerId = draft.client?.id
+  const addresses = useCustomerData<CustomerAddress[]>(customerId && /^\d+$/.test(customerId)
+    ? customerPath(customerId) + '/addresses' : undefined)
+  const savedAddress = addresses.data?.find((entry) => entry.id === selectedAddressId)
+  const address = savedAddress ? {
+    street: savedAddress.street,
+    district: savedAddress.district ?? '',
+    city: savedAddress.city,
+    state: savedAddress.stateCode ?? '',
+    number: savedAddress.streetNumber ?? '',
+    complement: savedAddress.addressLine2 ?? '',
+  } : draft.freight?.address
+  const [zip, setZip] = useState(draft.freight?.address.zip ?? '')
   const [origin] = useState(() => normalizeCep(readCatalogValue<{ zip?: string }>('oficio:business:address', {}).zip ?? ''))
   const [attempt, setAttempt] = useState(0)
   const [lookup, setLookup] = useState<{ cep: string; attempt: number } & ({ route: QuoteRoute } | { error: string })>()
@@ -70,6 +84,7 @@ export default function QuoteAddressPage() {
         city,
         state: field('state').toUpperCase(),
         number,
+        complement: field('complement'),
       },
       ...route,
       rateCents,
@@ -82,7 +97,28 @@ export default function QuoteAddressPage() {
   return (
     <CatalogSubpage title="Endereço do pedido" back="/quotes/finalize" backState={state} className="quote-address">
       <form className="quote-address-form" onSubmit={submit}>
-        <div className="quote-address-fields">
+        {addresses.error && <CustomerFeedback {...addresses} />}
+        {addresses.data && addresses.data.length > 0 && (
+          <label className="quote-address-field">
+            Endereço salvo
+            <select value={selectedAddressId} onChange={(event) => {
+              const id = event.target.value
+              const selected = addresses.data?.find((entry) => entry.id === id)
+              const nextZip = selected?.postalCode ?? (id ? '' : draft.freight?.address.zip ?? '')
+              setSelectedAddressId(id)
+              setZip(nextZip)
+              if (normalizeCep(nextZip) !== cep) setLookup(undefined)
+            }}>
+              <option value="">Preencher manualmente</option>
+              {addresses.data.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.label ? `${entry.label} · ` : ''}{entry.street}, {entry.streetNumber}{entry.isDefault && ' (padrão)'}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <div className="quote-address-fields" key={selectedAddressId}>
           <AddressField label="CEP" name="zip" autoComplete="postal-code" inputMode="numeric" pattern="[0-9]{5}-?[0-9]{3}" maxLength={9} value={zip} onChange={(event) => { setZip(event.target.value); if (normalizeCep(event.target.value) !== cep) setLookup(undefined) }} placeholder="70501-900" />
           <AddressField label="Rua" name="street" autoComplete="address-line1" defaultValue={address?.street} placeholder="Rua da Graça" />
           <AddressField label="Bairro" name="district" autoComplete="address-level3" defaultValue={address?.district} placeholder="Embu das Artes" />
@@ -91,6 +127,7 @@ export default function QuoteAddressPage() {
             <AddressField label="Estado" name="state" autoComplete="address-level1" pattern="[A-Za-z]{2}" maxLength={2} defaultValue={address?.state} placeholder="SP" />
           </div>
           <AddressField label="Número" name="number" defaultValue={address?.number} placeholder="123" />
+          <label className="quote-address-field">Complemento (opcional)<input name="complement" defaultValue={address?.complement} maxLength={120} /></label>
           <section className="quote-freight-card" aria-labelledby="quote-freight-heading">
             <h2 id="quote-freight-heading">Informações sobre frete</h2>
             <dl>

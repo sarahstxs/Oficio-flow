@@ -1,33 +1,30 @@
 import { useLayoutEffect, type ReactNode } from 'react'
-import { Link, useOutletContext, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
+import { customerPath, useCustomerData, type Customer } from '../customer-api'
 import './client-pages.css'
-
-export type Client = {
-  id: string
-  name: string
-  phone: string
-  email?: string
-  initialNotes?: string
-  orders: number
-  active: boolean
-}
-
-export type NewClient = Pick<Client, 'name' | 'phone' | 'email' | 'initialNotes'>
-
-export type ClientOutlet = {
-  clients: Client[]
-  addClient: (client: NewClient) => boolean
-}
 
 export function useSelectedClient() {
   const { clientId } = useParams()
-  const { clients } = useOutletContext<ClientOutlet>()
-  return clients.find((client) => client.id === clientId)
+  return useCustomerData<Customer>(clientId ? customerPath(clientId) : undefined)
+}
+
+export function CustomerFeedback({ loading, error, reload, empty }: {
+  loading: boolean
+  error?: string
+  reload: () => void
+  empty?: string
+}) {
+  if (loading) return <p className="client-subpage-empty" role="status">Carregando…</p>
+  if (error) return (
+    <p className="client-subpage-empty" role="alert">
+      {error} <button type="button" onClick={reload}>Tentar novamente</button>
+    </p>
+  )
+  return empty ? <p className="client-subpage-empty" role="status">{empty}</p> : null
 }
 
 export function ClientPageLayout({ title, variant, children }: { title: string; variant: 'notes' | 'orders' | 'create'; children: ReactNode }) {
   useLayoutEffect(() => {
-    // As páginas de detalhes começam no topo ao sair da lista de clientes.
     window.scrollTo(0, 0)
   }, [variant])
 

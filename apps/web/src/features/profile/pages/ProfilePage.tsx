@@ -1,5 +1,5 @@
 import { readCatalogValue } from '../../catalog/components/catalog-storage'
-import { readCreatedClients, sampleClients } from '../../clients/pages/client-directory'
+import { useCustomerData, type CustomerPage, type CustomerSummary } from '../../clients/customer-api'
 import { demoOrders } from '../../orders/pages/order-demo'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
@@ -15,6 +15,7 @@ export default function ProfilePage() {
   const navigate = useNavigate()
   const { profile: { user, business } } = useAccountProfile()
   const [quotes, setQuotes] = useState<number>()
+  const customers = useCustomerData<CustomerPage<CustomerSummary>>('/customers?size=1')
   const [statsError, setStatsError] = useState('')
   const [logoutError, setLogoutError] = useState('')
   const [pending, setPending] = useState(false)
@@ -62,9 +63,10 @@ export default function ProfilePage() {
       <dl className="profile-totals">
         <div><dt>Orçamentos</dt><dd>{quotes ?? '—'}</dd></div>
         <div><dt>Pedidos</dt><dd>{demoOrders.length}</dd></div>
-        <div><dt>Clientes</dt><dd>{sampleClients.length + readCreatedClients().length}</dd></div>
+        <div><dt>Clientes</dt><dd>{customers.data?.totalElements ?? '—'}</dd></div>
       </dl>
       {statsError && <p role="alert">{statsError}</p>}
+      {customers.error && <p role="alert">{customers.error} <button type="button" onClick={customers.reload}>Tentar novamente</button></p>}
       <section className="profile-business" aria-labelledby="profile-business-title">
         <h2 id="profile-business-title">Informações gerais</h2>
         <dl>{info.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || '—'}</dd></div>)}</dl>

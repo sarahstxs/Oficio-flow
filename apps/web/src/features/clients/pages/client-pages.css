@@ -98,3 +98,75 @@
 @media (min-width: 600px) {
   .client-subpage-content { padding-inline: 24px; }
 }
+
+.client-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 4px;
+  font-size: 13px;
+}
+
+.client-pagination button,
+.client-addresses button,
+.client-subpage-empty button {
+  border: 1px solid #9874b9;
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: #fff;
+  color: #43250f;
+}
+
+.client-pagination button:disabled,
+.client-subpage button:disabled {
+  opacity: .55;
+}
+
+.client-addresses {
+  display: grid;
+  gap: 12px;
+  padding-inline: 16px;
+}
+
+.client-addresses h2 {
+  font-size: 16px;
+}
+
+.client-addresses .client-address-add {
+  min-height: 44px;
+  background: #9874b9;
+  color: #fff;
+  font-weight: 700;
+}
+
+.client-create-fields select,
+.client-orders-filters select,
+.quote-address-field select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #dbc9ea;
+  border-radius: 8px;
+  background: #fff;
+  color: #43250f;
+  font: inherit;
+}
+
+.client-create-fields .client-address-default {
+  display: flex;
+  align-items: center;
+}
+
+.client-create-fields .client-address-default input {
+  width: auto;
+  accent-color: #9874b9;
+}
+
+.client-address-footer button + button {
+  margin-top: 8px;
+  border: 1px solid #9874b9;
+  background: #fff;
+  color: #43250f;
+}

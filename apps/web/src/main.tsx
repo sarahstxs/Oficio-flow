@@ -27,6 +27,7 @@ import QuoteAddressPage from './features/quotes/pages/QuoteAddressPage'
 import QuoteDetailsPage from './features/quotes/pages/QuoteDetailsPage'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import LoginPage from './features/auth/pages/LoginPage'
+import ClientAddressesPage from './features/clients/pages/ClientAddressesPage'
 import PasswordRecoveryCodePage from './features/auth/pages/PasswordRecoveryCodePage'
 import PasswordRecoveryEmailPage from './features/auth/pages/PasswordRecoveryEmailPage'
 import SignUpAccountPage from './features/auth/pages/SignUpAccountPage'
@@ -70,6 +71,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route path="new" element={<CreateClientPage />} />
           <Route path=":clientId/notes" element={<ClientNotesPage />} />
           <Route path=":clientId/orders" element={<ClientOrdersPage />} />
+          <Route path=":clientId/edit" element={<CreateClientPage />} />
+          <Route path=":clientId/addresses" element={<ClientAddressesPage />} />
         </Route>
         <Route path="/orders" element={<OrdersPage />} />
         <Route path="/orders/:orderId" element={<OrderDetailsPage />} />

@@ -1,10 +1,19 @@
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router'
+import CustomerOrderDetails from './CustomerOrderDetails'
 import { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import { OrderPageLayout } from './OrderPageLayout'
 import { currency, getOrderStage, orderBadge, useDemoOrder } from './order-demo'
 import './order-details-page.css'
 
 export default function OrderDetailsPage() {
+  const { orderId } = useParams()
+  const [search] = useSearchParams()
+  const customerId = search.get('customerId')
+  if (customerId && orderId) return <CustomerOrderDetails customerId={customerId} orderId={orderId} />
+  return <DemoOrderDetails />
+}
+
+function DemoOrderDetails() {
   const order = useDemoOrder()
   const { state } = useLocation()
   const source = state?.back
