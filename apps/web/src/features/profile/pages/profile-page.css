@@ -20,7 +20,19 @@
 
 .profile-logout {
   display: block;
-  margin: 12px auto 0;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 8px 16px;
+  border: 1px solid var(--catalog-brown);
+  border-radius: 9px;
+  background: transparent;
   color: var(--catalog-brown);
-  text-decoration: underline;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
+
+.profile-logout:hover:not(:disabled) { background: #f5efea; }
+.profile-logout:focus-visible { outline: 2px solid var(--catalog-brown); outline-offset: 3px; }
+.profile-logout:disabled { opacity: .6; cursor: wait; }
