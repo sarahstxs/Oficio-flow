@@ -1,12 +1,13 @@
+import { authError, authRequest } from '../auth-api'
 import { useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import './password-recovery.css'
 
 type RecoveryLocationState = { email?: string }
 
 export default function PasswordRecoveryCodePage() {
   const location = useLocation()
-  const email = (location.state as RecoveryLocationState | null)?.email || 'seuemail@gmail.com'
+  const email = (location.state as RecoveryLocationState | null)?.email
   const [digits, setDigits] = useState(['', '', '', ''])
   const [resent, setResent] = useState(false)
   const inputs = useRef<Array<HTMLInputElement | null>>([])
@@ -22,10 +23,56 @@ export default function PasswordRecoveryCodePage() {
     if (event.key === 'Backspace' && !digits[index] && index > 0) inputs.current[index - 1]?.focus()
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    // A validação e a redefinição final serão conectadas à API posteriormente.
-    event.preventDefault()
+  const navigate = useNavigate()
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+  const [resetToken, setResetToken] = useState('')
+
+  async function submit(work: () => Promise<void>) {
+    if (pending) return
+    setPending(true)
+    setError('')
+    try {
+      await work()
+    } catch (error) {
+      setError(authError(error))
+    } finally {
+      setPending(false)
+    }
   }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    void submit(async () => {
+      const result = await authRequest<{ resetToken: string }>('/auth/password-reset/verify', 'POST', { email, code: digits.join('') })
+      setResetToken(result.resetToken)
+    })
+  }
+
+  function handleReset(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    const newPassword = String(data.get('newPassword') ?? '')
+    if (newPassword !== data.get('confirmPassword')) {
+      setError('As senhas precisam ser iguais.')
+      return
+    }
+    void submit(async () => {
+      await authRequest('/auth/password-reset/confirm', 'POST', { resetToken, newPassword })
+      navigate('/login', { replace: true, state: { notice: 'Senha atualizada. Entre com a nova senha.' } })
+    })
+  }
+
+  function resend() {
+    setResent(false)
+    void submit(async () => {
+      await authRequest('/auth/password-reset/requests', 'POST', { email })
+      setDigits(['', '', '', ''])
+      setResent(true)
+    })
+  }
+
+  if (!email) return <Navigate to="/password-recovery/email" replace />
 
   return (
     <main className="recovery-page">
@@ -35,11 +82,20 @@ export default function PasswordRecoveryCodePage() {
         </Link>
 
         <header className="recovery-heading recovery-heading--code">
-          <h1 id="recovery-code-title">Digite o código que foi enviado para o seu e-mail</h1>
+          <h1 id="recovery-code-title">{resetToken ? "Crie uma nova senha" : "Digite o código enviado por e-mail"}</h1>
           <p>Se existe uma conta com o endereço de e-mail <strong>{email}</strong>, enviamos um código de recuperação para você</p>
         </header>
 
-        <form className="recovery-code-form" onSubmit={handleSubmit}>
+        {error && <p role="alert">{error}</p>}
+        {resetToken ? (
+          <form className="recovery-form" onSubmit={handleReset}>
+            <label htmlFor="new-password">Nova senha</label>
+            <input id="new-password" name="newPassword" type="password" autoComplete="new-password" minLength={8} maxLength={72} required />
+            <label htmlFor="confirm-new-password">Confirme a nova senha</label>
+            <input id="confirm-new-password" name="confirmPassword" type="password" autoComplete="new-password" minLength={8} maxLength={72} required />
+            <button className="recovery-submit" type="submit" disabled={pending}>Salvar senha</button>
+          </form>
+        ) : <form className="recovery-code-form" onSubmit={handleSubmit}>
           <div className="recovery-code-inputs" role="group" aria-label="Código de recuperação com quatro dígitos">
             {digits.map((digit, index) => (
               <input
@@ -59,12 +115,11 @@ export default function PasswordRecoveryCodePage() {
 
           <p className="recovery-resend">
             Não recebeu o código?<br />
-            <button type="button" onClick={() => setResent(true)}>Reenviar código</button>
+            <button type="button" onClick={resend} disabled={pending}>Reenviar código</button>
           </p>
           {resent && <p className="recovery-status" role="status">Se a conta existir, enviaremos um novo código.</p>}
-          <button className="recovery-submit recovery-submit--code" type="submit">Redefinir senha</button>
-        </form>
-
+          <button className="recovery-submit recovery-submit--code" type="submit" disabled={pending}>Verificar código</button>
+        </form>}
         <Link className="recovery-back" to="/password-recovery/email">Voltar</Link>
       </section>
     </main>

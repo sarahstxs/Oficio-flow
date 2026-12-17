@@ -1,3 +1,5 @@
+import { authError, authRequest } from '../auth-api'
+import { useLocation } from 'react-router'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import './login-page.css'
@@ -6,10 +8,25 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const navigate = useNavigate()
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const { state } = useLocation()
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    // O login do protótipo será substituído pela autenticação da API.
-    navigate('/dashboard', { replace: true })
+    if (pending) return
+    const data = new FormData(event.currentTarget)
+    setPending(true)
+    setError('')
+    try {
+      await authRequest('/auth/login', 'POST', { email: String(data.get('email')).trim(), password: data.get('password') })
+      const target = state?.returnTo
+      navigate(typeof target === 'string' && /^\/(?![\/\\])/.test(target) ? target : '/dashboard', { replace: true })
+    } catch (error) {
+      setError(authError(error))
+    } finally {
+      setPending(false)
+    }
   }
 
   return (
@@ -45,7 +62,9 @@ export default function LoginPage() {
           </div>
 
           <div className="login-recovery"><Link to="/password-recovery/email">Esqueceu a senha?</Link></div>
-          <button className="login-submit" type="submit">Entrar</button>
+          {typeof state?.notice === "string" && <p role="status">{state.notice}</p>}
+{error && <p role="alert">{error}</p>}
+<button className="login-submit" type="submit" disabled={pending}>{pending ? "Entrando…" : "Entrar"}</button>
         </form>
 
         <p className="login-signup">Ainda não tem uma conta? <Link to="/signup/business">Criar meu espaço!</Link></p>
