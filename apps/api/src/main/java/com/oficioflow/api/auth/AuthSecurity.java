@@ -2,6 +2,9 @@ package com.oficioflow.api.auth;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.parameters.Parameter;
+import io.swagger.v3.oas.models.media.StringSchema;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -106,6 +109,18 @@ class AuthSecurity {
         executor.setThreadNamePrefix("auth-mail-");
         executor.setRejectedExecutionHandler(new ThreadPoolExecutor.AbortPolicy());
         return executor;
+    }
+
+    @Bean
+    OpenApiCustomizer documentCsrfHeader() {
+        return api -> api.getPaths().values().forEach(path -> path.readOperationsMap().forEach((method, operation) -> {
+            switch (method) {
+                case POST, PUT, PATCH, DELETE -> operation.addParametersItem(new Parameter()
+                        .in("header").name("X-XSRF-TOKEN").schema(new StringSchema())
+                        .description("Se o Swagger não enviar automaticamente, cole o token de GET /api/v1/auth/csrf."));
+                default -> { }
+            }
+        }));
     }
 
     @Bean

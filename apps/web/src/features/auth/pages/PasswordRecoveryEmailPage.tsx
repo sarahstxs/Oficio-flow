@@ -1,3 +1,4 @@
+import { authError, authRequest } from '../auth-api'
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import './password-recovery.css'
@@ -9,14 +10,21 @@ export default function PasswordRecoveryEmailPage() {
   const [notice, setNotice] = useState('')
   const navigate = useNavigate()
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    // A solicitação real de recuperação será conectada à API posteriormente.
+  const [pending, setPending] = useState(false)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (fromProfile) {
-      setNotice('O envio do código de alteração de senha ainda está indisponível.')
-      return
+    if (pending) return
+    setNotice('')
+    setPending(true)
+    try {
+      await authRequest('/auth/password-reset/requests', 'POST', { email: email.trim() })
+      navigate('/password-recovery/code', { state: { email: email.trim() } })
+    } catch (error) {
+      setNotice(authError(error))
+    } finally {
+      setPending(false)
     }
-    navigate('/password-recovery/code', { state: { email } })
   }
 
   return (
@@ -43,8 +51,8 @@ export default function PasswordRecoveryEmailPage() {
             onChange={(event) => { setEmail(event.target.value); setNotice('') }}
             required
           />
-          <button className="recovery-submit" type="submit">Enviar código</button>
-          {notice && <p className="recovery-status" role="status">{notice}</p>}
+          <button className="recovery-submit" type="submit" disabled={pending}>Enviar código</button>
+          {notice && <p className="recovery-status" role="alert">{notice}</p>}
         </form>
 
         {!fromProfile && <p className="recovery-signup">Ainda não tem uma conta? <Link to="/signup/business">Criar meu espaço!</Link></p>}

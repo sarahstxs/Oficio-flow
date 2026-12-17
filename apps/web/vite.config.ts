@@ -1,10 +1,16 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-export default defineConfig({
-  plugins: [
+export default defineConfig(({ mode }) => {
+  const { OFICIO_API_PROXY_TARGET = 'http://localhost:8080' } = loadEnv(mode, '.', 'OFICIO_')
+  const proxy = { '/api': { target: OFICIO_API_PROXY_TARGET, changeOrigin: true } }
+
+  return {
+    server: { proxy },
+    preview: { proxy },
+    plugins: [
     react(),
     tailwindcss(),
     VitePWA({
@@ -26,8 +32,10 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
       },
     }),
-  ],
+    ],
+  }
 })

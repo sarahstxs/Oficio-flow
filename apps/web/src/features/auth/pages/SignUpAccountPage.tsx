@@ -1,3 +1,5 @@
+import { Navigate } from 'react-router'
+import { formValue, signupDraft } from '../signup-draft'
 import { useState, type FormEvent } from 'react'
 import { useNavigate, Link } from 'react-router'
 import { Brand, Field, Progress } from './SignUpBusinessPage'
@@ -5,19 +7,32 @@ import './sign-up.css'
 
 export default function SignUpAccountPage() {
   const navigate = useNavigate()
+  const [error, setError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    // Os dados serão enviados para a API quando o fluxo de cadastro estiver integrado.
     event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    const password = String(data.get('password') ?? '')
+    if (!password.trim() || password.length < 8 || new TextEncoder().encode(password).length > 72) {
+      setError('Use uma senha com pelo menos 8 caracteres e até 72 bytes.')
+      return
+    }
+    if (password !== data.get('confirmPassword')) {
+      setError('As senhas precisam ser iguais.')
+      return
+    }
+    signupDraft.account = { fullName: formValue(data, 'fullName'), email: formValue(data, 'email'), password }
     navigate('/signup/preferences')
   }
+  if (!signupDraft.business) return <Navigate to="/signup/business" replace />
+
   return (
     <main className="signup-page"><section className="signup-panel" aria-labelledby="signup-account-title">
       <Brand /><Progress currentStep={2} />
       <header className="signup-heading"><h1 id="signup-account-title">Crie seu acesso seguro</h1><p>Você usará esses dados para entrar no Ofício</p></header>
       <form className="signup-form" onSubmit={handleSubmit}>
-        <Field label="Seu nome completo" name="fullName" placeholder="Como podemos chamar você?" required />
-        <Field label="E-mail" name="email" placeholder="seuemail@gmail.com" type="email" required />
+        <Field label="Seu nome completo" name="fullName" defaultValue={signupDraft.account?.fullName} placeholder="Como podemos chamar você?" required />
+        <Field label="E-mail" name="email" defaultValue={signupDraft.account?.email} placeholder="seuemail@gmail.com" type="email" required />
         <div className="signup-field">
           <label htmlFor="password">Senha</label>
           <div className="signup-input-wrap">
@@ -44,6 +59,7 @@ export default function SignUpAccountPage() {
           </div>
         </div>
         <Field label="Confirmar senha" name="confirmPassword" placeholder="Digite a senha novamente" type="password" required />
+        {error && <p role="alert">{error}</p>}
         <button className="signup-primary" type="submit">Continuar</button>
       </form>
       <Link className="signup-bottom-link" to="/signup/business">Voltar</Link>

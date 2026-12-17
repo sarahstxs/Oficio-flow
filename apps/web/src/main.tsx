@@ -1,3 +1,5 @@
+import { SignupScope } from './features/auth/signup-draft'
+import RequireSession from './features/auth/RequireSession'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import ClientsPage from './features/clients/pages/ClientsPage'
@@ -44,14 +46,17 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/password-recovery/email" element={<PasswordRecoveryEmailPage />} />
         <Route path="/password-recovery/code" element={<PasswordRecoveryCodePage />} />
         <Route path="/signup" element={<Navigate to="/signup/business" replace />} />
+        <Route element={<SignupScope />}>
         <Route path="/signup/business" element={<SignUpBusinessPage />} />
         <Route path="/signup/account" element={<SignUpAccountPage />} />
         <Route path="/signup/preferences" element={<SignUpPreferencesPage />} />
         <Route path="/signup/business-address" element={<SignUpBusinessAddressPage />} />
         <Route path="/signup/complete" element={<SignUpCompletePage />} />
+        </Route>
         <Route path="/welcome/1" element={<WelcomePage1 />} />
         <Route path="/welcome/2" element={<WelcomePage2 />} />
         <Route path="/welcome/3" element={<WelcomePage3 />} />
+        <Route element={<RequireSession />}>
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/calendar" element={<CalendarPage />} />
         <Route path="/profile" element={<ProfilePage />} />
@@ -76,6 +81,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route path="finalize" element={<FinalizeQuotePage />} />
           <Route path="address" element={<QuoteAddressPage />} />
           <Route path="details" element={<QuoteDetailsPage />} />
+        </Route>
         </Route>
         <Route path="*" element={<Navigate to="/welcome/1" replace />} />
       </Routes>
