@@ -1,3 +1,6 @@
+import { readCatalogValue } from '../../catalog/components/catalog-storage'
+import { readCreatedClients, sampleClients } from '../../clients/pages/client-directory'
+import { demoOrders } from '../../orders/pages/order-demo'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { authError, authRequest } from '../../auth/auth-api'
@@ -38,11 +41,15 @@ export default function ProfilePage() {
     }
   }
 
+  const address = readCatalogValue<{ street: string; number: string; district: string; city: string; state: string; zip: string } | null>(
+    'oficio:business:address', null,
+  )
   const info = [
-    ['Nome do negócio', business.businessName],
-    ['Telefone do negócio', business.phone],
-    ['E-mail comercial', business.contactEmail],
-    ['Instagram', business.instagramHandle],
+    ['Nome do negócio:', business.businessName],
+    ['Telefone do negócio:', business.phone],
+    ['E-mail comercial:', business.contactEmail],
+    ['Instagram:', business.instagramHandle],
+    ['Endereço:', address ? [address.street, address.number, address.district, address.city, address.state, address.zip].filter(Boolean).join(', ') : null],
   ]
 
   return (
@@ -53,7 +60,9 @@ export default function ProfilePage() {
         <p>{user.email}</p>
       </section>
       <dl className="profile-totals">
-        <div><dt>Orçamentos publicados</dt><dd>{quotes ?? '—'}</dd></div>
+        <div><dt>Orçamentos</dt><dd>{quotes ?? '—'}</dd></div>
+        <div><dt>Pedidos</dt><dd>{demoOrders.length}</dd></div>
+        <div><dt>Clientes</dt><dd>{sampleClients.length + readCreatedClients().length}</dd></div>
       </dl>
       {statsError && <p role="alert">{statsError}</p>}
       <section className="profile-business" aria-labelledby="profile-business-title">
@@ -62,7 +71,7 @@ export default function ProfilePage() {
       </section>
       <div className="profile-footer">
         <Link to="/profile/edit" state={state} className="catalog-primary profile-edit-link">Editar perfil</Link>
-        <button className="catalog-primary profile-edit-link" type="button" onClick={logout} disabled={pending}>Sair</button>
+        <button className="profile-logout" type="button" onClick={logout} disabled={pending}>Sair</button>
         {logoutError && <p role="alert">{logoutError}</p>}
       </div>
     </CatalogSubpage>

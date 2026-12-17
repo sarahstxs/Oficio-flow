@@ -1,5 +1,6 @@
+import './pages/login-page.css'
 import { createContext, useContext, useEffect, useState } from 'react'
-import { Navigate, Outlet, useLocation } from 'react-router'
+import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { ApiError, authError, authRequest, type Profile } from './auth-api'
 
 const ProfileContext = createContext<{ profile: Profile; refresh: () => Promise<void> } | null>(null)
@@ -39,7 +40,22 @@ export default function RequireSession() {
   }
 
   if (profile === null) return <Navigate to="/login" replace state={{ returnTo: route + location.search }} />
-  if (error) return <main><p role="alert">{error}</p><button onClick={() => { setError(''); setRetry(retry + 1) }}>Tentar novamente</button></main>
-  if (!profile) return <main><p role="status">Verificando sua sessão…</p></main>
+  if (error || !profile) {
+    return (
+      <main className="login-page">
+        <section className="login-panel">
+          <Link className="login-brand" to="/welcome/1"><img src="/images/oficio-logo.png" alt="Ofício" /></Link>
+          <header className="login-heading"><h1>{error ? 'Conexão indisponível' : 'Verificando sessão'}</h1></header>
+          {error ? (
+            <div className="login-form">
+              <p role="alert">{error}</p>
+              <button className="login-submit" type="button" onClick={() => { setError(''); setRetry((value) => value + 1) }}>Tentar novamente</button>
+              <Link className="login-home" to="/login">Voltar ao login</Link>
+            </div>
+          ) : <p role="status">Carregando…</p>}
+        </section>
+      </main>
+    )
+  }
   return <ProfileContext.Provider value={{ profile, refresh }}><Outlet /></ProfileContext.Provider>
 }

@@ -63,26 +63,41 @@ export default function EditProfilePage() {
   return (
     <CatalogSubpage title="Editar perfil" back="/profile" backState={state} className="edit-profile-page">
       <form className="business-form" onSubmit={save}>
+        <div className="business-fields">
         <BusinessField label="E-mail pessoal" name="email" type="email" autoComplete="email"
           value={email} onChange={(event) => setEmail(event.target.value)} required />
         <BusinessField label="Nome da usuária" name="fullName" autoComplete="name" defaultValue={user.fullName} maxLength={160} required />
         {changingEmail && <BusinessField label="Senha atual para confirmar a troca de e-mail" name="currentPassword"
           type="password" autoComplete="current-password" required />}
-        <button className="catalog-primary" type="submit" disabled={pending}>Atualizar perfil</button>
+<section className="edit-profile-password" aria-labelledby="edit-profile-password-title">
+              <h2 id="edit-profile-password-title">Senha</h2>
+              <div className="edit-profile-password-row">
+                <div className="edit-profile-mask" aria-hidden="true">
+                  <span>************</span>
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm2 0h6V7a3 3 0 0 0-6 0zm3 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z" /></svg>
+                </div>
+                <Link to="/password-recovery/email" state={{ profileEmail: user.email, profileBackState: state }} className="catalog-primary edit-profile-password-link" aria-label="Alterar senha">
+                  Alterar
+                </Link>
+              </div>
+              <p>Para alterar sua senha, lhe enviaremos um c├│digo por e-mail</p>
+            </section>
+        </div>
+        <div className="business-form-footer">
+          {notice && <p role="status">{notice}</p>}
+          {error && <p role="alert">{error}</p>}
+          <button className="catalog-primary" type="submit" disabled={pending}>Atualizar perfil</button>
+        </div>
       </form>
       {pendingEmail && (
         <form className="business-form" onSubmit={confirm}>
+          <div className="business-fields">
           <BusinessField label={`Token enviado para ${pendingEmail}`} name="token" autoComplete="one-time-code" required />
-          <button className="catalog-primary" type="submit" disabled={pending}>Confirmar e-mail</button>
+          </div>
+          <div className="business-form-footer"><button className="catalog-primary" type="submit" disabled={pending}>Confirmar e-mail</button></div>
         </form>
       )}
-      {notice && <p role="status">{notice}</p>}
-      {error && <p role="alert">{error}</p>}
-      <section className="edit-profile-password" aria-labelledby="edit-profile-password-title">
-        <h2 id="edit-profile-password-title">Senha</h2>
-        <Link to="/password-recovery/email" state={{ profileEmail: user.email, profileBackState: state }}
-          className="catalog-primary edit-profile-password-link">Alterar senha</Link>
-      </section>
+
     </CatalogSubpage>
   )
 }
