@@ -26,3 +26,29 @@
   overflow-wrap: anywhere;
   text-decoration: none;
 }
+
+.catalog-management {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  overflow-y: auto;
+  padding: 12px;
+  max-height: calc(100dvh - 128px);
+}
+.catalog-management .catalog-product-grid { margin: 0; max-height: none; }
+.catalog-management details {
+  border: 1px solid #ded4e7;
+  border-radius: 12px;
+  padding: 12px;
+}
+.catalog-management summary { cursor: pointer; font-weight: 700; }
+.catalog-management form, .catalog-management label, .catalog-filters { display: grid; gap: 6px; }
+.catalog-management form { margin-top: 10px; }
+.catalog-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.catalog-management input:not([type="checkbox"]), .catalog-management select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ded4e7;
+  border-radius: 8px;
+}
+.catalog-management label:has([type="checkbox"]) { display: block; }

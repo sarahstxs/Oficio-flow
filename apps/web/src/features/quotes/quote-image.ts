@@ -1,5 +1,5 @@
 import { currency } from '../orders/pages/order-demo'
-import { lineTotal, productExtras, type QuoteDraft } from './quote-draft'
+import { lineTotal, selectedExtras, type QuoteDraft } from './quote-draft'
 
 export async function downloadQuoteImage(draft: QuoteDraft, facts: string[][], scheduling: string) {
   const canvas = document.createElement('canvas')
@@ -14,7 +14,7 @@ export async function downloadQuoteImage(draft: QuoteDraft, facts: string[][], s
     { text: draft.client?.name ?? '', heading: true },
     { text: scheduling },
     ...draft.lines.flatMap((line) => {
-      const extras = productExtras.filter(({ id }) => line.extras.includes(id)).map(({ label }) => label)
+      const extras = selectedExtras(line).map(({ label }) => label)
       const options = [line.flavor, ...extras, line.description].filter(Boolean).join(' · ')
       return [
         { text: `${line.product.name} × ${line.quantity} — ${currency.format(lineTotal(line) / 100)}`, heading: true },
