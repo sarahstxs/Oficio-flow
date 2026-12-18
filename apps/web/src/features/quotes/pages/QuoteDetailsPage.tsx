@@ -5,11 +5,13 @@ import { ordersApi, PricingChanged, quoteWithPreview, type QuotePreview } from '
 import { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import { currency } from '../../orders/pages/order-demo'
 import { canFinalizeQuote, quoteOrigin, useQuoteDraft } from '../quote-draft'
+import { useAccountProfile } from '../../auth/RequireSession'
 import { downloadQuoteImage } from '../quote-image'
 import { formatQuoteAddress } from '../quote-freight'
 import './quote-details-page.css'
 
 export default function QuoteDetailsPage() {
+  const { profile: { business } } = useAccountProfile()
   const { draft, clearDraft } = useQuoteDraft()
   const navigate = useNavigate()
   const { state } = useLocation()
@@ -17,6 +19,7 @@ export default function QuoteDetailsPage() {
 
   const [preview, setPreview] = useState<QuotePreview>()
   const [saving, setSaving] = useState(false)
+  const [image, setImage] = useState<{ blob: Blob; token: string }>()
 
   useEffect(() => {
     if (!canFinalizeQuote(draft) || (draft.delivery === 'Entrega' && !draft.freight)) return
@@ -57,7 +60,8 @@ export default function QuoteDetailsPage() {
   async function generateImage() {
     if (!preview) return
     try {
-      await downloadQuoteImage(quoteWithPreview(draft, preview), [['Endereço:', address], ...facts], scheduling)
+      const blob = await downloadQuoteImage(quoteWithPreview(draft, preview), [['Endereço:', address], ...facts], scheduling, business.logoUrl)
+      setImage({ blob, token: preview.pricingToken })
       setNotice({ text: 'Imagem do orçamento gerada.' })
     } catch {
       setNotice({ text: 'Não foi possível gerar a imagem.', error: true })
@@ -69,7 +73,15 @@ export default function QuoteDetailsPage() {
     setSaving(true)
     setNotice(undefined)
     try {
-      await ordersApi.publish(draft, draft.id, preview.pricingToken)
+      const saved = await ordersApi.publish(draft, draft.id, preview.pricingToken)
+      if (image?.token === preview.pricingToken) {
+        try {
+          await ordersApi.uploadImage(saved.id, image.blob)
+        } catch (reason) {
+          setNotice({ text: `Orçamento salvo. O PNG não foi armazenado: ${authError(reason)}`, error: true })
+          return
+        }
+      }
       clearDraft()
       navigate(quoteOrigin(state?.from), { replace: true })
     } catch (reason) {

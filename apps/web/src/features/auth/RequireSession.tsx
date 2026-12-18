@@ -1,9 +1,9 @@
 import './pages/login-page.css'
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { ApiError, authError, authRequest, type Profile } from './auth-api'
 
-const ProfileContext = createContext<{ profile: Profile; refresh: () => Promise<void> } | null>(null)
+const ProfileContext = createContext<{ profile: Profile; updateUser: (user: Profile['user']) => void } | null>(null)
 
 export function useAccountProfile() {
   const value = useContext(ProfileContext)
@@ -17,11 +17,17 @@ export default function RequireSession() {
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
   const route = location.pathname
+  const profileRevision = useRef(0)
 
   useEffect(() => {
     const controller = new AbortController()
+    const revision = profileRevision.current
     authRequest<Profile>('/me', 'GET', undefined, controller.signal)
-      .then(setProfile)
+      .then((nextProfile) => {
+        if (controller.signal.aborted) return
+        setError('')
+        if (revision === profileRevision.current) setProfile(nextProfile)
+      })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
         if (error instanceof ApiError && error.status === 401) setProfile(null)
@@ -30,17 +36,13 @@ export default function RequireSession() {
     return () => controller.abort()
   }, [route, retry])
 
-  async function refresh() {
-    try {
-      setProfile(await authRequest<Profile>('/me'))
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) setProfile(null)
-      throw error
-    }
+  function updateUser(user: Profile['user']) {
+    profileRevision.current += 1
+    setProfile((current) => current && { ...current, user })
   }
 
   if (profile === null) return <Navigate to="/login" replace state={{ returnTo: route + location.search }} />
-  if (error || !profile) {
+  if (!profile) {
     return (
       <main className="login-page">
         <section className="login-panel">
@@ -57,5 +59,5 @@ export default function RequireSession() {
       </main>
     )
   }
-  return <ProfileContext.Provider value={{ profile, refresh }}><Outlet /></ProfileContext.Provider>
+  return <ProfileContext.Provider value={{ profile, updateUser }}><Outlet /></ProfileContext.Provider>
 }

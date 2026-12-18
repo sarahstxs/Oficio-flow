@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useLocation, useParams, useSearchParams } from 'react-router'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { authError } from '../../auth/auth-api'
 import { orderStatuses, type OrderStatus } from '../../clients/customer-api'
 import { ordersApi, paymentLabels, type OrderDetails, type PaymentMethod } from '../orders-api'
@@ -88,6 +88,19 @@ function OrderDetailsContent({ id }: { id: string }) {
     }
   }
 
+  async function downloadImage() {
+    setBusy(true)
+    setNotice('')
+    try {
+      const image = await ordersApi.image(id)
+      window.location.assign(image.downloadUrl)
+    } catch (reason) {
+      setNotice(authError(reason))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   if (!order) return <p className="order-empty" role={notice ? 'alert' : 'status'}>{notice || 'Carregando pedido…'}</p>
   const { deliveryAddress, paymentSummary } = order
   const address = deliveryAddress ? [deliveryAddress.street, deliveryAddress.streetNumber, deliveryAddress.addressLine2,
@@ -119,10 +132,12 @@ function OrderDetailsContent({ id }: { id: string }) {
           {fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>
         {order.customerNotes && <p>{order.customerNotes}</p>}
+        <button type="button" className="order-action" disabled={busy} onClick={() => void downloadImage()}>Baixar PNG</button>
       </section>
       {!!order.items.length && (
         <section className="order-info-card">
           <h2>Itens</h2>
+          <Link className="order-link" to={`/orders/${encodeURIComponent(id)}/items`}>Ver todos os itens</Link>
           <dl className="order-info-lines order-info-lines--values">
             {order.items.map((item) => (
               <div key={item.id}>

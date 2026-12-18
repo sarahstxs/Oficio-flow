@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
 import { authError, authRequest } from '../../auth/auth-api'
+import { usePostalAddress } from '../../business/use-postal-address'
 import { customerPath, useCustomerData, type CustomerAddress } from '../customer-api'
 import { ClientPageLayout, CustomerFeedback } from './client-pages'
 import './create-client-page.css'
@@ -51,6 +52,20 @@ function AddressForm({ path, address, onCancel, onSaved }: {
 }) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const { field, postalCode, status } = usePostalAddress({
+    zip: address?.postalCode ?? '',
+    street: address?.street ?? '',
+    district: address?.district ?? '',
+    city: address?.city ?? '',
+    state: address?.stateCode ?? '',
+  })
+  const lookupFields = {
+    postalCode,
+    street: field('street'),
+    district: field('district'),
+    city: field('city'),
+    stateCode: field('state'),
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -73,9 +88,18 @@ function AddressForm({ path, address, onCancel, onSaved }: {
   return (
     <form className="client-create-form" onSubmit={save}>
       <div className="client-create-fields">
-        {fields.map(({ name, label, ...input }) => (
-          <label key={name}>{label}<input name={name} defaultValue={address?.[name] ?? ''} {...input} /></label>
-        ))}
+        {fields.map(({ name, label, ...input }) => {
+          const bindings = name in lookupFields
+            ? lookupFields[name as keyof typeof lookupFields]
+            : { defaultValue: address?.[name] ?? '' }
+          return (
+            <label key={name}>
+              {label}
+              <input name={name} {...input} {...bindings} aria-describedby={name === 'postalCode' ? 'client-postal-status' : undefined} />
+              {name === 'postalCode' && <span id="client-postal-status" role="status">{status}</span>}
+            </label>
+          )
+        })}
         <label className="client-address-default">
           <input type="checkbox" name="isDefault" defaultChecked={address?.isDefault} /> Usar como endereço padrão
         </label>

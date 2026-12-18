@@ -1,53 +1,44 @@
 import { useParams } from 'react-router'
+import { useCustomerData } from '../../clients/customer-api'
+import { CustomerFeedback } from '../../clients/pages/client-pages'
+import type { OrderDetails } from '../orders-api'
 import { OrderPageLayout } from './OrderPageLayout'
-import { currency, useDemoOrder } from './order-demo'
-import { demoItems, type DemoItem } from './order-items-demo'
+import { currency } from './order-demo'
 import './order-details-page.css'
 import './order-item-details-page.css'
 
 export default function OrderItemDetailsPage() {
-  const order = useDemoOrder()
-  const { itemId } = useParams()
-  const item = order && demoItems.find((entry) => entry.id === itemId)
+  const { orderId, itemId } = useParams()
+  const base = orderId ? `/orders/${encodeURIComponent(orderId)}/items` : '/orders'
+  const result = useCustomerData<OrderDetails['items'][number]>(orderId && itemId ? base + '/' + encodeURIComponent(itemId) : undefined)
+  const item = result.data
 
   return (
-    <OrderPageLayout title="Item do pedido" back={order ? `/orders/${order.id}/items` : '/orders'}>
-      {item ? <ItemDetails item={item} /> : <p className="order-empty">Item não encontrado.</p>}
-    </OrderPageLayout>
-  )
-}
-
-function ItemDetails({ item }: { item: DemoItem }) {
-  const facts = [
-    ['Categoria:', item.category],
-    ['Unidade:', item.unit],
-    ['Preço base', currency.format(item.unitPrice)],
-    ['Valor extra:', currency.format(item.extraValue)],
-  ]
-
-  return (
-    <>
-      <div className="order-details-heading order-item-heading">
-        <h2>{item.name}</h2>
-        <span className="order-pill order-pill--available">Produto disponível</span>
-      </div>
-      <article className="order-info-card order-item-info">
-        <dl className="order-info-lines order-item-facts">
-          {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-        </dl>
-        {item.extras.length > 0 && (
-          <section className="order-item-section" aria-labelledby="order-item-extras">
-            <h3 id="order-item-extras">Itens extras</h3>
+    <OrderPageLayout title="Item do pedido" back={base}>
+      {!item ? <CustomerFeedback {...result} /> : (
+        <>
+          <div className="order-details-heading order-item-heading">
+            <h2>{item.name}</h2>
+            {item.variantName && <p>{item.variantName}</p>}
+          </div>
+          <article className="order-info-card order-item-info">
             <dl className="order-info-lines order-item-facts">
-              {item.extras.map((extra) => <div key={extra.name}><dt>{extra.name}</dt><dd>+ {currency.format(extra.price)}</dd></div>)}
+              <div><dt>Quantidade</dt><dd>{Number(item.quantity)} {item.unit.abbreviation}</dd></div>
+              <div><dt>Valor unitário</dt><dd>{currency.format(Number(item.unitPrice))}</dd></div>
+              <div><dt>Subtotal do item</dt><dd>{currency.format(Number(item.lineSubtotal))}</dd></div>
             </dl>
-          </section>
-        )}
-        <section className="order-item-section" aria-labelledby="order-item-description">
-          <h3 id="order-item-description">Descrição</h3>
-          {item.description.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-        </section>
-      </article>
-    </>
+            {item.description && <p>{item.description}</p>}
+            {!!item.addOns.length && (
+              <section className="order-item-section" aria-label="Adicionais">
+                <h3>Adicionais</h3>
+                <dl className="order-info-lines order-item-facts">
+                  {item.addOns.map((extra) => <div key={extra.id}><dt>{Number(extra.quantity)} × {extra.name}</dt><dd>{currency.format(Number(extra.lineSubtotal))}</dd></div>)}
+                </dl>
+              </section>
+            )}
+          </article>
+        </>
+      )}
+    </OrderPageLayout>
   )
 }

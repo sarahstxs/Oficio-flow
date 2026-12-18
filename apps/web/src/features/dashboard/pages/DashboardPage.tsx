@@ -13,6 +13,9 @@ export default function DashboardPage() {
   const activeKey = selectedDay || todayKey
   const selected = useAgendaData<DashboardData>(selectedDay ? `/dashboard?date=${selectedDay}` : undefined)
   const result = selectedDay ? selected : today
+  const reminders = useAgendaData<{ items: { id: string; orderId: string; channel: string }[] }>(
+    activeKey ? `/reminders?from=${activeKey}&to=${activeKey}&status=sent&channel=in_app&size=100` : undefined,
+  )
   const date = activeKey ? dateFromKey(activeKey) : undefined
   const week = date ? weekdays.map((weekday, index) => ({
     weekday,
@@ -43,6 +46,14 @@ export default function DashboardPage() {
               )
             })}
           </div>
+        </section>
+      )}
+      {!!reminders?.data?.items.length && (
+        <section className="initial-deliveries" aria-label="Lembretes">
+          <h2>Lembretes do dia</h2>
+          {reminders.data.items.map((reminder) => (
+            <p key={reminder.id}><a href={`/orders/${encodeURIComponent(reminder.orderId)}`}>Ver pedido agendado</a></p>
+          ))}
         </section>
       )}
       <section className="initial-deliveries" aria-labelledby="initial-deliveries-title">

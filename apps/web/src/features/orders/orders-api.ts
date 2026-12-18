@@ -45,8 +45,11 @@ export type OrderDetails = CustomerOrder & {
     addOns: { id: string; addOnId: string; name: string; quantity: string; unitPrice: string; lineSubtotal: string }[]
   }[]
 }
+export type ListedOrder = Omit<CustomerOrder, 'customer'> & { customer: CustomerOrder['customer'] | null }
+export type SavedDraft = { id: string; version: number; data: { editor?: QuoteDraft } }
 type Page<T> = { items: T[]; totalPages: number }
 type Payment = { id: string; amount: string; method: PaymentMethod; receivedAt: string; referenceNote: string | null }
+type QuoteImage = { id: string; version: number; downloadUrl: string; generatedAt: string }
 type Payments = { payments: Payment[]; paymentSummary: CustomerOrder['paymentSummary'] }
 type Receipt = { payment: Payment; paymentSummary: CustomerOrder['paymentSummary']; status: OrderStatus }
 
@@ -87,8 +90,16 @@ function quoteInput(draft: QuoteDraft) {
     deliveryTime: draft.time,
     preferredPaymentMethod: method?.[0],
     customerNotes: draft.notes || null,
+    discount: draft.discountKind && draft.discountValue
+      ? { kind: draft.discountKind, value: draft.discountValue.replace(',', '.') } : undefined,
+    depositPercent: draft.depositPercent?.replace(',', '.') || undefined,
+    totalAmountOverride: draft.totalAmountOverride?.replace(',', '.') || undefined,
+    quoteValidUntil: draft.quoteValidUntil || undefined,
     items: draft.lines.map((line) => ({
-      productId: line.product.id,
+      productId: line.product.manualUnitId ? undefined : line.product.id,
+      name: line.product.manualUnitId ? line.product.name : undefined,
+      unitId: line.product.manualUnitId,
+      unitPrice: line.product.manualUnitId ? (line.product.cents / 100).toFixed(2) : undefined,
       variantId: line.variantId,
       quantity: line.quantity.toFixed(3),
       description: line.description || null,
@@ -110,17 +121,30 @@ function quoteInput(draft: QuoteDraft) {
 }
 
 export const ordersApi = {
-  list: (query: URLSearchParams, signal?: AbortSignal) => authRequest<Page<CustomerOrder>>('/orders?' + query, 'GET', undefined, signal),
+  list: (query: URLSearchParams, signal?: AbortSignal) => authRequest<Page<ListedOrder>>('/orders?' + query, 'GET', undefined, signal),
   detail: (id: string, signal?: AbortSignal) => authRequest<OrderDetails>(`/orders/${id}`, 'GET', undefined, signal),
   status: (id: string, status: OrderStatus, expectedStatus: OrderStatus) =>
     authRequest<OrderDetails>(`/orders/${id}/status`, 'PATCH', { status, expectedStatus }),
+  image: (id: string) => authRequest<QuoteImage>(`/orders/${id}/quote-images/latest`),
+  uploadImage: (id: string, image: Blob) => {
+    const form = new FormData()
+    form.set('file', image, 'orcamento-oficio.png')
+    return authRequest<QuoteImage>(`/orders/${id}/quote-images`, 'POST', form)
+  },
   payments: (id: string, signal?: AbortSignal) => authRequest<Payments>(`/orders/${id}/payments`, 'GET', undefined, signal),
   receive: (id: string, key: string, input: { amount: string; method: PaymentMethod; referenceNote?: string }) =>
     idempotentPost<Receipt>(`/orders/${id}/payments`, key, input),
   preview: (draft: QuoteDraft, signal?: AbortSignal) =>
     authRequest<QuotePreview>('/orders/preview', 'POST', quoteInput(draft), signal),
-  publish: (draft: QuoteDraft, key: string, pricingToken: string) =>
-    idempotentPost<OrderDetails>('/orders', key, { ...quoteInput(draft), pricingToken }),
+  draft: (id: string, signal?: AbortSignal) => authRequest<SavedDraft>(`/orders/${id}/draft`, 'GET', undefined, signal),
+  saveDraft: (draft: QuoteDraft, key: string) => draft.draftId
+    ? authRequest<SavedDraft>(`/orders/${draft.draftId}/draft`, 'PUT', { editor: draft, version: draft.draftVersion })
+    : idempotentPost<SavedDraft>('/orders/drafts', key, { editor: { ...draft, draftKey: undefined } }),
+  publish: (draft: QuoteDraft, key: string, pricingToken: string) => draft.draftId
+    ? idempotentPost<OrderDetails>(`/orders/${draft.draftId}/publish`, key, {
+      ...quoteInput(draft), version: draft.draftVersion, pricingToken,
+    })
+    : idempotentPost<OrderDetails>('/orders', key, { ...quoteInput(draft), pricingToken }),
 }
 
 export function quoteWithPreview(draft: QuoteDraft, preview: QuotePreview): QuoteDraft {

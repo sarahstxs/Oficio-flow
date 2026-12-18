@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { customerPath, useCustomerData, type Customer } from '../../customer-api'
 import { CustomerFeedback } from '../../pages/client-pages'
+import { InitialIcon } from '../../../dashboard/pages/InitialPageLayout'
 import './client-details-modal.css'
 
 export default function ClientDetailsModal({ customerId, onClose }: { customerId: string; onClose: () => void }) {
@@ -38,10 +39,10 @@ export default function ClientDetailsModal({ customerId, onClose }: { customerId
             <div><dt>Situação</dt><dd>{client.active ? 'Ativo' : 'Inativo'}</dd></div>
           </dl>
           <div className="client-details-actions">
-            <Link to={`/clients/${client.id}/notes`} onClick={onClose}>Anotações</Link>
-            <Link to={`/clients/${client.id}/orders`} onClick={onClose}>Pedidos</Link>
-            <Link to={`/clients/${client.id}/addresses`} onClick={onClose}>Endereços</Link>
-            <Link to={`/clients/${client.id}/edit`} onClick={onClose}>Editar cliente</Link>
+            <Link to={`/clients/${client.id}/notes`} onClick={onClose}><InitialIcon name="notes" /><span>Anotações</span></Link>
+            <Link to={`/clients/${client.id}/orders`} onClick={onClose}><InitialIcon name="orders" /><span>Pedidos</span></Link>
+            <Link to={`/clients/${client.id}/addresses`} onClick={onClose}><InitialIcon name="pin" /><span>Endereços</span></Link>
+            <Link to={`/clients/${client.id}/edit`} onClick={onClose}><InitialIcon name="edit" /><span>Editar cliente</span></Link>
           </div>
         </> : <CustomerFeedback {...result} />}
       </div>

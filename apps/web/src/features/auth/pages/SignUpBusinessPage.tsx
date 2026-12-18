@@ -1,5 +1,5 @@
 import { formValue, signupDraft } from '../signup-draft'
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, type InputHTMLAttributes } from 'react'
 import { useNavigate } from 'react-router'
 import { Link } from 'react-router'
 import './sign-up.css'
@@ -52,6 +52,6 @@ export function Progress({ currentStep }: { currentStep: number }) {
   return <div className="signup-progress" role="img" aria-label={`Etapa ${currentStep} de 5`}>{[1, 2, 3, 4, 5].map((step) => <span key={step} className={step === currentStep ? 'is-active' : ''} />)}</div>
 }
 
-export function Field({ label, name, placeholder, type = 'text', required = false, defaultValue, step }: { label: string; name: string; placeholder: string; type?: string; required?: boolean; defaultValue?: string | number; step?: string }) {
-  return <div className="signup-field"><label htmlFor={name}>{label}</label><input id={name} name={name} type={type} placeholder={placeholder} defaultValue={defaultValue} step={step} required={required} /></div>
+export function Field({ label, name, type = 'text', ...input }: InputHTMLAttributes<HTMLInputElement> & { label: string; name: string }) {
+  return <div className="signup-field"><label htmlFor={name}>{label}</label><input id={name} name={name} type={type} {...input} /></div>
 }

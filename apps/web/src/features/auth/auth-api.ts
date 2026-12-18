@@ -7,7 +7,7 @@ export class ApiError extends Error {
 }
 
 export type Account = { id: string; fullName: string; email: string }
-export type Business = { id: string; businessName: string; phone?: string; contactEmail?: string; instagramHandle?: string }
+export type Business = { id: string; businessName: string; phone?: string; contactEmail?: string; instagramHandle?: string; logoUrl?: string | null }
 export type Profile = { user: Account; business: Business; role: string }
 
 export async function authRequest<T>(path: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
@@ -16,10 +16,11 @@ export async function authRequest<T>(path: string, method = 'GET', body?: unknow
     const csrf = await authRequest<{ headerName: string; token: string }>('/auth/csrf', 'GET', undefined, signal)
     headers.set(csrf.headerName, csrf.token)
   }
-  if (body !== undefined) headers.set('Content-Type', 'application/json')
+  const multipart = body instanceof FormData
+  if (body !== undefined && !multipart) headers.set('Content-Type', 'application/json')
   const response = await fetch(prefix + path, {
     method, headers, credentials: 'same-origin', signal,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: multipart ? body : body === undefined ? undefined : JSON.stringify(body),
   })
   if (!response.ok) {
     const problem = await response.json().catch(() => null)

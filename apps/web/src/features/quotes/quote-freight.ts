@@ -1,5 +1,3 @@
-import { readCatalogValue } from '../catalog/components/catalog-storage'
-
 export type QuoteAddress = {
   zip: string
   street: string
@@ -17,15 +15,6 @@ export type QuoteFreight = {
   roundTripKm?: number
   rateCents: number
   totalCents: number
-}
-
-export function readFreightRate() {
-  const settings = readCatalogValue<{ rate?: string }>('oficio:business:information', {})
-  const raw = (settings.rate ?? '2,50').trim().replace(/^R\$\s*/, '')
-  const normalized = raw.includes(',') ? raw.replaceAll('.', '').replace(',', '.') : raw
-  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return undefined
-  const cents = Math.round(Number(normalized) * 100)
-  return Number.isSafeInteger(cents) ? cents : undefined
 }
 
 export function calculateFreight(roundTripKm: number, rateCents: number) {

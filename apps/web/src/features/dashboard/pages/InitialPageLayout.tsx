@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { useCustomerData, type CustomerPage, type CustomerSummary } from '../../clients/customer-api'
 import './initial-page.css'
 
 const iconPaths = {
@@ -17,6 +18,8 @@ const iconPaths = {
   orders: 'M5 3h15v18H5zM9 3v18M4 7h3m-3 5h3m-3 5h3m10-14v6',
   catalog: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM7 12h.2m4.8 0h.2m4.8 0h.2',
   plus: 'M4 12h16M12 4v16',
+  notes: 'M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5',
+  edit: 'm13 6 5 5M4 20l5-1L20 8l-5-5L4 14z',
   search: 'M16.5 10a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Zm-2 5 6 6',
 }
 
@@ -52,6 +55,8 @@ export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'cl
     catalog: 'initial-page--catalog',
   }[tab]
   const homeActive = tab === 'week' || tab === 'clients'
+  const customers = useCustomerData<CustomerPage<CustomerSummary>>(homeActive ? '/customers?size=1' : undefined)
+  const customerCount = customers.data?.totalElements
 
   return (
     <div className={`initial-page ${pageClass}`}>
@@ -76,7 +81,11 @@ export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'cl
             <Link className="initial-tile" to="/clients" aria-current={tab === 'clients' ? 'page' : undefined}>
               <strong>Clientes</strong>
               <InitialIcon name="clients" />
-              <span>44 Clientes</span>
+              <span aria-live="polite">
+                {customerCount === undefined
+                  ? (customers.error ? 'Total indisponível' : 'Carregando…')
+                  : customerCount.toLocaleString('pt-BR') + (customerCount === 1 ? ' cliente' : ' clientes')}
+              </span>
             </Link>
           </nav>
         </>}

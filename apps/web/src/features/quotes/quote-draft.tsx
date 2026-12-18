@@ -10,6 +10,7 @@ export type QuoteProduct = {
   unit: string
   cents: number
   categoryId?: string | null
+  manualUnitId?: string
   precision?: number
   maximumQuantity?: number
   variants?: QuoteOption[]
@@ -20,6 +21,9 @@ export type QuoteDraft = {
   lines: QuoteLine[]
   id?: string
   finalizedAt?: string
+  draftId?: string
+  draftVersion?: number
+  draftKey?: string
   client?: Pick<CustomerSummary, 'id' | 'name'>
   payment: string
   delivery: 'Entrega' | 'Retirada'
@@ -27,6 +31,11 @@ export type QuoteDraft = {
   date: string
   time: string
   notes: string
+  discountKind?: 'fixed_amount' | 'percentage'
+  discountValue?: string
+  depositPercent?: string
+  totalAmountOverride?: string
+  quoteValidUntil?: string
 }
 
 const legacyExtras = [

@@ -1,5 +1,5 @@
 .business-form { display: flex; flex: 1; flex-direction: column; }
-.business-fields { display: grid; gap: 19px; margin: 15px 22px 0; }
+.business-fields { display: grid; gap: 19px; margin: 15px 22px 0; min-width: 0; padding: 0; border: 0; }
 .business-field { display: grid; gap: 7px; color: #262426; font-size: 13px; }
 .business-field input {
   display: block;

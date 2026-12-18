@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { authError } from '../../auth/auth-api'
-import { orderStatuses, type CustomerOrder } from '../../clients/customer-api'
+import { orderStatuses } from '../../clients/customer-api'
 import InitialPageLayout, { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
-import { ordersApi } from '../orders-api'
+import { ordersApi, type ListedOrder } from '../orders-api'
 import { OrderFilters, OrderSearch } from './OrderPageLayout'
 import { currency } from './order-demo'
 
@@ -17,7 +17,7 @@ export default function OrdersPage() {
   const [filter, setFilter] = useState<(typeof filters)[number]['value']>('all')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
-  const [result, setResult] = useState<{ orders: CustomerOrder[]; totalPages: number }>()
+  const [result, setResult] = useState<{ orders: ListedOrder[]; totalPages: number }>()
   const [error, setError] = useState('')
   const listRef = useRef<HTMLDivElement>(null)
 
@@ -53,13 +53,15 @@ export default function OrdersPage() {
         {result?.orders.map((order) => (
           <article className="order-card" key={order.id}>
             <div className="order-card-line">
-              <h2>{order.customer.name}</h2>
+              <h2>{order.customer?.name ?? 'Orçamento sem cliente'}</h2>
               <strong className="order-total">{currency.format(Number(order.totalAmount))}</strong>
             </div>
             <p>{order.itemCount} {order.itemCount === 1 ? 'item' : 'itens'}{order.deliveryDate && ` · ${order.deliveryDate.split('-').reverse().join('/')}`}</p>
             <div className="order-card-line">
               <strong className="order-state">{orderStatuses[order.status]}</strong>
-              <Link className="order-link" to={encodeURIComponent(order.id)}>Ver detalhes</Link>
+              {order.status === 'draft'
+                ? <Link className="order-link" to={`/quotes/new?draft=${encodeURIComponent(order.id)}`} state={{ from: '/orders' }}>Retomar</Link>
+                : <Link className="order-link" to={encodeURIComponent(order.id)}>Ver detalhes</Link>}
             </div>
           </article>
         ))}
