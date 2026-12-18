@@ -41,6 +41,12 @@ public class Product extends AuditedEntity {
     @Column(name = "default_unit_price", nullable = false, precision = 12, scale = 2)
     private BigDecimal defaultUnitPrice;
 
+    @Column(name = "quantity_precision", nullable = false)
+    private int quantityPrecision;
+
+    @Column(name = "maximum_quantity", precision = 12, scale = 3)
+    private BigDecimal maximumQuantity;
+
     @Column(name = "is_active", nullable = false)
     private boolean isActive = true;
 }
