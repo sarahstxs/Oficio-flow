@@ -12,18 +12,20 @@ public final class OrderSummaries {
     private OrderSummaries() {}
 
     public static OrderSummary from(Order order, long itemCount, BigDecimal received) {
+        var customer = order.getCustomer();
+        return new OrderSummary(order.getId().toString(), order.getOrderNumber(),
+                new OrderCustomer(customer.getId().toString(), customer.getCustomerName()), order.getOrderStatus(),
+                paymentSummary(order, received), order.getFulfillmentType(), order.getDeliveryDate(),
+                order.getDeliveryTime() == null ? null : TIME.format(order.getDeliveryTime()),
+                money(order.getTotalAmount()), itemCount, order.getCreatedAt());
+    }
+
+    static PaymentSummary paymentSummary(Order order, BigDecimal received) {
         BigDecimal paid = received == null ? BigDecimal.ZERO : received;
         BigDecimal pending = order.getTotalAmount().subtract(paid).max(BigDecimal.ZERO);
         boolean hasPayment = paid.signum() > 0;
         String state = pending.signum() == 0 ? "paid" : hasPayment ? "partial" : "awaiting";
-        var paymentSummary = new PaymentSummary(money(order.getDepositAmount()), money(paid), money(pending),
-                state, hasPayment);
-        var customer = order.getCustomer();
-        return new OrderSummary(order.getId().toString(), order.getOrderNumber(),
-                new OrderCustomer(customer.getId().toString(), customer.getCustomerName()), order.getOrderStatus(),
-                paymentSummary, order.getFulfillmentType(), order.getDeliveryDate(),
-                order.getDeliveryTime() == null ? null : TIME.format(order.getDeliveryTime()),
-                money(order.getTotalAmount()), itemCount, order.getCreatedAt());
+        return new PaymentSummary(money(order.getDepositAmount()), money(paid), money(pending), state, hasPayment);
     }
 
     private static String money(BigDecimal amount) {

@@ -109,6 +109,15 @@ public class Order extends AuditedEntity {
     @Column(name = "total_amount", nullable = false, precision = 12, scale = 2)
     private BigDecimal totalAmount = BigDecimal.ZERO;
 
+    @Column(name = "calculated_total", precision = 12, scale = 2)
+    private BigDecimal calculatedTotal;
+
+    @Column(name = "total_adjustment", precision = 12, scale = 2)
+    private BigDecimal totalAdjustment;
+
+    @Column(name = "distance_source", length = 10)
+    private String distanceSource;
+
     @Column(name = "deposit_percent", nullable = false, precision = 5, scale = 2)
     private BigDecimal depositPercent = new BigDecimal("50.00");
 

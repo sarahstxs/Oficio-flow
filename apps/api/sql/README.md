@@ -9,3 +9,8 @@ No Swagger em `/swagger-ui/index.html`, consulte `GET /api/v1/auth/csrf`, faça 
 Execute `002_catalog_fields.sql` após o schema base e antes de iniciar a API com o catálogo. A migração adiciona precisão, quantidade máxima e descrição de variações. Produtos existentes começam com precisão zero e quantidade máxima sem limite.
 
 No Swagger, a seção **Catálogo** inclui produtos, categorias, unidades, variações e adicionais. Para testar gravações, use a sessão autenticada e o token retornado por `GET /api/v1/auth/csrf`.
+
+## Orçamentos e recebimentos
+
+Execute `003_payment_requests.sql` e `004_quote_requests.sql` em sequência antes de iniciar a API com pedidos.
+Configure `OFICIO_ROUTING_OSRM_URL` com a URL base do servidor OSRM para habilitar a distância automática no backend.
