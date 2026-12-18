@@ -30,3 +30,7 @@
 .order-info-lines--values dd { text-align: right; }
 .order-details-actions { margin-inline: 8px; }
 .order-details-actions .order-action { min-height: 46px; font-size: 16px; }
+
+.order-payment-form { display: grid; gap: 8px; margin-top: 12px; }
+.order-payment-form label { display: grid; gap: 4px; }
+.order-payment-form input, .order-payment-form select { padding: 8px; border: 1px solid #ded4e7; border-radius: 8px; }

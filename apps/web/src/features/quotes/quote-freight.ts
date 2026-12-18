@@ -12,6 +12,7 @@ export type QuoteAddress = {
 
 export type QuoteFreight = {
   address: QuoteAddress
+  distanceKnown?: boolean
   oneWayKm: number
   roundTripKm?: number
   rateCents: number
