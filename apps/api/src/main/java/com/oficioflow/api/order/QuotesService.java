@@ -106,6 +106,11 @@ class QuotesService {
         if (order.getOrderNumber() == null) order.setOrderNumber(UUID.randomUUID().toString());
         order.setCustomer(find(Customer.class, id(input.customerId(), "customerId"), business));
         order.setOrderStatus(OrderStatus.awaiting_response);
+        var customer = order.getCustomer();
+        order.setCustomerNameSnapshot(customer.getCustomerName());
+        order.setIdentitySnapshot(json.writeValueAsString(new IdentitySnapshot(customer.getCustomerName(),
+                customer.getPhone(), customer.getEmail(), business.getBusinessName(), business.getPhone(),
+                business.getContactEmail(), business.getInstagramHandle(), business.getLogoUrl())));
         order.setFulfillmentType(input.fulfillmentType());
         order.setDeliveryDate(input.deliveryDate());
         order.setDeliveryTime(input.deliveryTime());
@@ -298,6 +303,9 @@ class QuotesService {
     }
 
     record Preview(List<Item> items, Totals totals, String pricingToken) {}
+    private record IdentitySnapshot(String customerName, String customerPhone, String customerEmail,
+                                    String businessName, String businessPhone, String businessEmail,
+                                    String instagramHandle, String logoUrl) {}
     private record RequestResult(String hash, String body) {}
     private record Calculation(Order order, List<PricedLine> lines, Preview preview) {}
     private record PricedLine(OrderItem item, List<OrderItemAddOn> addOns) {}

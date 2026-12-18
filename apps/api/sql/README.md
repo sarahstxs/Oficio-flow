@@ -22,3 +22,7 @@ Execute `005_drafts.sql` para permitir registros parciais e ativar controle de v
 ## Lembretes e PNG
 
 Execute `006_quote_images_reminders.sql` para armazenar os PNGs privados e reagendar lembretes pendentes quando a antecedência ou o fuso mudar. Configure `OFICIO_QUOTE_IMAGES_SIGNING_KEY` em instalações com mais de uma instância para que elas compartilhem a assinatura dos links temporários.
+
+## Histórico de orçamentos
+
+Execute `007_order_snapshots.sql` para guardar o nome da cliente e o contato do negócio na publicação. A migração também atualiza a situação financeira dos pedidos de valor zero na view.

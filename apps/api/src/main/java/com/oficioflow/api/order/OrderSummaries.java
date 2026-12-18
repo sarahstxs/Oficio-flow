@@ -13,8 +13,10 @@ public final class OrderSummaries {
 
     public static OrderSummary from(Order order, long itemCount, BigDecimal received) {
         var customer = order.getCustomer();
+        String name = order.getCustomerNameSnapshot();
+        if (name == null && customer != null) name = customer.getCustomerName();
         return new OrderSummary(order.getId().toString(), order.getOrderNumber(),
-                customer == null ? null : new OrderCustomer(customer.getId().toString(), customer.getCustomerName()), order.getOrderStatus(),
+                customer == null ? null : new OrderCustomer(customer.getId().toString(), name), order.getOrderStatus(),
                 paymentSummary(order, received), order.getFulfillmentType(), order.getDeliveryDate(),
                 order.getDeliveryTime() == null ? null : TIME.format(order.getDeliveryTime()),
                 money(order.getTotalAmount()), itemCount, order.getCreatedAt());

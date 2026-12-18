@@ -138,6 +138,12 @@ public class Order extends AuditedEntity {
     @Column(name = "internal_notes", columnDefinition = "text")
     private String internalNotes;
 
+    @Column(name = "customer_name_snapshot", length = 160)
+    private String customerNameSnapshot;
+
+    @Column(name = "identity_snapshot", columnDefinition = "text")
+    private String identitySnapshot;
+
     @Column(name = "draft_payload", columnDefinition = "text")
     private String draftPayload;
 

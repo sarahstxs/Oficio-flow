@@ -80,7 +80,8 @@ class AgendaController {
                 """, Order.class).setParameter("business", business(account))
                 .setParameter("from", from).setParameter("to", to).setParameter("statuses", SCHEDULED_STATUSES)
                 .getResultList().stream().map(order -> new CalendarEvent(order.getId().toString(), order.getOrderNumber(),
-                        order.getCustomer().getId().toString(), order.getCustomer().getCustomerName(), order.getDeliveryDate(),
+                        order.getCustomer().getId().toString(), order.getCustomerNameSnapshot() == null
+                                ? order.getCustomer().getCustomerName() : order.getCustomerNameSnapshot(), order.getDeliveryDate(),
                         order.getDeliveryTime() == null ? null : TIME.format(order.getDeliveryTime()),
                         order.getOrderStatus(), order.getFulfillmentType())).toList();
     }
