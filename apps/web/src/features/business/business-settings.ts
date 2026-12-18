@@ -17,13 +17,13 @@ export async function saveBusinessSettings(values: Record<string, string>) {
     throw new ApiError(400, 'Informe uma taxa por km válida, com até duas casas decimais.')
   }
 
-  await authRequest<Business>('/business', 'PATCH', {
-    businessName: values.name,
-    phone: values.phone || null,
-    contactEmail: values.email || null,
-    instagramHandle: values.instagram || null,
-  })
-  await authRequest<Preferences>('/business/preferences', 'PATCH', {
+  await authRequest('/me/business', 'PUT', {
+    business: {
+      businessName: values.name,
+      phone: values.phone || null,
+      contactEmail: values.email || null,
+      instagramHandle: values.instagram || null,
+    },
     defaultDepositPercent: values.deposit,
     deliveryPricePerKm: normalized,
     reminderDays: Number(values.reminder),

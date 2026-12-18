@@ -112,7 +112,8 @@ public final class AuthModels {
             @NotNull @DecimalMin("0") @DecimalMax("100") @Digits(integer = 3, fraction = 2)
             BigDecimal defaultDepositPercent,
             @NotNull @DecimalMin("0") @Digits(integer = 10, fraction = 2) BigDecimal deliveryPricePerKm,
-            @NotNull @Min(0) @Max(99999) Integer reminderDays) {
+            @NotNull @Min(0) @Max(99999) Integer reminderDays,
+            @Size(max = 64) String timeZone) {
     }
 
     public record SessionView(UserView user, BusinessView business) {

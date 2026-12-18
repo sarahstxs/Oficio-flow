@@ -12,8 +12,6 @@ import jakarta.persistence.EntityManager;
 import jakarta.validation.Valid;
 import jakarta.validation.Validator;
 import java.math.BigDecimal;
-import java.time.DateTimeException;
-import java.time.ZoneId;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -110,18 +108,11 @@ class BusinessController {
         Business business = accounts.lockBusinessForEditing(account.userId());
         PreferencesView current = preferencesView(business);
         String zone = input.timeZone() == null ? current.timeZone() : input.timeZone();
-        try {
-            ZoneId.of(zone);
-        } catch (DateTimeException error) {
-            throw invalid("timeZone");
-        }
         accounts.updateBusinessSettings(account.userId(), new BusinessSettingsInput(
                 new BusinessInput(business.getBusinessName(), business.getPhone(), business.getContactEmail(), business.getInstagramHandle()),
                 input.defaultDepositPercent() == null ? new BigDecimal(current.defaultDepositPercent()) : input.defaultDepositPercent(),
                 input.deliveryPricePerKm() == null ? new BigDecimal(current.deliveryPricePerKm()) : input.deliveryPricePerKm(),
-                input.reminderDays() == null ? current.reminderDays() : input.reminderDays()));
-        BusinessPreference preferences = queries.preferences(business.getId()).orElseThrow();
-        preferences.setTimezoneName(zone);
+                input.reminderDays() == null ? current.reminderDays() : input.reminderDays(), zone));
         return preferencesView(business);
     }
 

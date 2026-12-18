@@ -117,6 +117,13 @@ class AuthService {
         });
         preferences.setDefaultDepositPercent(input.defaultDepositPercent());
         preferences.setDeliveryPricePerKm(input.deliveryPricePerKm());
+        if (input.timeZone() != null) {
+            try {
+                preferences.setTimezoneName(ZoneId.of(input.timeZone()).getId());
+            } catch (DateTimeException error) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fuso horário inválido.");
+            }
+        }
 
         List<ReminderRule> rules = accounts.reminderRules(business.getId());
         if (settingsView(business, preferences, rules).reminderDays() != input.reminderDays() || rules.isEmpty()) {
