@@ -14,3 +14,11 @@ No Swagger, a seção **Catálogo** inclui produtos, categorias, unidades, varia
 
 Execute `003_payment_requests.sql` e `004_quote_requests.sql` em sequência antes de iniciar a API com pedidos.
 Configure `OFICIO_ROUTING_OSRM_URL` com a URL base do servidor OSRM para habilitar a distância automática no backend.
+
+## Rascunhos
+
+Execute `005_drafts.sql` para permitir registros parciais e ativar controle de versão e idempotência dos rascunhos.
+
+## Lembretes e PNG
+
+Execute `006_quote_images_reminders.sql` para armazenar os PNGs privados e reagendar lembretes pendentes quando a antecedência ou o fuso mudar. Configure `OFICIO_QUOTE_IMAGES_SIGNING_KEY` em instalações com mais de uma instância para que elas compartilhem a assinatura dos links temporários.

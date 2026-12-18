@@ -47,7 +47,7 @@ class QuotesService {
 
     @Transactional(readOnly = true)
     Preview preview(BigInteger userId, QuoteInput input) {
-        return calculate(orders.business(userId), input).preview();
+        return calculate(orders.business(userId), input, new Order()).preview();
     }
 
     @Transactional
@@ -65,21 +65,10 @@ class QuotesService {
             if (!previous.get(0).hash().equals(hash)) throw conflict("Esta chave já foi usada para outro orçamento.");
             return json.readValue(previous.get(0).body(), Details.class);
         }
-        Calculation calculation = calculate(business, input);
-        if (input.pricingToken() != null && !input.pricingToken().equals(calculation.preview().pricingToken())) {
-            var exception = conflict("Os preços mudaram. Confira a nova prévia.");
-            exception.getBody().setProperty("code", "QUOTE_PRICE_CHANGED");
-            exception.getBody().setProperty("preview", calculation.preview());
-            throw exception;
-        }
-        Order order = calculation.order();
-        em.persist(order);
-        for (PricedLine line : calculation.lines()) {
-            em.persist(line.item());
-            line.addOns().forEach(em::persist);
-        }
-        em.flush();
-        Details result = orders.details(order);
+        Calculation calculation = calculate(business, input, new Order());
+        verifyPrice(input, calculation.preview());
+        em.persist(calculation.order());
+        Details result = saveItems(calculation);
         jdbc.update("""
                 insert into preco_certo.quote_requests (business_id, request_key, input_hash, response_body)
                 values (?, ?, ?, ?)
@@ -87,10 +76,34 @@ class QuotesService {
         return result;
     }
 
-    private Calculation calculate(Business business, QuoteInput input) {
-        var order = new Order();
+    Details publishDraft(Order order, QuoteInput input) {
+        Calculation calculation = calculate(order.getBusiness(), input, order);
+        verifyPrice(input, calculation.preview());
+        order.setDraftPayload(null);
+        return saveItems(calculation);
+    }
+
+    private Details saveItems(Calculation calculation) {
+        for (PricedLine line : calculation.lines()) {
+            em.persist(line.item());
+            line.addOns().forEach(em::persist);
+        }
+        em.flush();
+        return orders.details(calculation.order());
+    }
+
+    private static void verifyPrice(QuoteInput input, Preview preview) {
+        if (input.pricingToken() != null && !input.pricingToken().equals(preview.pricingToken())) {
+            var exception = conflict("Os preços mudaram. Confira a nova prévia.");
+            exception.getBody().setProperty("code", "QUOTE_PRICE_CHANGED");
+            exception.getBody().setProperty("preview", preview);
+            throw exception;
+        }
+    }
+
+    private Calculation calculate(Business business, QuoteInput input, Order order) {
         order.setBusiness(business);
-        order.setOrderNumber(UUID.randomUUID().toString());
+        if (order.getOrderNumber() == null) order.setOrderNumber(UUID.randomUUID().toString());
         order.setCustomer(find(Customer.class, id(input.customerId(), "customerId"), business));
         order.setOrderStatus(OrderStatus.awaiting_response);
         order.setFulfillmentType(input.fulfillmentType());
@@ -275,7 +288,7 @@ class QuotesService {
         return money(value).toPlainString();
     }
 
-    private static String fingerprint(String contents) {
+    static String fingerprint(String contents) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                     .digest(contents.getBytes(StandardCharsets.UTF_8)));

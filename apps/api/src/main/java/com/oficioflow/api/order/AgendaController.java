@@ -91,6 +91,7 @@ class AgendaController {
                            @RequestParam(required = false) LocalDate from,
                            @RequestParam(required = false) LocalDate to,
                            @RequestParam(required = false) ReminderStatus status,
+                           @RequestParam(required = false) ReminderChannel channel,
                            @RequestParam(defaultValue = "0") @Min(0) @Max(21474836) int page,
                            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         if (from != null && to != null && from.isAfter(to)) {
@@ -114,6 +115,10 @@ class AgendaController {
             parameters.put("status", status);
         }
 
+        if (channel != null) {
+            filters += " and r.reminderChannel = :channel";
+            parameters.put("channel", channel);
+        }
         var rows = em.createQuery("select r" + filters + " order by r.scheduledAt, r.id", Reminder.class);
         var count = em.createQuery("select count(r)" + filters, Long.class);
         parameters.forEach((key, value) -> {

@@ -41,12 +41,12 @@ class OrdersService {
     Page<OrderSummary> list(BigInteger userId, String search, OrderStatus status, BigInteger customerId,
                             String paymentState, Boolean active, int page, int size) {
         String paid = "coalesce((select sum(p.amount) from Payment p where p.order = o), 0)";
-        String filters = " from Order o where o.business = :business";
+        String filters = " from Order o left join o.customer customer where o.business = :business";
         var params = new java.util.HashMap<String, Object>();
         params.put("business", business(userId));
 
         if (!search.isBlank()) {
-            filters += " and (locate(:search, lower(o.orderNumber)) > 0 or locate(:search, lower(o.customer.customerName)) > 0)";
+            filters += " and (locate(:search, lower(o.orderNumber)) > 0 or locate(:search, lower(customer.customerName)) > 0)";
             params.put("search", search.strip().toLowerCase(Locale.ROOT));
         }
         if (status != null) {
@@ -217,7 +217,7 @@ class OrdersService {
         }
     }
 
-    private Order order(BigInteger userId, BigInteger id, boolean lock) {
+    Order order(BigInteger userId, BigInteger id, boolean lock) {
         var query = em.createQuery("from Order o where o.id = :id and o.business = :business", Order.class)
                 .setParameter("id", id).setParameter("business", business(userId));
         if (lock) query.setLockMode(LockModeType.PESSIMISTIC_WRITE);

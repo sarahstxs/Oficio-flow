@@ -36,8 +36,8 @@ public class Order extends AuditedEntity {
     @JoinColumn(name = "business_id", nullable = false)
     private Business business;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "customer_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
     private Customer customer;
 
     @Column(name = "order_number", nullable = false, length = 40)
@@ -50,7 +50,7 @@ public class Order extends AuditedEntity {
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "fulfillment_type", nullable = false, columnDefinition = "preco_certo.fulfillment_type")
+    @Column(name = "fulfillment_type", columnDefinition = "preco_certo.fulfillment_type")
     private FulfillmentType fulfillmentType;
 
     @Column(name = "delivery_date")
@@ -137,6 +137,12 @@ public class Order extends AuditedEntity {
 
     @Column(name = "internal_notes", columnDefinition = "text")
     private String internalNotes;
+
+    @Column(name = "draft_payload", columnDefinition = "text")
+    private String draftPayload;
+
+    @Column(name = "draft_version", nullable = false)
+    private int draftVersion;
 
     @Column(name = "shared_at")
     private Instant sharedAt;

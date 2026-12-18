@@ -26,8 +26,10 @@ class OrdersController {
     private final OrdersService orders;
 
     private final QuotesService quotes;
+    private final DraftsService drafts;
 
-    OrdersController(OrdersService orders, QuotesService quotes) {
+    OrdersController(OrdersService orders, QuotesService quotes, DraftsService drafts) {
+        this.drafts = drafts;
         this.quotes = quotes;
         this.orders = orders;
     }
@@ -64,9 +66,13 @@ class OrdersController {
 
     @GetMapping("/{orderId}")
     @Operation(summary = "Consultar detalhes de um pedido")
-    Details details(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal account,
-                    @PathVariable @Positive BigInteger orderId) {
-        return orders.get(account.userId(), orderId);
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Pedido ou rascunho",
+            content = @io.swagger.v3.oas.annotations.media.Content(schema = @io.swagger.v3.oas.annotations.media.Schema(
+                    oneOf = {Details.class, DraftsService.Draft.class})))
+    Object details(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal account,
+                   @PathVariable @Positive BigInteger orderId) {
+        Details detail = orders.get(account.userId(), orderId);
+        return detail.status() == OrderStatus.draft ? drafts.get(account.userId(), orderId) : detail;
     }
 
     @GetMapping("/{orderId}/items")
