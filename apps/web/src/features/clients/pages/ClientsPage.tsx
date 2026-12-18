@@ -8,9 +8,9 @@ import CustomerPagination from './CustomerPagination'
 import './clients-page.css'
 
 const filters = [
-  { value: 'all', label: 'Todas' },
-  { value: 'active', label: 'Ativas' },
-  { value: 'inactive', label: 'Inativas' },
+  { value: 'all', label: 'Todos' },
+  { value: 'active', label: 'Ativos' },
+  { value: 'inactive', label: 'Inativos' },
 ] as const
 
 export default function ClientsPage() {
@@ -44,7 +44,7 @@ function ClientList() {
               onChange={(event) => { setSearch(event.target.value); setPage(0) }} />
           </label>
           <Link className="initial-client-add" to="/clients/new">
-            <InitialIcon name="plus" /> Add. Cliente
+            <InitialIcon name="plus" /> Novo cliente
           </Link>
         </div>
 

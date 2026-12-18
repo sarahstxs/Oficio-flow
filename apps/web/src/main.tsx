@@ -1,3 +1,4 @@
+import './oficio-theme.css'
 import { SignupScope } from './features/auth/signup-draft'
 import RequireSession from './features/auth/RequireSession'
 import React from 'react'

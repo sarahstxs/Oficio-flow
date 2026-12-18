@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { authError } from '../../auth/auth-api'
 import { orderStatuses } from '../../clients/customer-api'
-import InitialPageLayout, { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
+import InitialPageLayout from '../../dashboard/pages/InitialPageLayout'
 import { ordersApi, type ListedOrder } from '../orders-api'
 import { OrderFilters, OrderSearch } from './OrderPageLayout'
 import { currency } from './order-demo'
@@ -43,7 +43,6 @@ export default function OrdersPage() {
     <InitialPageLayout tab="orders">
       <div className="order-index-toolbar">
         <OrderSearch label="Pesquisar pedidos" value={search} onChange={(value) => { setSearch(value); setPage(0) }} />
-        <Link className="initial-profile" to="/profile" state={{ from: '/orders' }} aria-label="Perfil"><InitialIcon name="profile" /></Link>
       </div>
       <OrderFilters options={filters} value={filter} onChange={(value) => { setFilter(value); setPage(0) }} label="Filtrar pedidos" />
       <div ref={listRef} className="order-list initial-scroll-list" role="region" aria-label="Lista de pedidos" tabIndex={0}>

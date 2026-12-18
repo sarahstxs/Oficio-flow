@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { dateFromKey, dateKey, useAgendaData, type DashboardData } from '../agenda-api'
 import { DeliveryList } from '../components/DeliveryList'
 import InitialPageLayout from './InitialPageLayout'
@@ -49,15 +50,18 @@ export default function DashboardPage() {
         </section>
       )}
       {!!reminders?.data?.items.length && (
-        <section className="initial-deliveries" aria-label="Lembretes">
+        <section className="oficio-reminders" aria-label="Lembretes">
           <h2>Lembretes do dia</h2>
           {reminders.data.items.map((reminder) => (
-            <p key={reminder.id}><a href={`/orders/${encodeURIComponent(reminder.orderId)}`}>Ver pedido agendado</a></p>
+            <p key={reminder.id}><Link to={`/orders/${encodeURIComponent(reminder.orderId)}`}>Ver pedido agendado</Link></p>
           ))}
         </section>
       )}
       <section className="initial-deliveries" aria-labelledby="initial-deliveries-title">
-        <h2 id="initial-deliveries-title">Entregas do dia</h2>
+        <div className="oficio-section-heading">
+          <h2 id="initial-deliveries-title">Entregas do dia</h2>
+          {result?.data && <span>{deliveries.length} {deliveries.length === 1 ? 'entrega' : 'entregas'}</span>}
+        </div>
         <DeliveryList deliveries={deliveries} loading={!result} error={result?.error} scroll />
       </section>
     </InitialPageLayout>
