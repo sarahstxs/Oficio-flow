@@ -5,12 +5,12 @@ import static com.oficioflow.api.customer.CustomerModels.*;
 import com.oficioflow.api.business.Business;
 import com.oficioflow.api.order.Order;
 import com.oficioflow.api.order.OrderStatus;
+import com.oficioflow.api.order.OrderSummaries;
 import com.oficioflow.api.order.OrderItem;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -22,7 +22,6 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @Transactional(readOnly = true)
 class CustomerService {
-    private static final DateTimeFormatter ORDER_TIME = DateTimeFormatter.ofPattern("HH:mm");
     private final EntityManager em;
 
     CustomerService(EntityManager em) {
@@ -175,7 +174,7 @@ class CustomerService {
             if (status != null) query.setParameter("status", status);
         }
         var items = rows.setFirstResult(page * size).setMaxResults(size).getResultList().stream()
-                .map(row -> order(customer, (Order) row[0], (Long) row[1], (BigDecimal) row[2])).toList();
+                .map(row -> OrderSummaries.from((Order) row[0], (Long) row[1], (BigDecimal) row[2])).toList();
         return Page.of(items, page, size, count.getSingleResult());
     }
 
@@ -196,7 +195,7 @@ class CustomerService {
         var destination = new Destination(order.getDeliveryStreet(), order.getDeliveryStreetNumber(),
                 order.getDeliveryAddressLine2(), order.getDeliveryDistrict(), order.getDeliveryCity(),
                 order.getDeliveryStateCode(), order.getDeliveryPostalCode());
-        return new OrderDetails(order(customer, order, items.size(), received), items, destination,
+        return new OrderDetails(OrderSummaries.from(order, items.size(), received), items, destination,
                 money(order.getSubtotalAmount()), money(order.getDiscountAmount()), money(order.getDeliveryFee()),
                 order.getPreferredPaymentMethod(), order.getCustomerNotes());
     }
@@ -229,19 +228,6 @@ class CustomerService {
         return new Address(a.getId().toString(), a.getPostalCode(), a.getStreet(), a.getStreetNumber(),
                 a.getAddressLine2(), a.getDistrict(), a.getCity(), a.getStateCode(), a.getCountryCode(),
                 a.getAddressLabel(), a.isDefault());
-    }
-
-    private static OrderSummary order(Customer customer, Order o, long items, BigDecimal received) {
-        BigDecimal paid = received == null ? BigDecimal.ZERO : received;
-        BigDecimal pending = o.getTotalAmount().subtract(paid).max(BigDecimal.ZERO);
-        boolean hasPayment = paid.signum() > 0;
-        String state = pending.signum() == 0 ? "paid" : hasPayment ? "partial" : "awaiting";
-        var payments = new PaymentSummary(money(o.getDepositAmount()), money(paid), money(pending), state, hasPayment);
-        return new OrderSummary(o.getId().toString(), o.getOrderNumber(),
-                new OrderCustomer(customer.getId().toString(), customer.getCustomerName()), o.getOrderStatus(),
-                payments, o.getFulfillmentType(), o.getDeliveryDate(),
-                o.getDeliveryTime() == null ? null : ORDER_TIME.format(o.getDeliveryTime()),
-                money(o.getTotalAmount()), items, o.getCreatedAt());
     }
 
     private static String money(BigDecimal value) {
