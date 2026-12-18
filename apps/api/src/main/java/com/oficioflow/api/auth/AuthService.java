@@ -5,6 +5,8 @@ import com.oficioflow.api.business.*;
 import com.oficioflow.api.reminder.ReminderChannel;
 import com.oficioflow.api.reminder.ReminderRule;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import java.util.List;
 import java.math.BigInteger;
 import java.time.DateTimeException;
 import java.time.ZoneId;
@@ -32,7 +34,7 @@ class AuthService {
     }
 
     @Transactional
-    Authenticated register(Registration input) {
+    Authenticated register(Registration input, String logoUrl) {
         Account account = input.account();
         String email = AuthSupport.email(account.email());
         AuthSupport.requirePasswordLength(account.password());
@@ -41,7 +43,7 @@ class AuthService {
         }
 
         User user = users.saveAndFlush(new User(email, passwords.encode(account.password()), account.fullName().trim()));
-        Business business = createBusiness(input.business());
+        Business business = createBusiness(input.business(), logoUrl);
         saveAddress(business, input.address());
         savePreferences(business, input.preferences());
 
@@ -77,34 +79,127 @@ class AuthService {
         return new Stats(accounts.quotesCreated(member.getBusiness().getId()));
     }
 
+    @Transactional(readOnly = true)
+    BusinessAddressInput businessAddress(BigInteger userId) {
+        Business business = accounts.membership(userId).orElseThrow(AuthService::invalidCredentials).getBusiness();
+        return addressView(accounts.address(business.getId()).orElseGet(BusinessAddress::new));
+    }
+
+    @Transactional
+    BusinessAddressInput updateBusinessAddress(BigInteger userId, BusinessAddressInput input) {
+        Business business = lockBusinessForEditing(userId);
+        BusinessAddress address = accounts.address(business.getId()).orElseGet(() -> {
+            BusinessAddress newAddress = new BusinessAddress();
+            newAddress.setBusiness(business);
+            return newAddress;
+        });
+        applyAddress(address, input);
+        em.persist(address);
+        return addressView(address);
+    }
+
+    @Transactional(readOnly = true)
+    BusinessSettings businessSettings(BigInteger userId) {
+        Business business = accounts.membership(userId).orElseThrow(AuthService::invalidCredentials).getBusiness();
+        BusinessPreference preferences = accounts.preferences(business.getId()).orElseGet(BusinessPreference::new);
+        return settingsView(business, preferences, accounts.reminderRules(business.getId()));
+    }
+
+    @Transactional
+    BusinessSettings updateBusinessSettings(BigInteger userId, BusinessSettingsInput input) {
+        Business business = lockBusinessForEditing(userId);
+        applyBusinessInput(business, input.business());
+        BusinessPreference preferences = accounts.preferences(business.getId()).orElseGet(() -> {
+            BusinessPreference newPreferences = new BusinessPreference();
+            newPreferences.setBusiness(business);
+            em.persist(newPreferences);
+            return newPreferences;
+        });
+        preferences.setDefaultDepositPercent(input.defaultDepositPercent());
+        preferences.setDeliveryPricePerKm(input.deliveryPricePerKm());
+
+        List<ReminderRule> rules = accounts.reminderRules(business.getId());
+        if (settingsView(business, preferences, rules).reminderDays() != input.reminderDays() || rules.isEmpty()) {
+            BigInteger days = BigInteger.valueOf(input.reminderDays());
+            for (ReminderChannel channel : ReminderChannel.values()) {
+                List<ReminderRule> channelRules = rules.stream()
+                        .filter(rule -> rule.getReminderChannel() == channel).toList();
+                if (channelRules.size() > 1) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                            "Há mais de um lembrete configurado para o mesmo canal.");
+                }
+                if (channelRules.isEmpty()) {
+                    createReminderRule(business, channel, days);
+                } else {
+                    channelRules.get(0).setDaysBefore(days);
+                }
+            }
+            return new BusinessSettings(BusinessView.from(business), preferences.getDefaultDepositPercent(),
+                    preferences.getDeliveryPricePerKm(), input.reminderDays());
+        }
+        return settingsView(business, preferences, rules);
+    }
+
+    Business lockBusinessForEditing(BigInteger userId) {
+        BusinessMember member = accounts.membership(userId).orElseThrow(AuthService::invalidCredentials);
+        if (member.getMemberRole() == BusinessMemberRole.staff) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Sem permissão para editar o negócio.");
+        }
+
+        Business business = member.getBusiness();
+        em.lock(business, LockModeType.PESSIMISTIC_WRITE);
+        return business;
+    }
+
+    private BusinessSettings settingsView(Business business, BusinessPreference preferences, List<ReminderRule> rules) {
+        int days = rules.stream().findFirst().map(rule -> rule.getDaysBefore().intValueExact()).orElse(1);
+        return new BusinessSettings(BusinessView.from(business), preferences.getDefaultDepositPercent(),
+                preferences.getDeliveryPricePerKm(), days);
+    }
+
     private User activeUser(BigInteger userId) {
         return users.findById(userId).filter(User::isActive).orElseThrow(AuthService::invalidCredentials);
     }
 
-    private Business createBusiness(BusinessInput input) {
+    private Business createBusiness(BusinessInput input, String logoUrl) {
         Business business = new Business();
+        applyBusinessInput(business, input);
+        business.setLogoUrl(logoUrl);
+        em.persist(business);
+        return business;
+    }
+
+    void applyBusinessInput(Business business, BusinessInput input) {
         business.setBusinessName(input.businessName().trim());
         business.setPhone(input.phone());
         business.setContactEmail(input.contactEmail());
         business.setInstagramHandle(input.instagramHandle());
-        em.persist(business);
-        return business;
     }
 
     private void saveAddress(Business business, Address input) {
         BusinessAddress address = new BusinessAddress();
         address.setBusiness(business);
-        address.setPostalCode(input.postalCode().replace("-", ""));
-        address.setStreet(input.street().trim());
-        address.setStreetNumber(input.streetNumber().trim());
+        applyAddress(address, new BusinessAddressInput(input.postalCode(), input.street(), input.streetNumber(),
+                input.district(), input.city(), input.stateCode()));
         address.setAddressLine2(input.addressLine2());
-        address.setDistrict(input.district().trim());
-        address.setCity(input.city().trim());
-        address.setStateCode(input.stateCode().toUpperCase(Locale.ROOT));
         if (input.countryCode() != null) {
             address.setCountryCode(input.countryCode().toUpperCase(Locale.ROOT));
         }
         em.persist(address);
+    }
+
+    void applyAddress(BusinessAddress address, BusinessAddressInput input) {
+        address.setPostalCode(input.postalCode().replace("-", ""));
+        address.setStreet(input.street().trim());
+        address.setStreetNumber(input.streetNumber().trim());
+        address.setDistrict(input.district().trim());
+        address.setCity(input.city().trim());
+        address.setStateCode(input.stateCode().toUpperCase(Locale.ROOT));
+    }
+
+    private BusinessAddressInput addressView(BusinessAddress address) {
+        return new BusinessAddressInput(address.getPostalCode(), address.getStreet(), address.getStreetNumber(),
+                address.getDistrict(), address.getCity(), address.getStateCode());
     }
 
     private void savePreferences(Business business, Preferences input) {
@@ -129,12 +224,16 @@ class AuthService {
 
         int days = input == null || input.reminderDays() == null ? 1 : input.reminderDays();
         for (ReminderChannel channel : ReminderChannel.values()) {
-            ReminderRule rule = new ReminderRule();
-            rule.setBusiness(business);
-            rule.setReminderChannel(channel);
-            rule.setDaysBefore(BigInteger.valueOf(days));
-            em.persist(rule);
+            createReminderRule(business, channel, BigInteger.valueOf(days));
         }
+    }
+
+    private void createReminderRule(Business business, ReminderChannel channel, BigInteger days) {
+        ReminderRule rule = new ReminderRule();
+        rule.setBusiness(business);
+        rule.setReminderChannel(channel);
+        rule.setDaysBefore(days);
+        em.persist(rule);
     }
 
     static ResponseStatusException invalidCredentials() {

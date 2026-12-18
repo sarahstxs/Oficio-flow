@@ -9,6 +9,8 @@ import jakarta.validation.Valid;
 import java.time.Duration;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -23,15 +25,17 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "Autenticação e conta")
 class AuthController {
     private final AuthService accounts;
+    private final BusinessLogoStorage logos;
     private final AccountTokens tokens;
     private final AuthRateLimit limits;
     private final MailDelivery mail;
     private final HttpSessionSecurityContextRepository contexts;
     private final CookieCsrfTokenRepository csrfTokens;
 
-    AuthController(AuthService accounts, AccountTokens tokens, AuthRateLimit limits, MailDelivery mail,
+    AuthController(AuthService accounts, BusinessLogoStorage logos, AccountTokens tokens, AuthRateLimit limits, MailDelivery mail,
                    HttpSessionSecurityContextRepository contexts, CookieCsrfTokenRepository csrfTokens) {
         this.accounts = accounts;
+        this.logos = logos;
         this.tokens = tokens;
         this.limits = limits;
         this.mail = mail;
@@ -46,13 +50,30 @@ class AuthController {
         return new CsrfDetails(csrf.getHeaderName(), csrf.getToken());
     }
 
-    @PostMapping("/auth/register")
+    @PostMapping(value = "/auth/register", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Cadastrar a proprietária e o negócio e iniciar a sessão")
     SessionView register(@Valid @RequestBody Registration input, HttpServletRequest request,
                          HttpServletResponse response) {
         limit("register", request, input.account().email(), 5, 20, Duration.ofHours(1));
-        return startSession(accounts.register(input), request, response);
+        return startSession(accounts.register(input, null), request, response);
+    }
+
+    @PostMapping(value = "/auth/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    SessionView registerWithLogo(@Valid @RequestPart("registration") Registration input,
+                                 @RequestPart("logo") MultipartFile logo,
+                                 HttpServletRequest request, HttpServletResponse response) {
+        limit("register", request, input.account().email(), 5, 20, Duration.ofHours(1));
+        BusinessLogoStorage.UploadedLogo uploaded = logos.upload(logo);
+        AuthService.Authenticated authenticated;
+        try {
+            authenticated = accounts.register(input, uploaded.url());
+        } catch (RuntimeException error) {
+            logos.delete(uploaded.publicId());
+            throw error;
+        }
+        return startSession(authenticated, request, response);
     }
 
     @PostMapping("/auth/login")
@@ -124,6 +145,28 @@ class AuthController {
                           @Valid @RequestBody EmailConfirmation input, HttpServletRequest request) {
         limit("email-confirm", request, principal.getName(), 5, 30, Duration.ofMinutes(15));
         return tokens.confirmEmail(principal, input);
+    }
+
+    @GetMapping("/me/business/address")
+    BusinessAddressInput businessAddress(@AuthenticationPrincipal AccountPrincipal principal) {
+        return accounts.businessAddress(principal.userId());
+    }
+
+    @PutMapping("/me/business/address")
+    BusinessAddressInput updateBusinessAddress(@AuthenticationPrincipal AccountPrincipal principal,
+                                               @Valid @RequestBody BusinessAddressInput input) {
+        return accounts.updateBusinessAddress(principal.userId(), input);
+    }
+
+    @GetMapping("/me/business")
+    BusinessSettings businessSettings(@AuthenticationPrincipal AccountPrincipal principal) {
+        return accounts.businessSettings(principal.userId());
+    }
+
+    @PutMapping("/me/business")
+    BusinessSettings updateBusinessSettings(@AuthenticationPrincipal AccountPrincipal principal,
+                                            @Valid @RequestBody BusinessSettingsInput input) {
+        return accounts.updateBusinessSettings(principal.userId(), input);
     }
 
     @GetMapping("/me/stats")

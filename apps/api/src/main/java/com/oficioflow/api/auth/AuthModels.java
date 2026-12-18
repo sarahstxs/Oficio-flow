@@ -42,6 +42,15 @@ public final class AuthModels {
             @Pattern(regexp = "[A-Za-z]{2}") String countryCode) {
     }
 
+    public record BusinessAddressInput(
+            @NotBlank @Pattern(regexp = "[0-9]{5}-?[0-9]{3}") String postalCode,
+            @NotBlank @Size(max = 160) String street,
+            @NotBlank @Size(max = 30) String streetNumber,
+            @NotBlank @Size(max = 100) String district,
+            @NotBlank @Size(max = 100) String city,
+            @NotBlank @Pattern(regexp = "[A-Za-z]{2}") String stateCode) {
+    }
+
     public record Preferences(
             @DecimalMin("0") @DecimalMax("100") @Digits(integer = 3, fraction = 2)
             BigDecimal defaultDepositPercent,
@@ -92,6 +101,18 @@ public final class AuthModels {
                     business.getPhone(), business.getContactEmail(), business.getInstagramHandle(),
                     business.getLogoUrl());
         }
+    }
+
+    public record BusinessSettings(BusinessView business, BigDecimal defaultDepositPercent,
+                                   BigDecimal deliveryPricePerKm, int reminderDays) {
+    }
+
+    public record BusinessSettingsInput(
+            @NotNull @Valid BusinessInput business,
+            @NotNull @DecimalMin("0") @DecimalMax("100") @Digits(integer = 3, fraction = 2)
+            BigDecimal defaultDepositPercent,
+            @NotNull @DecimalMin("0") @Digits(integer = 10, fraction = 2) BigDecimal deliveryPricePerKm,
+            @NotNull @Min(0) @Max(99999) Integer reminderDays) {
     }
 
     public record SessionView(UserView user, BusinessView business) {
