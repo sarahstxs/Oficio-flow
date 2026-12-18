@@ -83,3 +83,7 @@
 @media (max-height: 700px) {
   .initial-page--agenda .initial-content { padding-top: 16px; }
 }
+
+.agenda-month-navigation { display: flex; justify-content: space-between; align-items: center; }
+.agenda-month-navigation button { padding: 4px 12px; font-size: 1.4rem; }
+.agenda-days button[data-has-orders="true"] { box-shadow: inset 0 -3px var(--catalog-lavender, #bba3d8); }

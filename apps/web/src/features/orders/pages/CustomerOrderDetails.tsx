@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router'
 import { customerPath, orderStatuses, useCustomerData, type CustomerOrderDetails as Details } from '../../clients/customer-api'
 import { CustomerFeedback } from '../../clients/pages/client-pages'
 import { OrderPageLayout } from './OrderPageLayout'
@@ -12,10 +13,12 @@ const paymentLabels: Record<string, string> = {
 const paymentStates = { awaiting: 'Pendente', partial: 'Parcial', paid: 'Pago' }
 
 export default function CustomerOrderDetails({ customerId, orderId }: { customerId: string; orderId: string }) {
+  const { state } = useLocation()
+  const back = state?.back === '/calendar' || state?.back === '/dashboard' ? state.back : `/clients/${encodeURIComponent(customerId)}/orders`
   const result = useCustomerData<Details>(customerPath(customerId) + '/orders/' + encodeURIComponent(orderId))
 
   return (
-    <OrderPageLayout title="Detalhes do pedido" back={`/clients/${encodeURIComponent(customerId)}/orders`}>
+    <OrderPageLayout title="Detalhes do pedido" back={back}>
       {result.data ? <HistoryDetails detail={result.data} /> : <CustomerFeedback {...result} />}
     </OrderPageLayout>
   )

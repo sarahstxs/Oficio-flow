@@ -1,22 +1,32 @@
 import { Link, useLocation } from 'react-router'
-import { currency, demoDeliveries } from '../../orders/pages/order-demo'
+import { currency } from '../../orders/pages/order-demo'
 
-export function DeliveryList({ hasDeliveries, scroll = false }: { hasDeliveries: boolean; scroll?: boolean }) {
+export type DeliveryCard = { id: string; customerId: string; customerName: string; detail: string; total?: string }
+
+export function DeliveryList({ deliveries, loading, error, scroll = false }: {
+  deliveries: DeliveryCard[]
+  loading?: boolean
+  error?: string
+  scroll?: boolean
+}) {
   const { pathname } = useLocation()
 
   return (
-    <div className={scroll ? 'initial-delivery-list initial-scroll-list' : 'initial-delivery-list'} role="region" aria-label="Lista de entregas" tabIndex={scroll ? 0 : undefined}>
-      {!hasDeliveries && <p className="initial-empty" role="status">Nenhuma entrega para este dia.</p>}
-      {hasDeliveries && demoDeliveries.map((delivery) => (
+    <div className={scroll ? 'initial-delivery-list initial-scroll-list' : 'initial-delivery-list'} role="region" aria-label="Entregas e retiradas" tabIndex={scroll ? 0 : undefined}>
+      {loading && <p className="initial-empty" role="status">Carregando agenda…</p>}
+      {error && <p className="initial-empty" role="alert">{error}</p>}
+      {!loading && !error && !deliveries.length && <p className="initial-empty" role="status">Nenhum pedido agendado para este dia.</p>}
+      {deliveries.map((delivery) => (
         <article className="initial-card" key={delivery.id}>
           <div className="initial-card-top">
-            <h3>{delivery.customer}</h3>
-            <strong className="initial-total">{currency.format(delivery.total)}</strong>
+            <h3>{delivery.customerName}</h3>
+            {delivery.total !== undefined && <strong className="initial-total">{currency.format(Number(delivery.total))}</strong>}
           </div>
-          <p>{delivery.quantity} itens - {delivery.shortDate}</p>
+          <p>{delivery.detail}</p>
           <div className="initial-card-bottom">
-            <p>Frete: {currency.format(delivery.shipping)}</p>
-            <Link className="initial-details" to={`/orders/${delivery.id}`} state={{ back: pathname }}>Ver detalhes</Link>
+            <Link className="initial-details"
+              to={`/orders/${encodeURIComponent(delivery.id)}?customerId=${encodeURIComponent(delivery.customerId)}`}
+              state={{ back: pathname }}>Ver detalhes</Link>
           </div>
         </article>
       ))}
