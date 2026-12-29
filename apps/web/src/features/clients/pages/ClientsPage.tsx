@@ -2,57 +2,37 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, useOutlet, useSearchParams } from 'react-router'
 import InitialPageLayout, { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import ClientDetailsModal from '../components/modals/ClientDetailsModal'
-import type { Client, ClientOutlet, NewClient } from './client-pages'
-import { clientsStorageKey, matchesClientSearch, readCreatedClients, sampleClients } from './client-directory'
+import { customerListPath, useCustomerData, type CustomerPage, type CustomerSummary } from '../customer-api'
+import { CustomerFeedback } from './client-pages'
+import CustomerPagination from './CustomerPagination'
 import './clients-page.css'
 
 const filters = [
-  { value: 'all', label: 'Todas' },
-  { value: 'active', label: 'Ativas' },
-  { value: 'inactive', label: 'Inativas' },
+  { value: 'all', label: 'Todos' },
+  { value: 'active', label: 'Ativos' },
+  { value: 'inactive', label: 'Inativos' },
 ] as const
 
-type Filter = (typeof filters)[number]['value']
-
 export default function ClientsPage() {
-  const [createdClients, setCreatedClients] = useState(readCreatedClients)
-  const clients = [...createdClients, ...sampleClients]
-  const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState<Filter>('all')
-  const [selectedClient, setSelectedClient] = useState<Client>()
+  const detailPage = useOutlet()
   const [params] = useSearchParams()
-  const detailPage = useOutlet({ clients, addClient } satisfies ClientOutlet)
-  const showingDetailPage = detailPage !== null
-  const listRef = useRef<HTMLDivElement>(null)
-
-  useLayoutEffect(() => {
-    // Ao pesquisar ou filtrar, mantém o início da lista visível.
-    listRef.current?.scrollTo(0, 0)
-  }, [search, filter, showingDetailPage])
-
-  const visibleClients = clients.filter((client) => {
-    const matchesStatus = filter === 'all' || client.active === (filter === 'active')
-    return matchesStatus && matchesClientSearch(client, search)
-  })
-
-  function addClient(data: NewClient) {
-    const client = { ...data, id: crypto.randomUUID(), orders: 0, active: true }
-
-    // O cadastro fica no navegador enquanto a API não está conectada.
-    try {
-      const next = [client, ...readCreatedClients()]
-      window.localStorage.setItem(clientsStorageKey, JSON.stringify(next))
-      setCreatedClients(next)
-      setSearch('')
-      setFilter('all')
-      return true
-    } catch {
-      return false
-    }
-  }
-
   if (detailPage) return detailPage
   if (params.has('new')) return <Navigate to="/clients/new" replace />
+  return <ClientList />
+}
+
+function ClientList() {
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState<(typeof filters)[number]['value']>('all')
+  const [page, setPage] = useState(0)
+  const [selectedId, setSelectedId] = useState<string>()
+  const listRef = useRef<HTMLDivElement>(null)
+  const result = useCustomerData<CustomerPage<CustomerSummary>>(customerListPath(search, filter, page), search ? 250 : 0)
+  const visibleClients = result.data?.items ?? []
+
+  useLayoutEffect(() => {
+    listRef.current?.scrollTo(0, 0)
+  }, [search, filter, page])
 
   return (
     <InitialPageLayout tab="clients">
@@ -60,35 +40,37 @@ export default function ClientsPage() {
         <div className="initial-client-toolbar">
           <label className="initial-client-search">
             <InitialIcon name="search" />
-            <input type="search" aria-label="Pesquisar clientes" placeholder="Pesquisar clientes" value={search} onChange={(event) => setSearch(event.target.value)} />
+            <input type="search" aria-label="Pesquisar clientes" placeholder="Pesquisar clientes" value={search} maxLength={254}
+              onChange={(event) => { setSearch(event.target.value); setPage(0) }} />
           </label>
           <Link className="initial-client-add" to="/clients/new">
-            <InitialIcon name="plus" /> Add. Cliente
+            <InitialIcon name="plus" /> Novo cliente
           </Link>
         </div>
 
         <div className="initial-client-filters" role="group" aria-label="Filtrar clientes por situação">
           {filters.map(({ value, label }) => (
-            <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>
+            <button key={value} type="button" aria-pressed={filter === value} onClick={() => { setFilter(value); setPage(0) }}>{label}</button>
           ))}
         </div>
 
         <div ref={listRef} className="initial-client-list initial-scroll-list" role="region" aria-label="Cartões de clientes" tabIndex={0}>
-          {visibleClients.length === 0 && <p className="initial-empty" role="status">Nenhum cliente encontrado.</p>}
+          <CustomerFeedback {...result} empty={visibleClients.length ? undefined : 'Nenhum cliente encontrado.'} />
           {visibleClients.map((client) => (
             <article className="initial-card initial-client-card" key={client.id}>
               <div className="initial-card-top">
                 <h3>{client.name}</h3>
-                <button className="initial-details" type="button" aria-haspopup="dialog" onClick={() => setSelectedClient(client)}>
+                <button className="initial-details" type="button" aria-haspopup="dialog" onClick={() => setSelectedId(client.id)}>
                   Ver detalhes
                 </button>
               </div>
-              <p>{client.phone && <>{client.phone} - </>}{client.orders} {client.orders === 1 ? 'Pedido' : 'Pedidos'}</p>
+              <p>{client.phone && <>{client.phone} - </>}{client.orderCount} {client.orderCount === 1 ? 'Pedido' : 'Pedidos'}</p>
             </article>
           ))}
+          <CustomerPagination page={page} totalPages={result.data?.totalPages ?? 0} onChange={setPage} />
         </div>
       </section>
-      {selectedClient && <ClientDetailsModal client={selectedClient} onClose={() => setSelectedClient(undefined)} />}
+      {selectedId && <ClientDetailsModal customerId={selectedId} onClose={() => setSelectedId(undefined)} />}
     </InitialPageLayout>
   )
 }

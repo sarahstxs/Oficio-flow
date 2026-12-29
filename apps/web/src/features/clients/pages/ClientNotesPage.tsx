@@ -1,57 +1,49 @@
 import { useState, type FormEvent } from 'react'
-import { ClientPageLayout, useSelectedClient } from './client-pages'
-
-type SaveStatus = 'saved' | 'error' | null
+import { authError, authRequest } from '../../auth/auth-api'
+import { customerPath, type Customer } from '../customer-api'
+import { ClientPageLayout, CustomerFeedback, useSelectedClient } from './client-pages'
 
 export default function ClientNotesPage() {
-  const client = useSelectedClient()
+  const result = useSelectedClient()
 
   return (
     <ClientPageLayout title="Anotações" variant="notes">
-      {client ? <NotesEditor key={client.id} clientId={client.id} name={client.name} initialNotes={client.initialNotes} />
-        : <p className="client-subpage-empty">Cliente não encontrado.</p>}
+      {result.data ? <NotesEditor key={result.data.id} client={result.data} /> : <CustomerFeedback {...result} />}
     </ClientPageLayout>
   )
 }
 
-function NotesEditor({ clientId, name, initialNotes = '' }: { clientId: string; name: string; initialNotes?: string }) {
-  const storageKey = `oficio:client-notes:${clientId}`
-  const [notes, setNotes] = useState(() => {
-    try {
-      return window.localStorage.getItem(storageKey) ?? initialNotes
-    } catch {
-      return initialNotes
-    }
-  })
-  const [status, setStatus] = useState<SaveStatus>(null)
+function NotesEditor({ client }: { client: Customer }) {
+  const [notes, setNotes] = useState(client.notes ?? '')
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
 
-  function saveNotes(event: FormEvent<HTMLFormElement>) {
+  async function saveNotes(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-
-    // As anotações ficam neste navegador até a integração com a API.
+    if (saving) return
+    setSaving(true)
+    setError('')
+    setMessage('')
     try {
-      window.localStorage.setItem(storageKey, notes)
-      setStatus('saved')
-    } catch {
-      setStatus('error')
+      await authRequest(customerPath(client.id) + '/notes', 'PUT', { notes })
+      setMessage('Anotações salvas.')
+    } catch (reason) {
+      setError(authError(reason))
+    } finally {
+      setSaving(false)
     }
   }
 
   return (
     <form className="client-notes-form" onSubmit={saveNotes}>
-      <label htmlFor="client-notes">{name}</label>
-      <textarea
-        id="client-notes"
-        aria-label={`Anotações de ${name}`}
-        placeholder="Escreva suas anotações"
-        value={notes}
-        onChange={(event) => { setNotes(event.target.value); setStatus(null) }}
-      />
+      <label htmlFor="client-notes">{client.name}</label>
+      <textarea id="client-notes" placeholder="Escreva suas anotações" value={notes} disabled={saving}
+        onChange={(event) => { setNotes(event.target.value); setMessage(''); setError('') }} />
       <div className="client-notes-footer">
-        {status && (
-          <p role="status">{status === 'saved' ? 'Anotações salvas.' : 'Não foi possível salvar neste navegador.'}</p>
-        )}
-        <button type="submit">Salvar anotações</button>
+        {message && <p role="status">{message}</p>}
+        {error && <p role="alert">{error}</p>}
+        <button type="submit" disabled={saving}>{saving ? 'Salvando…' : 'Salvar anotações'}</button>
       </div>
     </form>
   )

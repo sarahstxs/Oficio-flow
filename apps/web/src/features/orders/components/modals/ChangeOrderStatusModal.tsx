@@ -12,17 +12,21 @@ export default function ChangeOrderStatusModal({ stage, onChange, onClose }: {
   const next = index < 0 || !isActiveOrder(stage) ? undefined : orderStages[index + 1]
 
   return (
-    <OrderModal title="Atualizar status para" onClose={onClose}>
-      <div className="order-modal-actions order-status-options">
-        {next && (
-          <>
-            <button className="order-action" type="button" onClick={() => onChange(next.id)}>
-              <InitialIcon name={next.icon} /> {next.label}
-            </button>
-            <button className="order-action order-action--danger" type="button" onClick={() => onChange('cancelled')}>Cancelado</button>
-          </>
-        )}
-      </div>
+    <OrderModal title={next ? 'Atualizar status para' : 'Status do pedido'} onClose={onClose}>
+      {next ? (
+        <div className="order-modal-actions order-status-options">
+          <button className="order-action" type="button" onClick={() => onChange(next.id)}>
+            <InitialIcon name={next.icon} /> {next.label}
+          </button>
+          <button className="order-action order-action--danger" type="button" onClick={() => onChange('cancelled')}>
+            <InitialIcon name="close" /> Cancelado
+          </button>
+        </div>
+      ) : (
+        <p className="order-status-message">
+          {stage === 'completed' ? 'Este pedido já foi concluído.' : 'Este pedido foi cancelado.'}
+        </p>
+      )}
     </OrderModal>
   )
 }

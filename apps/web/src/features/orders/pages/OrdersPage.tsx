@@ -1,55 +1,65 @@
+import { formatOrderTitle } from '../order-title'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import InitialPageLayout, { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
-import OrderSummaryModal from '../components/modals/OrderSummaryModal'
+import { useCachedQuery } from '../../data/use-cached-query'
+import { orderStatuses } from '../../clients/customer-api'
+import InitialPageLayout from '../../dashboard/pages/InitialPageLayout'
+import { type ListedOrder } from '../orders-api'
 import { OrderFilters, OrderSearch } from './OrderPageLayout'
-import { currency, demoOrders, getOrderStage, isActiveOrder, matchesOrderSearch, orderBadge, type DemoOrder } from './order-demo'
+import { currency } from './order-demo'
 
 const filters = [
-  { value: 'all', label: 'Todas' },
+  { value: 'all', label: 'Todos' },
   { value: 'active', label: 'Ativos' },
-  { value: 'inactive', label: 'Inativas' },
+  { value: 'inactive', label: 'Inativos' },
 ] as const
 
 export default function OrdersPage() {
   const [filter, setFilter] = useState<(typeof filters)[number]['value']>('all')
   const [search, setSearch] = useState('')
-  const [selectedOrder, setSelectedOrder] = useState<DemoOrder>()
+  const [page, setPage] = useState(0)
+  const query = new URLSearchParams({ q: search.trim(), page: String(page) })
+  if (filter !== 'all') query.set('active', String(filter === 'active'))
+  const { data: result, error, loading } = useCachedQuery<{ items: ListedOrder[]; totalPages: number }>(
+    '/orders?' + query, search ? 180 : 0,
+  )
   const listRef = useRef<HTMLDivElement>(null)
 
-  useLayoutEffect(() => { listRef.current?.scrollTo(0, 0) }, [filter, search])
-
-  const visibleOrders = demoOrders
-    .map((order) => ({ order, stage: getOrderStage(order) }))
-    .filter(({ order, stage }) => (
-      matchesOrderSearch(`${order.customer} ${orderBadge(stage)} ${order.id}`, search)
-      && (filter === 'all' || isActiveOrder(stage) === (filter === 'active'))
-    ))
+  useLayoutEffect(() => { listRef.current?.scrollTo(0, 0) }, [filter, search, page])
 
   return (
     <InitialPageLayout tab="orders">
       <div className="order-index-toolbar">
-        <OrderSearch label="Pesquisar pedidos" value={search} onChange={setSearch} />
-        <Link className="initial-profile" to="/profile" state={{ from: '/orders' }} aria-label="Perfil"><InitialIcon name="profile" /></Link>
+        <OrderSearch label="Pesquisar pedidos" value={search} onChange={(value) => { setSearch(value); setPage(0) }} />
       </div>
-      <OrderFilters options={filters} value={filter} onChange={setFilter} label="Filtrar pedidos" />
+      <OrderFilters options={filters} value={filter} onChange={(value) => { setFilter(value); setPage(0) }} label="Filtrar pedidos" />
       <div ref={listRef} className="order-list initial-scroll-list" role="region" aria-label="Lista de pedidos" tabIndex={0}>
-        {visibleOrders.length === 0 && <p className="order-empty" role="status">Nenhum pedido encontrado.</p>}
-        {visibleOrders.map(({ order, stage }) => (
+        {loading && <p className="order-empty" role="status">Carregando pedidos…</p>}
+        {error && <p className="order-empty" role="alert">{error}</p>}
+        {result?.items.length === 0 && <p className="order-empty" role="status">Nenhum pedido encontrado.</p>}
+        {result?.items.map((order) => (
           <article className="order-card" key={order.id}>
             <div className="order-card-line">
-              <h2>{order.customer}</h2>
-              <strong className="order-total">{currency.format(order.total)}</strong>
+              <h2>{formatOrderTitle(order.customer?.name, order.orderNumber)}</h2>
+              <strong className="order-total">{currency.format(Number(order.totalAmount))}</strong>
             </div>
-            <p>{order.quantity} itens – {order.shortDate}</p>
+            <p>{order.itemCount} {order.itemCount === 1 ? 'item' : 'itens'}{order.deliveryDate && ` · ${order.deliveryDate.split('-').reverse().join('/')}`}</p>
             <div className="order-card-line">
-              <strong className="order-state" data-stage={stage}>{orderBadge(stage)}</strong>
-              <button className="order-link" type="button" aria-haspopup="dialog" onClick={() => setSelectedOrder(order)}>Ver detalhes</button>
+              <strong className="order-state">{orderStatuses[order.status]}</strong>
+              {order.status === 'draft'
+                ? <Link className="order-link" to={`/quotes/new?draft=${encodeURIComponent(order.id)}`} state={{ from: '/orders' }}>Retomar</Link>
+                : <Link className="order-link" to={encodeURIComponent(order.id)}>Ver detalhes</Link>}
             </div>
           </article>
         ))}
+        {!!result && result.totalPages > 1 && (
+          <nav className="order-card-line" aria-label="Páginas de pedidos">
+            <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>Anterior</button>
+            <span>{page + 1} de {result.totalPages}</span>
+            <button type="button" disabled={page + 1 >= result.totalPages} onClick={() => setPage(page + 1)}>Próxima</button>
+          </nav>
+        )}
       </div>
-      {selectedOrder && <OrderSummaryModal order={selectedOrder} onClose={() => setSelectedOrder(undefined)} />}
     </InitialPageLayout>
   )
 }

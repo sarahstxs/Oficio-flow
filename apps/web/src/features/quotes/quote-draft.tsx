@@ -1,45 +1,44 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { Outlet, useOutletContext } from 'react-router'
-import type { Client } from '../clients/pages/client-pages'
+import type { CustomerSummary } from '../clients/customer-api'
 import type { QuoteFreight } from './quote-freight'
 
-export const quoteGroups = [
-  { value: 'items', label: 'Itens' },
-  { value: 'sides', label: 'Acompanhamentos' },
-  { value: 'extras', label: 'Extras' },
-] as const
-
-export type QuoteGroup = (typeof quoteGroups)[number]['value']
-export type QuoteProduct = { id: string; name: string; unit: 'Kilos' | 'Unidades'; cents: number; group: QuoteGroup }
-export type QuoteLine = { id: string; product: QuoteProduct; quantity: number; flavor: string; extras: string[]; description: string }
+type QuoteOption = { id: string; label: string; cents: number }
+export type QuoteProduct = {
+  id: string
+  name: string
+  unit: string
+  cents: number
+  categoryId?: string | null
+  manualUnitId?: string
+  precision?: number
+  maximumQuantity?: number
+  variants?: QuoteOption[]
+  addOns?: QuoteOption[]
+}
+export type QuoteLine = { id: string; product: QuoteProduct; quantity: number; flavor: string; variantId?: string; extras: string[]; description: string }
 export type QuoteDraft = {
   lines: QuoteLine[]
   id?: string
   finalizedAt?: string
-  client?: Client
+  draftId?: string
+  draftVersion?: number
+  draftKey?: string
+  client?: Pick<CustomerSummary, 'id' | 'name'>
   payment: string
   delivery: 'Entrega' | 'Retirada'
   freight?: QuoteFreight
   date: string
   time: string
   notes: string
+  discountKind?: 'fixed_amount' | 'percentage'
+  discountValue?: string
+  depositPercent?: string
+  totalAmountOverride?: string
+  quoteValidUntil?: string
 }
 
-export const quoteProducts: QuoteProduct[] = [
-  ...Array.from({ length: 16 }, (_, i): QuoteProduct => ({
-    id: String(i + 1),
-    name: i % 2 === 0 ? 'Bolo personalizado' : 'Cupcake',
-    unit: i % 2 === 0 ? 'Kilos' : 'Unidades',
-    cents: i === 1 ? 999 : 5999,
-    group: 'items',
-  })),
-  { id: 'docinhos', name: 'Docinhos', unit: 'Unidades', cents: 250, group: 'sides' },
-  { id: 'brigadeiros', name: 'Brigadeiros', unit: 'Unidades', cents: 300, group: 'sides' },
-  { id: 'velas', name: 'Velas', unit: 'Unidades', cents: 2200, group: 'extras' },
-  { id: 'caixa', name: 'Caixa para entrega', unit: 'Unidades', cents: 200, group: 'extras' },
-]
-
-export const productExtras = [
+const legacyExtras = [
   { id: 'box', label: 'Caixa para entrega', cents: 200 },
   ...Array.from({ length: 3 }, (_, i) => ({ id: `topper-${i}`, label: 'Topper c/ glitter', cents: 800 })),
   ...Array.from({ length: 5 }, (_, i) => ({ id: `candle-${i}`, label: 'Velas', cents: 2200 })),
@@ -48,9 +47,17 @@ export const productExtras = [
 const draftKey = 'oficio:quote-draft'
 const emptyDraft: QuoteDraft = { lines: [], payment: '', delivery: 'Entrega', date: '', time: '', notes: '' }
 
+export function selectedExtras(line: QuoteLine) {
+  return (line.product.addOns ?? legacyExtras).filter(({ id }) => line.extras.includes(id))
+}
+
+function productSubtotal(line: QuoteLine) {
+  const price = line.product.variants?.find(({ id }) => id === line.variantId)?.cents ?? line.product.cents
+  return Math.round(price * line.quantity)
+}
+
 export function lineTotal(line: QuoteLine) {
-  const extras = productExtras.filter(({ id }) => line.extras.includes(id)).reduce((sum, { cents }) => sum + cents, 0)
-  return Math.round(line.product.cents * line.quantity) + extras
+  return productSubtotal(line) + selectedExtras(line).reduce((sum, { cents }) => sum + cents, 0)
 }
 
 export function quoteTotal(lines: QuoteLine[]) {
@@ -58,7 +65,7 @@ export function quoteTotal(lines: QuoteLine[]) {
 }
 
 export function quoteItemsSubtotal(lines: QuoteLine[]) {
-  return lines.reduce((sum, line) => sum + Math.round(line.product.cents * line.quantity), 0)
+  return lines.reduce((sum, line) => sum + productSubtotal(line), 0)
 }
 
 export function canFinalizeQuote(draft: QuoteDraft) {
@@ -75,7 +82,7 @@ export function finalizeQuoteDraft(draft: QuoteDraft): QuoteDraft {
 }
 
 export function minimumQuantity(product: QuoteProduct) {
-  return product.unit === 'Kilos' ? 0.5 : 1
+  return product.precision === undefined ? (product.unit === 'Kilos' ? 0.5 : 1) : 10 ** -product.precision
 }
 
 export function formatAmount(cents: number) {

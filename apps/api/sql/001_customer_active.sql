@@ -1,0 +1,2 @@
+ALTER TABLE preco_certo.customers
+    ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;

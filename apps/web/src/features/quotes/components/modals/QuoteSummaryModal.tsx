@@ -11,10 +11,12 @@ export default function QuoteSummaryModal({ onClose, onEdit }: { onClose: () => 
   const { draft, setDraft } = useQuoteDraft()
 
   function adjustQuantity(item: QuoteLine, direction: -1 | 1) {
+    const quantity = Number((item.quantity + direction * minimumQuantity(item.product)).toFixed(3))
+    if (quantity > (item.product.maximumQuantity ?? Infinity)) return
     setDraft((current) => ({
       ...current,
       lines: current.lines.map((line) => line.id === item.id
-        ? { ...line, quantity: line.quantity + direction * minimumQuantity(line.product) }
+        ? { ...line, quantity }
         : line).filter(({ quantity }) => quantity > 0),
     }))
   }
@@ -32,7 +34,7 @@ export default function QuoteSummaryModal({ onClose, onEdit }: { onClose: () => 
             <p>Valor unitário: <strong>{currency.format(line.product.cents / 100)}</strong></p>
             <div className="quote-summary-row">
               <button className="quote-summary-edit" type="button" aria-haspopup="dialog" onClick={() => onEdit?.(line)}>Editar</button>
-              <QuoteQuantity label={line.product.name} quantity={line.quantity} onDecrease={() => adjustQuantity(line, -1)} onIncrease={() => adjustQuantity(line, 1)} />
+              <QuoteQuantity label={line.product.name} quantity={line.quantity} canIncrease={line.quantity + minimumQuantity(line.product) <= (line.product.maximumQuantity ?? Infinity) + 1e-9} onDecrease={() => adjustQuantity(line, -1)} onIncrease={() => adjustQuantity(line, 1)} />
             </div>
           </article>
         ))}

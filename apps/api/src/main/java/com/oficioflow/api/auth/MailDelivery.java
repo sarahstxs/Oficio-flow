@@ -62,16 +62,21 @@ class MailDelivery {
     }
 
     private void send(Message message) {
+        try {
+            deliver(message);
+        } catch (MailException ex) {
+            LOG.warn("Falha no envio de e-mail de autenticação: {}", ex.getClass().getSimpleName());
+        }
+    }
+
+    void deliver(Message message) {
         SimpleMailMessage mail = new SimpleMailMessage();
         mail.setFrom(from);
         mail.setTo(message.to());
         mail.setSubject(message.subject());
         mail.setText(message.body());
-        try {
-            sender.send(mail);
-        } catch (MailException ex) {
-            LOG.warn("Falha no envio de e-mail de autenticação: {}", ex.getClass().getSimpleName());
-        }
+        requireConfigured();
+        sender.send(mail);
     }
 
     record Message(String to, String subject, String body) {

@@ -1,65 +1,87 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate, useOutletContext } from 'react-router'
-import { ClientPageLayout, type ClientOutlet } from './client-pages'
+import { useNavigate, useParams } from 'react-router'
+import { authError, authRequest } from '../../auth/auth-api'
+import { customerPath, useCustomerData, type Customer, type CustomerInput } from '../customer-api'
+import { ClientPageLayout, CustomerFeedback } from './client-pages'
 import './create-client-page.css'
 
 export default function CreateClientPage() {
-  const { addClient } = useOutletContext<ClientOutlet>()
+  const { clientId } = useParams()
+  const result = useCustomerData<Customer>(clientId ? customerPath(clientId) : undefined)
+
+  return (
+    <ClientPageLayout title={clientId ? 'Editar cliente' : 'Adicionar cliente'} variant="create">
+      {clientId && !result.data ? <CustomerFeedback {...result} />
+        : <ClientForm key={clientId ?? 'new'} client={result.data} />}
+    </ClientPageLayout>
+  )
+}
+
+function ClientForm({ client }: { client?: Customer }) {
   const navigate = useNavigate()
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (saving) return
     const data = new FormData(event.currentTarget)
-    const name = String(data.get('name') ?? '').trim()
-
-    if (!name) {
+    const field = (name: string) => String(data.get(name) ?? '').trim()
+    if (!field('name')) {
       setError('Informe o nome do cliente.')
       return
     }
-
-    const saved = addClient({
-      name,
-      phone: String(data.get('phone') ?? '').trim(),
-      email: String(data.get('email') ?? '').trim() || undefined,
-      initialNotes: String(data.get('notes') ?? ''),
-    })
-
-    if (!saved) {
-      setError('Não foi possível salvar o cliente neste navegador.')
-      return
+    const input: CustomerInput = { name: field('name'), phone: field('phone') || null, email: field('email') || null }
+    setError('')
+    setSaving(true)
+    try {
+      if (client) {
+        await authRequest(customerPath(client.id), 'PATCH', { ...input, active: data.get('active') === 'true' })
+      } else {
+        await authRequest('/customers', 'POST', { ...input, notes: String(data.get('notes') ?? '') })
+      }
+      navigate('/clients', { replace: true })
+    } catch (reason) {
+      setError(authError(reason))
+    } finally {
+      setSaving(false)
     }
-
-    navigate('/clients', { replace: true })
   }
 
   return (
-    <ClientPageLayout title="Adicionar cliente" variant="create">
-      <form className="client-create-form" onSubmit={handleSubmit} onChange={() => { if (error) setError('') }}>
-        <div className="client-create-fields">
+    <form className="client-create-form" onSubmit={handleSubmit} onChange={() => setError('')}>
+      <div className="client-create-fields">
+        <label>
+          Nome
+          <input name="name" type="text" autoComplete="name" placeholder="Nome do cliente" defaultValue={client?.name} maxLength={160} required />
+        </label>
+        <label>
+          Telefone (opcional)
+          <input name="phone" type="tel" autoComplete="tel" placeholder="(11) 99999-9999" defaultValue={client?.phone ?? ''} maxLength={30} />
+        </label>
+        <label>
+          E-mail (opcional)
+          <input name="email" type="email" autoComplete="email" placeholder="doces@oficio.com.br" defaultValue={client?.email ?? ''} maxLength={254} />
+        </label>
+        {client ? (
           <label>
-            Nome
-            <input name="name" type="text" autoComplete="name" placeholder="Nome do cliente" maxLength={120} required />
+            Situação
+            <select name="active" defaultValue={String(client.active)}>
+              <option value="true">Ativo</option>
+              <option value="false">Inativo</option>
+            </select>
           </label>
-          <label>
-            Telefone (opcional)
-            <input name="phone" type="tel" autoComplete="tel" placeholder="(11) 99999-9999" maxLength={30} />
-          </label>
-          <label>
-            E-mail (opcional)
-            <input name="email" type="email" autoComplete="email" placeholder="doces@oficio.com.br" maxLength={254} />
-          </label>
+        ) : (
           <label>
             Anotações
             <textarea name="notes" placeholder="Digite suas anotações aqui" />
           </label>
-        </div>
-
-        <div className="client-create-footer">
-          {error && <p role="alert">{error}</p>}
-          <button type="submit">Cadastrar cliente</button>
-        </div>
-      </form>
-    </ClientPageLayout>
+        )}
+      </div>
+      <div className="client-create-footer">
+        {error && <p role="alert">{error}</p>}
+        <button type="submit" disabled={saving}>{saving ? 'Salvando…' : client ? 'Salvar cliente' : 'Cadastrar cliente'}</button>
+      </div>
+    </form>
   )
 }

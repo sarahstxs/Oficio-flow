@@ -34,6 +34,9 @@ public class ProductVariant extends AuditedEntity {
     @Column(name = "price_override", precision = 12, scale = 2)
     private BigDecimal priceOverride;
 
+    @Column(name = "description", columnDefinition = "text")
+    private String description;
+
     @Column(name = "is_active", nullable = false)
     private boolean isActive = true;
 }

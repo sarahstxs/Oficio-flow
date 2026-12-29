@@ -22,6 +22,34 @@ O schema `preco_certo` já deve existir. A API usa as tabelas do banco existente
 
 O Spring carrega o `.env` do diretório de trabalho. Variáveis de ambiente do processo podem sobrescrever a configuração local.
 
+## Numeração de pedidos
+
+Com a API parada, aplique os scripts pendentes de `apps/api/sql` em ordem, incluindo `008_business_order_numbers.sql`, no PostgreSQL antes de subir a nova versão. A migração numera os pedidos existentes por loja e data de criação. Os rascunhos recebem o número na criação e o mantêm ao publicar.
+
+## Notificações push de entrega
+
+Aplique os scripts SQL pendentes em ordem, incluindo `009_push_subscriptions.sql`, com a API parada. Gere um par VAPID uma vez e mantenha o mesmo par entre reinícios. No PowerShell, com Node.js instalado, rode:
+
+```powershell
+node -e "const {privateKey}=require('node:crypto').generateKeyPairSync('ec',{namedCurve:'prime256v1'}); const {x,y,d}=privateKey.export({format:'jwk'}); const b=(s)=>Buffer.from(s,'base64url'); console.log('OFICIO_PUSH_PUBLIC_KEY='+Buffer.concat([Buffer.from([4]),b(x),b(y)]).toString('base64url')+'\nOFICIO_PUSH_PRIVATE_KEY='+d)"
+```
+
+Copie as duas linhas para o `.env` da API e adicione `OFICIO_PUSH_SUBJECT=mailto:seu-email@exemplo.com` com seu e-mail de contato. Guarde a chave privada no servidor. Reinicie a API e acesse o front por HTTPS ou localhost.
+
+Em **Perfil → Notificações de entrega**, ative o push no dispositivo. Para testar, confirme um pedido com a data e o horário dentro da antecedência definida para lembretes, feche o app e aguarde o processamento da API. O aviso abre a agenda.
+
+## Logo do negócio no Cloudinary
+
+No Console do Cloudinary, copie o nome do ambiente na página inicial e consulte a chave e o segredo em **Settings > API Keys**. Preencha estas variáveis no arquivo local `apps/api/.env`.
+
+```dotenv
+OFICIO_CLOUDINARY_CLOUD_NAME=
+OFICIO_CLOUDINARY_API_KEY=
+OFICIO_CLOUDINARY_API_SECRET=
+```
+
+Reinicie a API e crie uma conta de teste com uma logo PNG ou JPG de até 2 MB e 2048 pixels por lado. O cadastro envia a imagem ao Cloudinary e salva a URL em `preco_certo.businesses.logo_url`. Confira a URL em `GET /api/v1/me` e exporte um orçamento para conferir a logo no PNG. O cadastro sem logo funciona com essas variáveis vazias.
+
 ## Testar a autenticação no Swagger
 
 Com o PostgreSQL acessível, abra http://localhost:8080/swagger-ui.html.

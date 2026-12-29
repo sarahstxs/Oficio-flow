@@ -1,5 +1,5 @@
-import { readCatalogValue } from '../../catalog/components/catalog-storage'
-import { readCreatedClients, sampleClients } from '../../clients/pages/client-directory'
+import { formatBusinessPostalCode, readBusinessAddress } from '../../business/business-settings'
+import { useCustomerData, type CustomerPage, type CustomerSummary } from '../../clients/customer-api'
 import { demoOrders } from '../../orders/pages/order-demo'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
@@ -8,13 +8,17 @@ import { useAccountProfile } from '../../auth/RequireSession'
 import { CatalogSubpage } from '../../catalog/components/CatalogSubpage'
 import { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import { profileBackPath } from '../profile-data'
+import { DeliveryPushSettings } from './DeliveryPushSettings'
 import './profile-page.css'
 
 export default function ProfilePage() {
   const { state } = useLocation()
   const navigate = useNavigate()
   const { profile: { user, business } } = useAccountProfile()
+  const [address, setAddress] = useState<Awaited<ReturnType<typeof readBusinessAddress>>>()
+  const [addressError, setAddressError] = useState<string>()
   const [quotes, setQuotes] = useState<number>()
+  const customers = useCustomerData<CustomerPage<CustomerSummary>>('/customers?size=1')
   const [statsError, setStatsError] = useState('')
   const [logoutError, setLogoutError] = useState('')
   const [pending, setPending] = useState(false)
@@ -24,6 +28,9 @@ export default function ProfilePage() {
     authRequest<{ quotesCreated: number }>('/me/stats', 'GET', undefined, controller.signal)
       .then(({ quotesCreated }) => setQuotes(quotesCreated))
       .catch((error: unknown) => { if (!controller.signal.aborted) setStatsError(authError(error)) })
+    readBusinessAddress(controller.signal)
+      .then((data) => { if (!controller.signal.aborted) setAddress(data) })
+      .catch((error: unknown) => { if (!controller.signal.aborted) setAddressError(authError(error)) })
     return () => controller.abort()
   }, [user.id])
 
@@ -41,15 +48,12 @@ export default function ProfilePage() {
     }
   }
 
-  const address = readCatalogValue<{ street: string; number: string; district: string; city: string; state: string; zip: string } | null>(
-    'oficio:business:address', null,
-  )
   const info = [
     ['Nome do negócio:', business.businessName],
     ['Telefone do negócio:', business.phone],
     ['E-mail comercial:', business.contactEmail],
     ['Instagram:', business.instagramHandle],
-    ['Endereço:', address ? [address.street, address.number, address.district, address.city, address.state, address.zip].filter(Boolean).join(', ') : null],
+    ['Endereço:', address ? [address.street, address.streetNumber, address.district, address.city, address.stateCode, formatBusinessPostalCode(address.postalCode)].filter(Boolean).join(', ') : null],
   ]
 
   return (
@@ -62,13 +66,16 @@ export default function ProfilePage() {
       <dl className="profile-totals">
         <div><dt>Orçamentos</dt><dd>{quotes ?? '—'}</dd></div>
         <div><dt>Pedidos</dt><dd>{demoOrders.length}</dd></div>
-        <div><dt>Clientes</dt><dd>{sampleClients.length + readCreatedClients().length}</dd></div>
+        <div><dt>Clientes</dt><dd>{customers.data?.totalElements ?? '—'}</dd></div>
       </dl>
       {statsError && <p role="alert">{statsError}</p>}
+      {customers.error && <p role="alert">{customers.error} <button type="button" onClick={customers.reload}>Tentar novamente</button></p>}
+      {addressError && <p role="alert">Endereço do negócio: {addressError}</p>}
       <section className="profile-business" aria-labelledby="profile-business-title">
         <h2 id="profile-business-title">Informações gerais</h2>
         <dl>{info.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || '—'}</dd></div>)}</dl>
       </section>
+      <DeliveryPushSettings key={user.id} />
       <div className="profile-footer">
         <Link to="/profile/edit" state={state} className="catalog-primary profile-edit-link">Editar perfil</Link>
         <button className="profile-logout" type="button" onClick={logout} disabled={pending}>Sair</button>

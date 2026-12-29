@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { useCustomerData, type CustomerPage, type CustomerSummary } from '../../clients/customer-api'
+import { useAccountProfile } from '../../auth/RequireSession'
 import './initial-page.css'
 
 const iconPaths = {
@@ -17,6 +19,8 @@ const iconPaths = {
   orders: 'M5 3h15v18H5zM9 3v18M4 7h3m-3 5h3m-3 5h3m10-14v6',
   catalog: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM7 12h.2m4.8 0h.2m4.8 0h.2',
   plus: 'M4 12h16M12 4v16',
+  notes: 'M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5',
+  edit: 'm13 6 5 5M4 20l5-1L20 8l-5-5L4 14z',
   search: 'M16.5 10a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Zm-2 5 6 6',
 }
 
@@ -51,35 +55,48 @@ export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'cl
     calendar: 'initial-page--agenda',
     catalog: 'initial-page--catalog',
   }[tab]
+  const { profile } = useAccountProfile()
+  const firstName = profile.user.fullName.trim().split(/\s+/)[0]
+  const title = { week: `Olá, ${firstName}`, clients: 'Clientes', orders: 'Pedidos', calendar: 'Agenda', catalog: 'Catálogo' }[tab]
+  const route = { week: '/dashboard', clients: '/clients', orders: '/orders', calendar: '/calendar', catalog: '/catalog' }[tab]
   const homeActive = tab === 'week' || tab === 'clients'
+  const customers = useCustomerData<CustomerPage<CustomerSummary>>(homeActive ? '/customers?size=1' : undefined)
+  const customerCount = customers.data?.totalElements
 
   return (
     <div className={`initial-page ${pageClass}`}>
       <main className="initial-content">
-        {(tab === 'week' || tab === 'clients') && <>
-          <header className="initial-header">
-            <div>
-              <p>QUARTA-FEIRA, 14 DE JANEIRO</p>
-              <h1>Bom dia, Sarah</h1>
-            </div>
-            <Link className="initial-profile" to="/profile" state={{ from: tab === 'clients' ? '/clients' : '/dashboard' }} aria-label="Perfil">
-              <InitialIcon name="profile" />
-            </Link>
-          </header>
+        <header className="initial-header">
+          <Link className="oficio-wordmark" to="/dashboard" aria-label="Ofício, início">
+            <img src="/images/oficio-logo.png" alt="Ofício" />
+          </Link>
+          <Link className="initial-profile" to="/profile" state={{ from: route }} aria-label="Perfil">
+            <InitialIcon name="profile" />
+          </Link>
+          <div className="initial-header-copy">
+            <h1>{title}</h1>
+            <p>{profile.business.businessName}</p>
+          </div>
+        </header>
 
+        {homeActive && (
           <nav className="initial-overview" aria-label="Visão geral">
             <Link className="initial-tile" to="/dashboard" aria-current={tab === 'week' ? 'page' : undefined}>
-              <strong>Minha<br />semana</strong>
+              <strong>Minha semana</strong>
               <InitialIcon name="calendar" />
-              <span>4 entregas</span>
+              <span>Entregas programadas</span>
             </Link>
             <Link className="initial-tile" to="/clients" aria-current={tab === 'clients' ? 'page' : undefined}>
               <strong>Clientes</strong>
               <InitialIcon name="clients" />
-              <span>44 Clientes</span>
+              <span aria-live="polite">
+                {customerCount === undefined
+                  ? (customers.error ? 'Total indisponível' : 'Carregando…')
+                  : customerCount.toLocaleString('pt-BR') + (customerCount === 1 ? ' cliente' : ' clientes')}
+              </span>
             </Link>
           </nav>
-        </>}
+        )}
 
         {children}
       </main>
@@ -88,7 +105,7 @@ export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'cl
         <Link to="/dashboard" aria-current={homeActive ? 'page' : undefined}><DockIcon name="home" active={homeActive} />Início</Link>
         <Link to="/orders" aria-current={tab === 'orders' ? 'page' : undefined}><DockIcon name="orders" active={tab === 'orders'} />Pedidos</Link>
         <div className="initial-dock-center">
-          <Link to="/quotes/new" state={{ from: { week: '/dashboard', clients: '/clients', orders: '/orders', calendar: '/calendar', catalog: '/catalog' }[tab] }} aria-label="Criar orçamento"><InitialIcon name="plus" /></Link>
+          <Link to="/quotes/new" state={{ from: route }} aria-label="Criar orçamento"><InitialIcon name="plus" /></Link>
         </div>
         <Link to="/calendar" aria-current={tab === 'calendar' ? 'page' : undefined}><DockIcon name="agenda" active={tab === 'calendar'} />Agenda</Link>
         <Link to="/catalog" aria-current={tab === 'catalog' ? 'page' : undefined}><DockIcon name="catalog" active={tab === 'catalog'} />Catálogo</Link>

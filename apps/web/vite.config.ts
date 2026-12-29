@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      devOptions: { enabled: true },
       includeAssets: ['favicon.svg'],
       manifest: {
         name: 'Ofício — gestão do seu ateliê',
@@ -31,6 +32,7 @@ export default defineConfig(({ mode }) => {
         ],
       },
       workbox: {
+        importScripts: ['/delivery-push.js'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],

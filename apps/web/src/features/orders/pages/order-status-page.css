@@ -69,7 +69,6 @@
 }
 
 .order-status-footer .order-action { width: 100%; min-height: 43px; font-size: 15px; }
-.order-status-footer .order-action:disabled { opacity: .65; }
 .order-status-footer p { margin: 0; color: #a84f56; font-size: 13px; }
 
 @media (max-height: 680px) {

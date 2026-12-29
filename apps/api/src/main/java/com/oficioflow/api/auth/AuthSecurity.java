@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.DelegatingFilterProxyRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -83,6 +84,9 @@ class AuthSecurity {
                         .requestMatchers("/api/v1/auth/csrf", "/api/v1/auth/register", "/api/v1/auth/login",
                                 "/api/v1/auth/password-reset/requests", "/api/v1/auth/password-reset/verify",
                                 "/api/v1/auth/password-reset/confirm").permitAll()
+                        .requestMatchers(HttpMethod.GET, WebAppController.PUBLIC_GET_PATHS).permitAll()
+                        .requestMatchers(HttpMethod.HEAD, WebAppController.PUBLIC_GET_PATHS).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/postal-codes/*").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new OncePerRequestFilter() {
                     @Override

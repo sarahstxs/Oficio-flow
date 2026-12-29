@@ -1,18 +1,22 @@
 import { useState, type FormEvent } from 'react'
 import { currency } from '../../../orders/pages/order-demo'
-import { sampleDescription, type ProductOption } from '../../pages/product-settings'
+import type { ProductOption } from '../../pages/product-settings'
+import { authError } from '../../../auth/auth-api'
 import { CatalogSheet } from './CatalogSheet'
 
 export type OptionFormProps = {
   onClose: () => void
-  onSave: (entry: ProductOption) => void
+  onSave: (entry: ProductOption) => void | Promise<void>
 }
 
 export function ProductOptionForm({ title, entry, onClose, onSave }: OptionFormProps & { title: string; entry?: ProductOption }) {
   const [error, setError] = useState('')
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const [saving, setSaving] = useState(false)
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (saving) return
     const fields = new FormData(event.currentTarget)
     const name = String(fields.get('name') ?? '').trim()
     const rawPrice = String(fields.get('price') ?? '').trim().replace(/^R\$\s*/, '')
@@ -24,7 +28,15 @@ export function ProductOptionForm({ title, entry, onClose, onSave }: OptionFormP
       return
     }
 
-    onSave({ id: entry?.id ?? crypto.randomUUID(), name, price, description: String(fields.get('description') ?? '').trim() })
+    setSaving(true)
+    setError('')
+    try {
+      await onSave({ id: entry?.id ?? crypto.randomUUID(), name, price, description: String(fields.get('description') ?? '').trim() })
+    } catch (reason) {
+      setError(authError(reason))
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -33,11 +45,11 @@ export function ProductOptionForm({ title, entry, onClose, onSave }: OptionFormP
         <div className="catalog-option-fields">
           <label>Nome<input name="name" defaultValue={entry?.name} placeholder="Boneco da barbie" required /></label>
           <label>Valor (adicional)<input name="price" inputMode="decimal" defaultValue={entry ? currency.format(entry.price) : undefined} placeholder="R$ 34,00" required /></label>
-          <label>Descrição<textarea name="description" defaultValue={entry?.description} placeholder={sampleDescription} /></label>
+          <label>Descrição<textarea name="description" defaultValue={entry?.description} /></label>
         </div>
         <div className="catalog-option-form-footer">
           {error && <p role="alert">{error}</p>}
-          <button className="catalog-primary" type="submit">Salvar produto</button>
+          <button className="catalog-primary" type="submit" disabled={saving}>Salvar produto</button>
         </div>
       </form>
     </CatalogSheet>

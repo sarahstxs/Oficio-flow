@@ -15,8 +15,8 @@ public abstract class AuditedEntity extends CreatedEntity {
     private Instant updatedAt;
 
     @PreUpdate
-    private void refreshUpdatedAt() {
-        updatedAt = Instant.now();
+    protected void refreshUpdatedAt() {
+        updatedAt = Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);
     }
 
     @PrePersist

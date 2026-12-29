@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: oficio
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: OFICIO_SECURE_COOKIES
+        value: "true"
+      - key: OFICIO_DB_POOL_MAX
+        value: "4"
+      - key: OFICIO_DB_POOL_MIN_IDLE
+        value: "0"
+      - key: OFICIO_DB_URL
+        sync: false
+      - key: OFICIO_DB_USER
+        sync: false
+      - key: OFICIO_DB_PASSWORD
+        sync: false
+      - key: OFICIO_PUSH_PUBLIC_KEY
+        sync: false
+      - key: OFICIO_PUSH_PRIVATE_KEY
+        sync: false
+      - key: OFICIO_PUSH_SUBJECT
+        sync: false
+      - key: OFICIO_QUOTE_IMAGES_SIGNING_KEY
+        generateValue: true

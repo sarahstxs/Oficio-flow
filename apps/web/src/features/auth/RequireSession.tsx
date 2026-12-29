@@ -1,9 +1,10 @@
 import './pages/login-page.css'
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
-import { ApiError, authError, authRequest, type Profile } from './auth-api'
+import { clearQueries } from '../data/query-cache'
+import { ApiError, authError, authRequest, businessChangedEvent, sessionExpiredEvent, type Profile } from './auth-api'
 
-const ProfileContext = createContext<{ profile: Profile; refresh: () => Promise<void> } | null>(null)
+const ProfileContext = createContext<{ profile: Profile; updateUser: (user: Profile['user']) => void } | null>(null)
 
 export function useAccountProfile() {
   const value = useContext(ProfileContext)
@@ -17,30 +18,63 @@ export default function RequireSession() {
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
   const route = location.pathname
+  const profileRevision = useRef(0)
+  const identity = useRef('')
 
   useEffect(() => {
-    const controller = new AbortController()
-    authRequest<Profile>('/me', 'GET', undefined, controller.signal)
-      .then(setProfile)
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return
-        if (error instanceof ApiError && error.status === 401) setProfile(null)
-        else setError(authError(error))
-      })
-    return () => controller.abort()
-  }, [route, retry])
+    let controller: AbortController | undefined
+    let checkedAt = 0
 
-  async function refresh() {
-    try {
-      setProfile(await authRequest<Profile>('/me'))
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) setProfile(null)
-      throw error
+    function refresh() {
+      controller?.abort()
+      const request = new AbortController()
+      controller = request
+      checkedAt = Date.now()
+      const revision = profileRevision.current
+      authRequest<Profile>('/me', 'GET', undefined, request.signal)
+        .then((nextProfile) => {
+          if (request.signal.aborted || revision !== profileRevision.current) return
+          const nextIdentity = `${nextProfile.user.id}:${nextProfile.business.id}`
+          if (identity.current && identity.current !== nextIdentity) clearQueries()
+          identity.current = nextIdentity
+          setError('')
+          setProfile(nextProfile)
+        })
+        .catch((reason: unknown) => {
+          if (request.signal.aborted) return
+          if (reason instanceof ApiError && reason.status === 401) setProfile(null)
+          else setError(authError(reason))
+        })
     }
+
+    function onFocus() {
+      if (Date.now() - checkedAt >= 60_000) refresh()
+    }
+
+    function onExpired() {
+      controller?.abort()
+      setProfile(null)
+    }
+
+    refresh()
+    window.addEventListener('focus', onFocus)
+    window.addEventListener(businessChangedEvent, refresh)
+    window.addEventListener(sessionExpiredEvent, onExpired)
+    return () => {
+      controller?.abort()
+      window.removeEventListener('focus', onFocus)
+      window.removeEventListener(businessChangedEvent, refresh)
+      window.removeEventListener(sessionExpiredEvent, onExpired)
+    }
+  }, [retry])
+
+  function updateUser(user: Profile['user']) {
+    profileRevision.current += 1
+    setProfile((current) => current && { ...current, user })
   }
 
   if (profile === null) return <Navigate to="/login" replace state={{ returnTo: route + location.search }} />
-  if (error || !profile) {
+  if (!profile) {
     return (
       <main className="login-page">
         <section className="login-panel">
@@ -57,5 +91,5 @@ export default function RequireSession() {
       </main>
     )
   }
-  return <ProfileContext.Provider value={{ profile, refresh }}><Outlet /></ProfileContext.Provider>
+  return <ProfileContext.Provider value={{ profile, updateUser }}><Outlet key={`${profile.user.id}:${profile.business.id}`} /></ProfileContext.Provider>
 }

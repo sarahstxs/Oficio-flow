@@ -1,33 +1,58 @@
 import { useState } from 'react'
+import { dateFromKey, dateKey, useAgendaData, type DashboardData } from '../agenda-api'
 import { DeliveryList } from '../components/DeliveryList'
 import InitialPageLayout from './InitialPageLayout'
 
-const week = [
-  { label: 'Dom', day: 11 }, { label: 'Seg', day: 12 }, { label: 'Ter', day: 13 },
-  { label: 'Qua', day: 14 }, { label: 'Qui', day: 15 }, { label: 'Sex', day: 16 },
-  { label: 'Sáb', day: 17 },
-]
+const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+const label = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
 
 export default function DashboardPage() {
-  const [selectedDay, setSelectedDay] = useState(13)
+  const [selectedDay, setSelectedDay] = useState('')
+  const today = useAgendaData<DashboardData>('/dashboard')
+  const todayKey = today?.data?.date
+  const activeKey = selectedDay || todayKey
+  const selected = useAgendaData<DashboardData>(selectedDay ? `/dashboard?date=${selectedDay}` : undefined)
+  const result = selectedDay ? selected : today
+  const date = activeKey ? dateFromKey(activeKey) : undefined
+  const week = date ? weekdays.map((weekday, index) => ({
+    weekday,
+    day: new Date(date.getFullYear(), date.getMonth(), date.getDate() - date.getDay() + index),
+  })) : []
+  const deliveries = result?.data?.deliveries.map((order) => ({
+    id: order.id,
+    orderNumber: order.orderNumber,
+    customerId: order.customer.id,
+    customerName: order.customer.name,
+    total: order.totalAmount,
+    detail: [order.fulfillmentType === 'delivery' ? 'Entrega' : 'Retirada', `${order.itemCount} ${order.itemCount === 1 ? 'item' : 'itens'}`, order.deliveryTime].filter(Boolean).join(' · '),
+  })) ?? []
 
   return (
     <InitialPageLayout tab="week">
-      <section className="initial-calendar" aria-labelledby="initial-month">
-        <h2 id="initial-month">Janeiro</h2>
-        <div className="initial-week">
-          {week.map(({ label, day }) => (
-            <button key={day} type="button" aria-label={`${day} de janeiro`} aria-pressed={selectedDay === day} aria-current={day === 14 ? 'date' : undefined} onClick={() => setSelectedDay(day)}>
-              <span>{label}</span>
-              <strong>{day}</strong>
-            </button>
-          ))}
-        </div>
-      </section>
-
+      {date && (
+        <section className="initial-calendar" aria-labelledby="initial-month">
+          <h2 id="initial-month">{date.toLocaleDateString('pt-BR', { month: 'long' })}</h2>
+          <div className="initial-week">
+            {week.map(({ weekday, day }) => {
+              const key = dateKey(day)
+              return (
+                <button key={key} type="button" aria-label={label.format(day)} aria-pressed={activeKey === key}
+                  aria-current={todayKey === key ? 'date' : undefined} onClick={() => setSelectedDay(key)}>
+                  <span>{weekday}</span>
+                  <strong>{day.getDate()}</strong>
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      )}
+      {!date && !today?.error && <p role="status">Carregando a semana.</p>}
       <section className="initial-deliveries" aria-labelledby="initial-deliveries-title">
-        <h2 id="initial-deliveries-title">Entregas do dia</h2>
-        <DeliveryList key={selectedDay} hasDeliveries={selectedDay === 13 || selectedDay === 11} scroll />
+        <div className="oficio-section-heading">
+          <h2 id="initial-deliveries-title">Pedidos do dia</h2>
+          {result?.data && <span>{deliveries.length} {deliveries.length === 1 ? 'pedido' : 'pedidos'}</span>}
+        </div>
+        <DeliveryList deliveries={deliveries} loading={!result} error={result?.error} scroll />
       </section>
     </InitialPageLayout>
   )

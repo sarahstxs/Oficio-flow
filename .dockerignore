@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/dist
+**/dev-dist
+**/target
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+**/.npmrc
+**/*.log

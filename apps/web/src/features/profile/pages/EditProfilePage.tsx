@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
-import { authError, authRequest } from '../../auth/auth-api'
+import { authError, authRequest, type Account } from '../../auth/auth-api'
 import { useAccountProfile } from '../../auth/RequireSession'
 import { BusinessField } from '../../business/components/BusinessForm'
 import { CatalogSubpage } from '../../catalog/components/CatalogSubpage'
@@ -8,7 +8,7 @@ import './edit-profile-page.css'
 
 export default function EditProfilePage() {
   const { state } = useLocation()
-  const { profile: { user }, refresh } = useAccountProfile()
+  const { profile: { user }, updateUser } = useAccountProfile()
   const [email, setEmail] = useState(user.email)
   const [pendingEmail, setPendingEmail] = useState('')
   const [pending, setPending] = useState(false)
@@ -36,14 +36,14 @@ export default function EditProfilePage() {
     const nextEmail = email.trim()
     const form = event.currentTarget
     void submit(async () => {
-      await authRequest('/me', 'PATCH', {
+      const updatedUser = await authRequest<Account>('/me', 'PATCH', {
         fullName: String(data.get('fullName')).trim(),
         ...(changingEmail ? { email: nextEmail, currentPassword: data.get('currentPassword') } : {}),
       })
       const password = form.elements.namedItem('currentPassword')
       if (password instanceof HTMLInputElement) password.value = ''
       if (changingEmail) setPendingEmail(nextEmail)
-      await refresh()
+      updateUser(updatedUser)
       setNotice(changingEmail ? 'Confira seu novo e-mail e informe o token abaixo.' : 'Perfil atualizado.')
     })
   }
@@ -52,10 +52,10 @@ export default function EditProfilePage() {
     event.preventDefault()
     const token = String(new FormData(event.currentTarget).get('token')).trim()
     void submit(async () => {
-      await authRequest('/me/email/confirm', 'POST', { email: pendingEmail, token })
+      const updatedUser = await authRequest<Account>('/me/email/confirm', 'POST', { email: pendingEmail, token })
       setEmail(pendingEmail)
       setPendingEmail('')
-      await refresh()
+      updateUser(updatedUser)
       setNotice('E-mail atualizado.')
     })
   }

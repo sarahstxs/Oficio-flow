@@ -19,3 +19,14 @@
 .quote-address-footer { margin-top: auto; padding: 26px 16px 27px; }
 .quote-address-footer button { min-height: 48px; }
 .quote-address-footer button:disabled { opacity: .72; }
+
+.quote-freight-override { margin-top: 14px; }
+.quote-freight-waiver {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 13px;
+  min-height: 32px;
+  color: var(--catalog-ink);
+}
+.quote-freight-waiver input { width: 18px; height: 18px; margin: 0; accent-color: var(--catalog-purple); }
