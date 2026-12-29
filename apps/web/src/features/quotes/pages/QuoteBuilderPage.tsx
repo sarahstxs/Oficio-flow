@@ -124,11 +124,12 @@ export default function QuoteBuilderPage() {
       )}
       {draftError && <p role="alert">{draftError}</p>}
       {loadingDraft && <p role="status">Carregando rascunho…</p>}
-      <button className="catalog-primary" type="button" disabled={savingDraft || loadingDraft || Boolean(requestedDraft && draft.draftId !== requestedDraft)}
+      <button className="oficio-secondary-action quote-save-draft" type="button" disabled={savingDraft || loadingDraft || Boolean(requestedDraft && draft.draftId !== requestedDraft)}
         onClick={() => void saveDraft()}>{savingDraft ? 'Salvando…' : 'Salvar rascunho'}</button>
       <div className="quote-total-bar">
         <p>Valor total: <strong>R$ {formatAmount(quoteTotal(draft.lines))}</strong></p>
-        <button type="button" aria-label="Conferir itens do orçamento" aria-haspopup="dialog" disabled={!draft.lines.length} onClick={() => setShowSummary(true)}>
+        <button type="button" aria-label="Revisar itens do orçamento" aria-haspopup="dialog" disabled={!draft.lines.length} onClick={() => setShowSummary(true)}>
+          Revisar itens
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-8-8 8 8-8 8" /></svg>
         </button>
       </div>

@@ -22,11 +22,15 @@
 
 #root .catalog-sheet.quote-product-sheet {
   width: min(calc(100% - 24px), 560px);
-  height: auto;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  min-height: 0;
   border-radius: 22px;
 }
 .quote-product-sheet .catalog-sheet-content {
   gap: 16px;
+  min-height: 0;
   padding: 0 clamp(14px, 4vw, 24px) max(16px, env(safe-area-inset-bottom));
 }
 #root .quote-product-sheet .catalog-sheet-header {
@@ -63,6 +67,7 @@
 .quote-product-sheet .quote-sheet-footer {
   display: grid;
   justify-items: center;
+  margin-top: 0;
   padding: 4px 0 0;
 }
 .quote-product-sheet .quote-sheet-footer .catalog-primary { width: min(100%, 360px); }

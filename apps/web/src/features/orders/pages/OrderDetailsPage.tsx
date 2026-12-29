@@ -134,7 +134,7 @@ function OrderDetailsContent({ id }: { id: string }) {
           <div><dt>Agendamento</dt><dd>{order.deliveryDate
             ? [order.deliveryDate.split('-').reverse().join('/'), order.deliveryTime?.slice(0, 5)].filter(Boolean).join(' às ')
             : 'A definir'}</dd></div>
-          <div className="order-detail-address"><dt>Endereço</dt><dd>{address || 'Não informado'}</dd></div>
+          {order.fulfillmentType === 'delivery' && <div className="order-detail-address"><dt>Endereço</dt><dd>{address || 'Não informado'}</dd></div>}
           {order.customerNotes && <div className="order-detail-address"><dt>Observações</dt><dd>{order.customerNotes}</dd></div>}
         </dl>
       </section>
