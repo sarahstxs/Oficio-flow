@@ -1,12 +1,12 @@
 import { useEffect, useState, useRef, type ChangeEvent } from 'react'
 import { Link, Navigate } from 'react-router'
+import { launchTutorial, queueTutorial } from '../../tutorial/tutorial-mode'
 import { authError, authRequest } from '../auth-api'
 import { clearSignupDraft, signupDraft } from '../signup-draft'
 import { Brand, Progress } from './SignUpBusinessPage'
 import './sign-up.css'
 
 export default function SignUpCompletePage() {
-  const [registered, setRegistered] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const logoInput = useRef<HTMLInputElement>(null)
@@ -32,10 +32,6 @@ export default function SignUpCompletePage() {
     setPreview(URL.createObjectURL(file))
   }
 
-  if (registered) {
-    return <Navigate to="/login" replace state={{ notice: "Conta criada com sucesso. Entre com seu e-mail e senha." }} />
-  }
-
   if (!signupDraft.business || !signupDraft.account || !signupDraft.address) {
     return <Navigate to="/signup/business" replace />
   }
@@ -45,16 +41,18 @@ export default function SignUpCompletePage() {
     setPending(true)
     setError('')
     try {
+      let account: { user: { id: string } }
       if (logo) {
         const form = new FormData()
         form.append('registration', new Blob([JSON.stringify(signupDraft)], { type: 'application/json' }))
         form.append('logo', logo)
-        await authRequest('/auth/register', 'POST', form)
+        account = await authRequest('/auth/register', 'POST', form)
       } else {
-        await authRequest('/auth/register', 'POST', signupDraft)
+        account = await authRequest('/auth/register', 'POST', signupDraft)
       }
+      queueTutorial(account.user.id)
       clearSignupDraft()
-      setRegistered(true)
+      launchTutorial(account.user.id)
     } catch (error) {
       setError(authError(error))
     } finally {

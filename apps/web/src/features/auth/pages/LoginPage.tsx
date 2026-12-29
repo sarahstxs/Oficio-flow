@@ -2,6 +2,7 @@ import { authError, authRequest } from '../auth-api'
 import { useLocation } from 'react-router'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { rememberedEmail, rememberEmail } from '../remembered-email'
 import './login-page.css'
 
 export default function LoginPage() {
@@ -18,8 +19,11 @@ export default function LoginPage() {
     const data = new FormData(event.currentTarget)
     setPending(true)
     setError('')
+    const email = String(data.get('email')).trim()
+    const rememberDevice = data.has('rememberDevice')
     try {
-      await authRequest('/auth/login', 'POST', { email: String(data.get('email')).trim(), password: data.get('password') })
+      await authRequest('/auth/login', 'POST', { email, password: data.get('password'), rememberDevice })
+      rememberEmail(rememberDevice ? email : '')
       const target = state?.returnTo
       navigate(typeof target === 'string' && /^\/(?![\/\\])/.test(target) ? target : '/dashboard', { replace: true })
     } catch (error) {
@@ -44,7 +48,7 @@ export default function LoginPage() {
         <form className="login-form" onSubmit={handleSubmit}>
           <div className="login-field">
             <label htmlFor="email">E-mail</label>
-            <input id="email" name="email" type="email" placeholder="seuemail@gmail.com" autoComplete="email" required />
+            <input id="email" name="email" type="email" placeholder="seuemail@gmail.com" autoComplete="username" defaultValue={rememberedEmail()} required />
           </div>
 
           <div className="login-field">
@@ -61,6 +65,10 @@ export default function LoginPage() {
             </div>
           </div>
 
+          <label className="login-remember">
+            <input type="checkbox" name="rememberDevice" defaultChecked />
+            Manter sessão neste dispositivo
+          </label>
           <div className="login-recovery"><Link to="/password-recovery/email">Esqueceu a senha?</Link></div>
           {typeof state?.notice === "string" && <p role="status">{state.notice}</p>}
 {error && <p role="alert">{error}</p>}

@@ -149,3 +149,12 @@
   .login-submit { margin-top: 26px; }
   .login-signup { margin-top: 28px; }
 }
+
+.login-remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--of-muted);
+  font-size: 14px;
+}
+.login-remember input { width: 16px; height: 16px; margin: 0; accent-color: var(--of-deep); }

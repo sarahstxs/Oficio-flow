@@ -1,3 +1,4 @@
+import { isTutorial } from '../tutorial/tutorial-mode'
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { Outlet, useOutletContext } from 'react-router'
 import type { CustomerSummary } from '../clients/customer-api'
@@ -90,6 +91,7 @@ export function formatAmount(cents: number) {
 }
 
 function readDraft(): QuoteDraft {
+  if (isTutorial) return emptyDraft
   try {
     const stored = JSON.parse(sessionStorage.getItem(draftKey) ?? 'null')
     return Array.isArray(stored?.lines) ? { ...emptyDraft, ...stored } : emptyDraft
@@ -106,6 +108,7 @@ export function QuoteDraftLayout() {
   const [draft, setDraft] = useState(readDraft)
 
   useEffect(() => {
+    if (isTutorial) return
     try {
       sessionStorage.setItem(draftKey, JSON.stringify(draft))
     } catch {
@@ -115,6 +118,7 @@ export function QuoteDraftLayout() {
 
   function clearDraft() {
     setDraft(emptyDraft)
+    if (isTutorial) return
     try {
       sessionStorage.removeItem(draftKey)
     } catch {

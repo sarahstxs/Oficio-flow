@@ -4,7 +4,7 @@ O Render hospeda o front e a API em um único serviço Docker. O navegador chama
 
 ## Preparar a primeira publicação
 
-1. Confirme que o PostgreSQL da Aiven já tem o schema `preco_certo` e que os scripts pendentes de `apps/api/sql` foram aplicados em ordem. Para a numeração de pedidos e o push, confira principalmente `008_business_order_numbers.sql` e `009_push_subscriptions.sql`.
+1. Confirme que o PostgreSQL da Aiven já tem o schema `preco_certo` e que os scripts pendentes de `apps/api/sql` foram aplicados em ordem. Para a numeração de pedidos, o push e a sessão persistente, confira principalmente `008_business_order_numbers.sql`, `009_push_subscriptions.sql` e `010_remembered_sessions.sql`.
 2. Envie ao GitHub a branch com o código do Ofício, o `Dockerfile` e o `render.yaml` da raiz. As variáveis do `.env` da API são cadastradas no Render.
 3. No Render, abra **New → Blueprint**, escolha o repositório e a branch, e use o `render.yaml` da raiz. O Blueprint cria o serviço `oficio` com Docker e usa `/healthz` para verificar se ele está respondendo. Se usar **New → Web Service** manualmente, deixe **Root Directory** vazio, selecione **Docker** e use `./Dockerfile`.
 4. Preencha as variáveis solicitadas pelo Blueprint usando os valores da API local. Por exemplo, a URL JDBC usa o **hostname do serviço na Aiven**, a porta e o banco: `jdbc:postgresql://HOST:PORTA/BANCO?sslmode=require`. Preserve os parâmetros TLS que sua conexão já usa.

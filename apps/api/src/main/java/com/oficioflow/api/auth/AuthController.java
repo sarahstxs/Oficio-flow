@@ -31,9 +31,11 @@ class AuthController {
     private final MailDelivery mail;
     private final HttpSessionSecurityContextRepository contexts;
     private final CookieCsrfTokenRepository csrfTokens;
+    private final RememberedSessions rememberedSessions;
 
     AuthController(AuthService accounts, BusinessLogoStorage logos, AccountTokens tokens, AuthRateLimit limits, MailDelivery mail,
-                   HttpSessionSecurityContextRepository contexts, CookieCsrfTokenRepository csrfTokens) {
+                   HttpSessionSecurityContextRepository contexts, CookieCsrfTokenRepository csrfTokens,
+                   RememberedSessions rememberedSessions) {
         this.accounts = accounts;
         this.logos = logos;
         this.tokens = tokens;
@@ -41,6 +43,7 @@ class AuthController {
         this.mail = mail;
         this.contexts = contexts;
         this.csrfTokens = csrfTokens;
+        this.rememberedSessions = rememberedSessions;
     }
 
     @GetMapping("/auth/csrf")
@@ -56,7 +59,9 @@ class AuthController {
     SessionView register(@Valid @RequestBody Registration input, HttpServletRequest request,
                          HttpServletResponse response) {
         limit("register", request, input.account().email(), 5, 20, Duration.ofHours(1));
-        return startSession(accounts.register(input, null), request, response);
+        var authenticated = accounts.register(input, null);
+        rememberedSessions.forget(request, response);
+        return startSession(authenticated, request, response);
     }
 
     @PostMapping(value = "/auth/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -73,6 +78,7 @@ class AuthController {
             logos.delete(uploaded.publicId());
             throw error;
         }
+        rememberedSessions.forget(request, response);
         return startSession(authenticated, request, response);
     }
 
@@ -80,13 +86,17 @@ class AuthController {
     @Operation(summary = "Entrar com e-mail e senha")
     SessionView login(@Valid @RequestBody Login input, HttpServletRequest request, HttpServletResponse response) {
         limit("login", request, input.email(), 10, 50, Duration.ofMinutes(5));
-        return startSession(accounts.login(input), request, response);
+        var authenticated = accounts.login(input);
+        if (input.rememberDevice()) rememberedSessions.remember(authenticated.principal(), request, response);
+        else rememberedSessions.forget(request, response);
+        return startSession(authenticated, request, response);
     }
 
     @PostMapping("/auth/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Encerrar a sessão atual")
     void logout(HttpServletRequest request, HttpServletResponse response) {
+        rememberedSessions.forget(request, response);
         new SecurityContextLogoutHandler().logout(request, response,
                 SecurityContextHolder.getContext().getAuthentication());
         csrfTokens.saveToken(null, request, response);

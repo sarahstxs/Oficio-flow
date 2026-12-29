@@ -1,3 +1,5 @@
+import { useRef, type PointerEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
 import './welcome-page.css'
 
 type WelcomePageProps = {
@@ -13,18 +15,39 @@ const slides = [
 
 export default function WelcomePage({ page }: WelcomePageProps) {
   const slide = slides[page - 1]
+  const navigate = useNavigate()
+  const gesture = useRef<{ id: number; x: number; y: number }>(null)
+
+  function startSwipe(event: PointerEvent<HTMLElement>) {
+    if (event.pointerType !== 'touch' || !event.isPrimary || (event.target as HTMLElement).closest('a, button')) return
+    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
+  }
+
+  function endSwipe(event: PointerEvent<HTMLElement>) {
+    const start = gesture.current
+    if (!start || start.id !== event.pointerId) return
+    gesture.current = null
+    const horizontal = event.clientX - start.x
+    const vertical = event.clientY - start.y
+    if (Math.abs(horizontal) < 48 || Math.abs(horizontal) <= Math.abs(vertical) * 1.25) return
+    const next = page + (horizontal < 0 ? 1 : -1)
+    if (next >= 1 && next <= slides.length) navigate(`/welcome/${next}`)
+  }
 
   return (
-    <main className={`welcome-page welcome-page--${page}`}>
+    <main className={`welcome-page welcome-page--${page}`}
+      onPointerDown={startSwipe} onPointerUp={endSwipe} onPointerCancel={() => { gesture.current = null }}>
       <section className="welcome-stage" aria-label="Welcome to Ofício">
         <img className="welcome-logo" src="/images/oficio-logo.png" alt="Ofício — seu negócio com mais leveza" />
         <div className="welcome-art" aria-label={slide.alt}>
           <span className="welcome-art__shape" aria-hidden="true" />
           <img className="welcome-art__image" src={slide.illustration} alt={slide.alt} />
         </div>
-        <div className="welcome-pagination" aria-label={`Page ${page} of 3`}>
-          {slides.map((_, index) => <span key={index} className={index + 1 === page ? 'is-active' : ''} />)}
-        </div>
+        <nav className="welcome-pagination" aria-label="Páginas de boas-vindas">
+          {slides.map(({ title }, index) => (
+            <Link key={title} to={`/welcome/${index + 1}`} aria-label={title} aria-current={page === index + 1 ? 'page' : undefined} />
+          ))}
+        </nav>
       </section>
 
       <section className="welcome-card">
@@ -32,8 +55,8 @@ export default function WelcomePage({ page }: WelcomePageProps) {
           <h1>{slide.title}</h1>
           <p>{slide.description}</p>
           <div className="welcome-actions">
-            <a className="welcome-button welcome-button--login" href="/login">Login</a>
-            <a className="welcome-button welcome-button--signup" href="/signup">Cadastro</a>
+            <Link className="welcome-button welcome-button--login" to="/login">Login</Link>
+            <Link className="welcome-button welcome-button--signup" to="/signup">Cadastro</Link>
           </div>
         </div>
       </section>

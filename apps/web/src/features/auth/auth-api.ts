@@ -1,3 +1,4 @@
+import { oficioFetch } from '../tutorial/tutorial-mode'
 import { clearQueries, invalidateAfterWrite } from '../data/query-cache'
 
 const prefix = '/api/v1'
@@ -29,7 +30,7 @@ export async function authRequest<T>(path: string, method = 'GET', body?: unknow
   }
   const multipart = body instanceof FormData
   if (body !== undefined && !multipart) headers.set('Content-Type', 'application/json')
-  const response = await fetch(prefix + path, {
+  const response = await oficioFetch(prefix + path, {
     method, headers, credentials: 'same-origin', signal,
     body: multipart ? body : body === undefined ? undefined : JSON.stringify(body),
   })

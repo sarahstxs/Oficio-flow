@@ -11,7 +11,10 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.List;
 import java.util.concurrent.ThreadPoolExecutor;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.DelegatingFilterProxyRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -64,7 +67,7 @@ class AuthSecurity {
 
     @Bean
     SecurityFilterChain security(HttpSecurity http, HttpSessionSecurityContextRepository contexts,
-                                 CookieCsrfTokenRepository csrfTokens, UserRepository users) {
+                                 CookieCsrfTokenRepository csrfTokens, UserRepository users, RememberedSessions rememberedSessions) {
         return http
                 .securityContext(security -> security.securityContextRepository(contexts))
                 .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens)
@@ -97,6 +100,22 @@ class AuthSecurity {
                                 && users.findById(principal.userId()).filter(principal::isCurrent).isEmpty()) {
                             new SecurityContextLogoutHandler()
                                     .logout(request, response, auth);
+                        }
+                        String path = request.getServletPath();
+                        boolean canRestore = path.startsWith("/api/v1/") && !path.startsWith("/api/v1/auth/")
+                                || path.equals("/api/v1/auth/logout");
+                        if ((auth == null || auth instanceof AnonymousAuthenticationToken) && canRestore) {
+                            rememberedSessions.read(request).filter(principal ->
+                                    users.findById(principal.userId()).filter(principal::isCurrent).isPresent())
+                                    .ifPresent(principal -> {
+                                        request.getSession(true);
+                                        request.changeSessionId();
+                                        var restored = SecurityContextHolder.createEmptyContext();
+                                        restored.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                                                principal, null, List.of()));
+                                        SecurityContextHolder.setContext(restored);
+                                        contexts.saveContext(restored, request, response);
+                                    });
                         }
                         chain.doFilter(request, response);
                     }

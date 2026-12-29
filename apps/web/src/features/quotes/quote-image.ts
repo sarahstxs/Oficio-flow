@@ -1,3 +1,4 @@
+import { isTutorial } from '../tutorial/tutorial-mode'
 import { currency } from '../orders/pages/order-demo'
 import { lineTotal, selectedExtras, type QuoteDraft } from './quote-draft'
 import { renderQuoteImage, type QuoteImageEntry } from './render-quote-image'
@@ -27,6 +28,7 @@ export async function downloadQuoteImage(draft: QuoteDraft, facts: string[][], s
       canvas.toBlob((image) => image ? resolve(image) : reject(new Error('PNG indisponível.')), 'image/png')
     })
   }).finally(() => logo?.close())
+  if (isTutorial) return blob
   const url = URL.createObjectURL(blob)
   try {
     const link = document.createElement('a')

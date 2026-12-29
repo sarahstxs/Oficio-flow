@@ -1,3 +1,4 @@
+import { hasPendingTutorial, isTutorial, launchTutorial } from '../tutorial/tutorial-mode'
 import './pages/login-page.css'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
@@ -34,6 +35,10 @@ export default function RequireSession() {
       authRequest<Profile>('/me', 'GET', undefined, request.signal)
         .then((nextProfile) => {
           if (request.signal.aborted || revision !== profileRevision.current) return
+          if (!isTutorial && hasPendingTutorial(nextProfile.user.id)) {
+            launchTutorial(nextProfile.user.id)
+            return
+          }
           const nextIdentity = `${nextProfile.user.id}:${nextProfile.business.id}`
           if (identity.current && identity.current !== nextIdentity) clearQueries()
           identity.current = nextIdentity

@@ -9,6 +9,7 @@ import { CatalogSubpage } from '../../catalog/components/CatalogSubpage'
 import { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import { profileBackPath } from '../profile-data'
 import { DeliveryPushSettings } from './DeliveryPushSettings'
+import { isTutorial } from '../../tutorial/tutorial-mode'
 import './profile-page.css'
 
 export default function ProfilePage() {
@@ -77,6 +78,7 @@ export default function ProfilePage() {
       </section>
       <DeliveryPushSettings key={user.id} />
       <div className="profile-footer">
+        {!isTutorial && <a className="profile-edit-link" href="/tutorial">Rever tutorial</a>}
         <Link to="/profile/edit" state={state} className="catalog-primary profile-edit-link">Editar perfil</Link>
         <button className="profile-logout" type="button" onClick={logout} disabled={pending}>Sair</button>
         {logoutError && <p role="alert">{logoutError}</p>}

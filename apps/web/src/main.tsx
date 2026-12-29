@@ -1,12 +1,14 @@
 import './oficio-theme.css'
+import { isTutorial } from './features/tutorial/tutorial-mode'
 import { SignupScope } from './features/auth/signup-draft'
 import RequireSession from './features/auth/RequireSession'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { QuoteDraftLayout } from './features/quotes/quote-draft'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from 'react-router'
 import LoginPage from './features/auth/pages/LoginPage'
 import ClientAddressesPage from './features/clients/pages/ClientAddressesPage'
+import { rememberedEmail } from './features/auth/remembered-email'
 import WelcomePage1 from './features/auth/pages/WelcomePage1'
 
 const ClientsPage = React.lazy(() => import('./features/clients/pages/ClientsPage'))
@@ -41,9 +43,10 @@ const SignUpPreferencesPage = React.lazy(() => import('./features/auth/pages/Sig
 const WelcomePage2 = React.lazy(() => import('./features/auth/pages/WelcomePage2'))
 const WelcomePage3 = React.lazy(() => import('./features/auth/pages/WelcomePage3'))
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <BrowserRouter>
+const TutorialGuide = React.lazy(() => import('./features/tutorial/TutorialGuide'))
+
+function appRoutes() {
+  return (
       <React.Suspense fallback={<p role="status">Carregando página...</p>}>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
@@ -89,9 +92,22 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route path="details" element={<QuoteDetailsPage />} />
         </Route>
         </Route>
-        <Route path="*" element={<Navigate to="/welcome/1" replace />} />
+        <Route path="/" element={<Navigate to={rememberedEmail() ? '/dashboard' : '/welcome/1'} replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </React.Suspense>
-    </BrowserRouter>
+  )
+}
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    {isTutorial ? (
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <React.Suspense fallback={<p role="status">Carregando tutorial...</p>}>
+          {appRoutes()}
+          <TutorialGuide />
+        </React.Suspense>
+      </MemoryRouter>
+    ) : <BrowserRouter>{appRoutes()}</BrowserRouter>}
   </React.StrictMode>,
 )

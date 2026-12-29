@@ -1,3 +1,4 @@
+import { oficioFetch } from '../tutorial/tutorial-mode'
 import { invalidateAfterWrite } from '../data/query-cache'
 import { ApiError, authRequest, reportSessionExpired } from '../auth/auth-api'
 import type { CustomerOrder, OrderStatus } from '../clients/customer-api'
@@ -70,7 +71,7 @@ export class PricingChanged extends Error {
 
 async function idempotentPost<T>(path: string, key: string, input: unknown): Promise<T> {
   const csrf = await authRequest<{ headerName: string; token: string }>('/auth/csrf')
-  const response = await fetch('/api/v1' + path, {
+  const response = await oficioFetch('/api/v1' + path, {
     method: 'POST',
     credentials: 'same-origin',
     headers: {

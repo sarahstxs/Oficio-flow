@@ -1,0 +1,41 @@
+.tutorial-layer {
+  position: fixed;
+  z-index: 2500;
+  inset: 0;
+  pointer-events: none;
+}
+.tutorial-shade { position: absolute; inset: 0; background: rgb(27 17 35 / 52%); }
+.tutorial-spotlight {
+  position: absolute;
+  border: 2px solid #c296ec;
+  border-radius: 12px;
+  box-shadow: 0 0 0 200vmax rgb(27 17 35 / 48%);
+}
+.tutorial-guide {
+  position: absolute;
+  inset: auto max(12px, calc((100% - 460px) / 2)) max(12px, env(safe-area-inset-bottom));
+  max-height: 36dvh;
+  overflow: auto;
+  padding: 13px 16px;
+  border: 1px solid var(--of-line);
+  border-radius: 15px;
+  background: var(--of-surface);
+  color: var(--of-ink);
+  box-shadow: 0 6px 27px rgb(31 19 40 / 22%);
+  pointer-events: auto;
+}
+.tutorial-guide--above { inset-block: max(12px, env(safe-area-inset-top)) auto; }
+.tutorial-guide h2 { margin: 4px 0; font-size: 17px; line-height: 1.2; }
+.tutorial-guide p { margin: 0; font-size: 13px; line-height: 1.4; }
+.tutorial-guide .tutorial-step-count { color: var(--of-deep); font-weight: 700; }
+.tutorial-guide button {
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--of-deep);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+}

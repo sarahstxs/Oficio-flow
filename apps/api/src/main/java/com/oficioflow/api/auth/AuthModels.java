@@ -61,7 +61,7 @@ public final class AuthModels {
 
     public record Login(
             @NotBlank @Email @Size(max = 254) String email,
-            @NotBlank @Size(max = 72) String password) {
+            @NotBlank @Size(max = 72) String password, boolean rememberDevice) {
     }
 
     public record ResetRequest(@NotBlank @Email @Size(max = 254) String email) {

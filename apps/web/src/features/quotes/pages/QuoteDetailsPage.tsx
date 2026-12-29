@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { authError } from '../../auth/auth-api'
 import { ordersApi, PricingChanged, quoteWithPreview, type QuotePreview } from '../../orders/orders-api'
 import { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import { currency } from '../../orders/pages/order-demo'
-import { canFinalizeQuote, quoteOrigin, useQuoteDraft } from '../quote-draft'
+import { canFinalizeQuote, useQuoteDraft } from '../quote-draft'
 import { useAccountProfile } from '../../auth/RequireSession'
 import { downloadQuoteImage } from '../quote-image'
 import { formatQuoteAddress } from '../quote-freight'
@@ -19,6 +19,7 @@ export default function QuoteDetailsPage() {
 
   const [preview, setPreview] = useState<QuotePreview>()
   const [saving, setSaving] = useState(false)
+  const leavingAfterSave = useRef(false)
   const [image, setImage] = useState<{ blob: Blob; token: string }>()
 
   useEffect(() => {
@@ -33,6 +34,7 @@ export default function QuoteDetailsPage() {
     return () => request.abort()
   }, [draft])
 
+  if (leavingAfterSave.current) return null
   if (!draft.lines.length) return <Navigate to="/quotes/new" replace state={state} />
   if (!draft.client || !draft.payment || !draft.date || !draft.time) return <Navigate to="/quotes/finalize" replace state={state} />
   const freight = draft.delivery === 'Entrega' ? draft.freight : undefined
@@ -82,8 +84,9 @@ export default function QuoteDetailsPage() {
           return
         }
       }
+      leavingAfterSave.current = true
       clearDraft()
-      navigate(quoteOrigin(state?.from), { replace: true })
+      navigate('/dashboard', { replace: true })
     } catch (reason) {
       if (reason instanceof PricingChanged) {
         setPreview(reason.preview)

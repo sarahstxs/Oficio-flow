@@ -1,3 +1,4 @@
+import { isTutorial, practiceDate } from '../../tutorial/tutorial-mode'
 import { useState, type FormEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { Navigate, useLocation, useNavigate } from 'react-router'
@@ -14,6 +15,7 @@ export default function FinalizeQuotePage() {
   const { state } = useLocation()
   const [choosingClient, setChoosingClient] = useState(false)
   const [showAdjustments, setShowAdjustments] = useState(false)
+  const trainingDate = isTutorial ? practiceDate() : undefined
 
   if (!draft.lines.length) return <Navigate to="/quotes/new" replace />
 
@@ -57,12 +59,12 @@ export default function FinalizeQuotePage() {
           <fieldset className="quote-delivery-choice">
             <legend>Tipo de entrega</legend>
             {(['Entrega', 'Retirada'] as const).map((option) => (
-              <button key={option} type="button" aria-pressed={draft.delivery === option} onClick={() => update('delivery', option)}>{option}</button>
+              <button key={option} type="button" disabled={isTutorial && option === 'Retirada'} aria-pressed={draft.delivery === option} onClick={() => update('delivery', option)}>{option}</button>
             ))}
           </fieldset>
           <fieldset className="quote-date-time">
             <legend>Data de entrega</legend>
-            <input type="date" aria-label="Data de entrega" value={draft.date} onChange={(event) => update('date', event.target.value)} required />
+            <input type="date" aria-label="Data de entrega" min={trainingDate} max={trainingDate} value={draft.date} onChange={(event) => update('date', event.target.value)} required />
             <input type="time" aria-label="Horário de entrega" value={draft.time} onChange={(event) => update('time', event.target.value)} required />
           </fieldset>
           <label>Observações
