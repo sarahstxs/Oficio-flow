@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router'
 import { useState } from 'react'
-import { formValue, signupDraft } from '../signup-draft'
+import { formValue, saveSignupDraft, signupDraft } from '../signup-draft'
 import type { FormEvent } from 'react'
 import { useNavigate, Link } from 'react-router'
 import { Brand, Field, Progress } from './SignUpBusinessPage'
@@ -31,10 +31,11 @@ export default function SignUpBusinessAddressPage() {
       street: formValue(data, 'street'), streetNumber: formValue(data, 'streetNumber'),
       district: formValue(data, 'neighborhood'), city: formValue(data, 'city'),
     }
+    saveSignupDraft()
     navigate('/signup/complete')
   }
   if (!signupDraft.business) return <Navigate to="/signup/business" replace />
-  if (!signupDraft.account) return <Navigate to="/signup/account" replace />
+  if (!signupDraft.account?.password) return <Navigate to="/signup/account" replace state={{ resume: "/signup/business-address" }} />
   return (
     <main className="signup-page"><section className="signup-panel" aria-labelledby="signup-address-title">
       <Brand /><Progress currentStep={4} />

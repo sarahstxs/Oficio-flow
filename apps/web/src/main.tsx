@@ -7,6 +7,11 @@ import ReactDOM from 'react-dom/client'
 import { QuoteDraftLayout } from './features/quotes/quote-draft'
 import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from 'react-router'
 import LoginPage from './features/auth/pages/LoginPage'
+import SignUpPreferencesPage from './features/auth/pages/SignUpPreferencesPage'
+import SignUpCompletePage from './features/auth/pages/SignUpCompletePage'
+import SignUpBusinessPage from './features/auth/pages/SignUpBusinessPage'
+import SignUpBusinessAddressPage from './features/auth/pages/SignUpBusinessAddressPage'
+import SignUpAccountPage from './features/auth/pages/SignUpAccountPage'
 import ClientAddressesPage from './features/clients/pages/ClientAddressesPage'
 import { rememberedEmail } from './features/auth/remembered-email'
 import WelcomePage1 from './features/auth/pages/WelcomePage1'
@@ -35,11 +40,6 @@ const QuoteAddressPage = React.lazy(() => import('./features/quotes/pages/QuoteA
 const QuoteDetailsPage = React.lazy(() => import('./features/quotes/pages/QuoteDetailsPage'))
 const PasswordRecoveryCodePage = React.lazy(() => import('./features/auth/pages/PasswordRecoveryCodePage'))
 const PasswordRecoveryEmailPage = React.lazy(() => import('./features/auth/pages/PasswordRecoveryEmailPage'))
-const SignUpAccountPage = React.lazy(() => import('./features/auth/pages/SignUpAccountPage'))
-const SignUpBusinessAddressPage = React.lazy(() => import('./features/auth/pages/SignUpBusinessAddressPage'))
-const SignUpBusinessPage = React.lazy(() => import('./features/auth/pages/SignUpBusinessPage'))
-const SignUpCompletePage = React.lazy(() => import('./features/auth/pages/SignUpCompletePage'))
-const SignUpPreferencesPage = React.lazy(() => import('./features/auth/pages/SignUpPreferencesPage'))
 const WelcomePage2 = React.lazy(() => import('./features/auth/pages/WelcomePage2'))
 const WelcomePage3 = React.lazy(() => import('./features/auth/pages/WelcomePage3'))
 

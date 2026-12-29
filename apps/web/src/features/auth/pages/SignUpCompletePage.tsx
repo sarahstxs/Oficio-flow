@@ -32,29 +32,32 @@ export default function SignUpCompletePage() {
     setPreview(URL.createObjectURL(file))
   }
 
-  if (!signupDraft.business || !signupDraft.account || !signupDraft.address) {
-    return <Navigate to="/signup/business" replace />
-  }
+  if (!signupDraft.business) return <Navigate to="/signup/business" replace />
+  if (!signupDraft.account?.password) return <Navigate to="/signup/account" replace state={{ resume: '/signup/complete' }} />
+  if (!signupDraft.address) return <Navigate to="/signup/business-address" replace />
 
   async function register() {
     if (pending) return
     setPending(true)
     setError('')
     try {
+      const signal = AbortSignal.timeout(75_000)
       let account: { user: { id: string } }
       if (logo) {
         const form = new FormData()
         form.append('registration', new Blob([JSON.stringify(signupDraft)], { type: 'application/json' }))
         form.append('logo', logo)
-        account = await authRequest('/auth/register', 'POST', form)
+        account = await authRequest('/auth/register', 'POST', form, signal)
       } else {
-        account = await authRequest('/auth/register', 'POST', signupDraft)
+        account = await authRequest('/auth/register', 'POST', signupDraft, signal)
       }
       queueTutorial(account.user.id)
       clearSignupDraft()
       launchTutorial(account.user.id)
     } catch (error) {
-      setError(authError(error))
+      setError(error instanceof DOMException && error.name === 'TimeoutError'
+        ? 'O servidor demorou para confirmar o cadastro. Se a conta já foi criada, entre com seu e-mail e senha.'
+        : authError(error))
     } finally {
       setPending(false)
     }

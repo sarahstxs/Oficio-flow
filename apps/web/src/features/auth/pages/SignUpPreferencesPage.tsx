@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router'
 import { useState } from 'react'
-import { formValue, signupDraft } from '../signup-draft'
+import { formValue, saveSignupDraft, signupDraft } from '../signup-draft'
 import type { FormEvent } from 'react'
 import { useNavigate, Link } from 'react-router'
 import { Brand, Field, Progress } from './SignUpBusinessPage'
@@ -27,10 +27,11 @@ export default function SignUpPreferencesPage() {
       reminderDays: days ? Number(days) : undefined,
     }
     if (signupDraft.business) signupDraft.business.instagramHandle = formValue(data, 'instagram')
+    saveSignupDraft()
     navigate('/signup/business-address')
   }
   if (!signupDraft.business) return <Navigate to="/signup/business" replace />
-  if (!signupDraft.account) return <Navigate to="/signup/account" replace />
+  if (!signupDraft.account?.password) return <Navigate to="/signup/account" replace />
   return (
     <main className="signup-page"><section className="signup-panel" aria-labelledby="signup-preferences-title">
       <Brand /><Progress currentStep={3} />

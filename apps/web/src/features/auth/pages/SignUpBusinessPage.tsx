@@ -1,4 +1,4 @@
-import { formValue, signupDraft } from '../signup-draft'
+import { formValue, saveSignupDraft, signupDraft } from '../signup-draft'
 import { useLayoutEffect, type InputHTMLAttributes } from 'react'
 import { useNavigate } from 'react-router'
 import { Link } from 'react-router'
@@ -15,6 +15,7 @@ export default function SignUpBusinessPage() {
       phone: formValue(data, 'businessPhone'),
       contactEmail: formValue(data, 'businessEmail'),
     }
+    saveSignupDraft()
     navigate('/signup/account')
   }
 

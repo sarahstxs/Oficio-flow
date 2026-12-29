@@ -1,12 +1,13 @@
 import { Navigate } from 'react-router'
-import { formValue, signupDraft } from '../signup-draft'
+import { formValue, saveSignupDraft, signupDraft } from '../signup-draft'
 import { useState, type FormEvent } from 'react'
-import { useNavigate, Link } from 'react-router'
+import { useLocation, useNavigate, Link } from 'react-router'
 import { Brand, Field, Progress } from './SignUpBusinessPage'
 import './sign-up.css'
 
 export default function SignUpAccountPage() {
   const navigate = useNavigate()
+  const { state } = useLocation()
   const [error, setError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -22,7 +23,9 @@ export default function SignUpAccountPage() {
       return
     }
     signupDraft.account = { fullName: formValue(data, 'fullName'), email: formValue(data, 'email'), password }
-    navigate('/signup/preferences')
+    saveSignupDraft()
+    navigate(state?.resume === '/signup/complete' && signupDraft.address ? '/signup/complete'
+      : state?.resume === '/signup/business-address' ? '/signup/business-address' : '/signup/preferences')
   }
   if (!signupDraft.business) return <Navigate to="/signup/business" replace />
 
