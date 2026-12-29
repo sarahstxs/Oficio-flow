@@ -148,35 +148,11 @@
 }
 
 .signup-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.signup-file-input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
-.signup-file-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  align-self: center;
-  gap: 12px;
-  width: min(100%, 232px);
-  min-height: 44px;
-  margin-bottom: 23px;
-  border-radius: 10px;
-  background: #d9d9d9;
-  color: #766553;
-  font-size: 13px;
-  cursor: pointer;
-  box-shadow: 0 1px 4px #0003;
-}
-
-.signup-upload-icon {
-  width: 20px;
-  height: 24px;
-  background: currentColor;
-  clip-path: polygon(50% 0, 100% 42%, 70% 42%, 70% 78%, 30% 78%, 30% 42%, 0 42%, 0 88%, 100% 88%, 100% 100%, 0 100%, 0 42%);
-}
+.signup-image-picker { align-self: center; max-width: 350px; }
 
 .signup-page a:focus-visible,
 .signup-page button:focus-visible,
-.signup-page input:focus-visible,
-.signup-file-input:focus-visible + .signup-file-button { outline: 3px solid #ad83c8; outline-offset: 3px; }
+.signup-page input:focus-visible { outline: 3px solid #ad83c8; outline-offset: 3px; }
 
 @media (max-width: 335px) {
   .signup-page { padding-inline: 16px; }

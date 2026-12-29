@@ -98,15 +98,15 @@ export function OrderItemEditor({ order, item }: { order: OrderDetails; item?: O
               {catalog.data?.filter((entry) => entry.active).map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
             </select>
           </label>
-          {catalog.error && <p role="alert">{catalog.error} <button type="button" onClick={catalog.reload}>Tentar novamente</button></p>}
+          {catalog.error && <p role="alert">{catalog.error} <button className="oficio-secondary-action oficio-secondary-action--compact" type="button" onClick={catalog.reload}>Tentar novamente</button></p>}
           <button className="order-action" type="submit" disabled={busy || !productId}>Configurar item</button>
-          <button type="button" className="order-link" onClick={() => setChoosing(false)}>Fechar seleção</button>
+          <button type="button" className="oficio-secondary-action oficio-secondary-action--compact" onClick={() => setChoosing(false)}>Fechar seleção</button>
         </form>
       )}
       {error && !product && <p role="alert">{error}</p>}
       {version !== undefined && (
         <p role="status">Orçamento #{String(version).padStart(3, '0')} gerado.{' '}
-          <button type="button" className="order-link" onClick={() => void download()}>Baixar PNG</button>
+          <button type="button" className="oficio-secondary-action oficio-secondary-action--compact" onClick={() => void download()}>Baixar PNG</button>
         </p>
       )}
       {product && <AddQuoteProductModal product={product} line={initial} saving={busy} error={error} generatesRevision

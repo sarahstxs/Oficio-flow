@@ -17,7 +17,7 @@ export function CustomerFeedback({ loading, error, reload, empty }: {
   if (loading) return <p className="client-subpage-empty" role="status">Carregando…</p>
   if (error) return (
     <p className="client-subpage-empty" role="alert">
-      {error} <button type="button" onClick={reload}>Tentar novamente</button>
+      {error} <button className="oficio-secondary-action oficio-secondary-action--compact" type="button" onClick={reload}>Tentar novamente</button>
     </p>
   )
   return empty ? <p className="client-subpage-empty" role="status">{empty}</p> : null

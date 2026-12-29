@@ -22,7 +22,6 @@
 html, body { margin: 0; min-height: 100%; }
 img { max-inline-size: 100%; }
 button, input, select, textarea { font: inherit; }
-#root :is(input, textarea):focus::placeholder { opacity: 0; }
 button:not(:disabled), summary { cursor: pointer; }
 #root :focus-visible { outline: 2px solid var(--of-purple); outline-offset: 3px; }
 #root :is(button, input, select, textarea):disabled { cursor: not-allowed; }
@@ -242,6 +241,57 @@ button:not(:disabled), summary { cursor: pointer; }
   background: var(--of-surface);
   color: var(--of-deep);
 }
+#root .oficio-secondary-action {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border: 1px solid var(--of-line);
+  border-radius: 12px;
+  background: var(--of-surface);
+  color: var(--of-deep);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.25;
+}
+#root .oficio-secondary-action--compact {
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+#root .oficio-secondary-action:hover:not(:disabled) { background: var(--of-lavender); }
+#root .oficio-secondary-action:disabled { opacity: .62; }
+
+#root input.oficio-image-picker {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 5px;
+  border: 1px solid var(--of-line);
+  border-radius: 12px;
+  background: var(--of-surface);
+  color: var(--of-muted);
+  font-size: 13px;
+}
+#root .oficio-image-picker::file-selector-button {
+  min-height: 36px;
+  margin-inline-end: 9px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--of-deep);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+}
+#root .oficio-image-picker:not(:disabled)::file-selector-button { cursor: pointer; }
+#root .oficio-image-picker:not(:disabled)::file-selector-button:hover { background: var(--of-purple); }
+#root .oficio-image-picker:disabled::file-selector-button { opacity: .55; }
+
 #root :is(.catalog-primary, .login-submit, .signup-primary, .recovery-submit, .initial-client-add, .order-action):hover:not(:disabled) { filter: brightness(.92); }
 #root :is(.catalog-primary, .login-submit, .signup-primary, .recovery-submit, .order-action):disabled { opacity: .62; }
 #root :is(.catalog-subpage, .order-page, .login-page, .signup-page, .recovery-page, dialog)

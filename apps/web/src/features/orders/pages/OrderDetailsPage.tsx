@@ -141,7 +141,7 @@ function OrderDetailsContent({ id }: { id: string }) {
       <section className="order-info-card order-detail-section">
         <div className="order-detail-section-header">
           <h2>Resumo financeiro</h2>
-          <button type="button" className="order-link order-detail-download" disabled={busy} onClick={() => void downloadImage()}>Baixar PNG</button>
+          <button type="button" className="oficio-secondary-action oficio-secondary-action--compact" disabled={busy} onClick={() => void downloadImage()}>Baixar PNG</button>
         </div>
         <dl className="order-info-lines order-detail-values">
           {fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
@@ -173,7 +173,7 @@ function OrderDetailsContent({ id }: { id: string }) {
       {!order.items.length && canChangeOrderItems(order.status) && <OrderItemEditor order={order} />}
       {paymentsQuery.loading && <p className="order-empty" role="status">Carregando recebimentos.</p>}
       {paymentsQuery.error && <p className="order-empty" role="alert">
-        {paymentsQuery.error} <button type="button" onClick={paymentsQuery.reload}>Tentar novamente</button>
+        {paymentsQuery.error} <button className="oficio-secondary-action oficio-secondary-action--compact" type="button" onClick={paymentsQuery.reload}>Tentar novamente</button>
       </p>}
       {(canReceive || !!payments.length) && (
         <section className="order-info-card order-detail-section">

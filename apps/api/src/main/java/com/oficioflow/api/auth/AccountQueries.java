@@ -56,4 +56,15 @@ class AccountQueries {
                 .setParameter("draft", OrderStatus.draft)
                 .getSingleResult();
     }
+
+    long confirmedOrders(BigInteger businessId) {
+        return em.createQuery("""
+                select count(o) from Order o where o.business.id = :businessId
+                and o.orderStatus in :statuses
+                """, Long.class)
+                .setParameter("businessId", businessId)
+                .setParameter("statuses", java.util.List.of(OrderStatus.confirmed, OrderStatus.in_production,
+                        OrderStatus.ready_for_delivery, OrderStatus.completed))
+                .getSingleResult();
+    }
 }

@@ -1,4 +1,5 @@
 import './oficio-theme.css'
+import './oficio-accessibility.css'
 import { isTutorial } from './features/tutorial/tutorial-mode'
 import { SignupScope } from './features/auth/signup-draft'
 import RequireSession from './features/auth/RequireSession'

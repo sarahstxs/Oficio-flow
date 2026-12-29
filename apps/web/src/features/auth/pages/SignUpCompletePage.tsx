@@ -70,10 +70,9 @@ export default function SignUpCompletePage() {
       <label className="signup-avatar" htmlFor="businessLogo" aria-label="Selecionar imagem do neg├│cio">
         <img src={preview ?? '/images/signup-avatar.png'} alt={preview ? 'Pr├®via da imagem do neg├│cio' : ''} />
       </label>
-      <input className="signup-file-input" id="businessLogo" ref={logoInput} type="file" accept="image/png,image/jpeg" onChange={handleImageChange} disabled={pending} />
-      <label className="signup-file-button" htmlFor="businessLogo"><span className="signup-upload-icon" aria-hidden="true" />Selecionar arquivo</label>
+      <input className="oficio-image-picker signup-image-picker" aria-label="Selecionar arquivo da logo" id="businessLogo" ref={logoInput} type="file" accept="image/png,image/jpeg" onChange={handleImageChange} disabled={pending} />
       <p className="signup-login">Logo opcional em PNG ou JPG, até 2 MB e 2048 pixels por lado.</p>
-      {logo && <button type="button" disabled={pending} onClick={() => {
+      {logo && <button className="oficio-secondary-action" type="button" disabled={pending} onClick={() => {
         setLogo(undefined)
         setPreview(null)
         setError('')

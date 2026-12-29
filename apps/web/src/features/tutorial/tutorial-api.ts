@@ -96,7 +96,10 @@ function responseData(path: string, method: string, body: unknown, url: URL): un
   const id = path.split('/').at(-1)
   if (path === '/auth/csrf') return { headerName: 'X-XSRF-TOKEN', token: 'practice' }
   if (path === '/me') return { user: { id: 'practice', fullName: 'Confeiteira', email: 'pratica@example.com' }, business, role: 'owner' }
-  if (path === '/me/stats') return { quotesCreated: order ? 1 : 0 }
+    if (path === '/me/stats') return {
+      quotesCreated: order ? 1 : 0,
+      confirmedOrders: order && ['confirmed', 'in_production', 'ready_for_delivery', 'completed'].includes(order.status) ? 1 : 0,
+    }
   if (path === '/me/push') return { publicKey: null }
   if (path === '/business') return business
   if (path === '/business/address') return address

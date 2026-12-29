@@ -110,7 +110,7 @@ export default function ProductsPage() {
         <details>
           <summary>Unidades de medida</summary>
           {unitsQuery.loading && <p role="status">Carregando unidades…</p>}
-          {unitsQuery.error && <p role="alert">{unitsQuery.error} <button type="button" onClick={unitsQuery.reload}>Tentar novamente</button></p>}
+          {unitsQuery.error && <p role="alert">{unitsQuery.error} <button className="oficio-secondary-action oficio-secondary-action--compact" type="button" onClick={unitsQuery.reload}>Tentar novamente</button></p>}
           <label>Unidade
             <select value={editingUnit} onChange={(event) => setEditingUnit(event.target.value)} disabled={saving}>
               <option value="">Nova unidade</option>
@@ -128,7 +128,7 @@ export default function ProductsPage() {
         <details>
           <summary>Categorias</summary>
           {categoriesQuery.loading && <p role="status">Carregando categorias…</p>}
-          {categoriesQuery.error && <p role="alert">{categoriesQuery.error} <button type="button" onClick={categoriesQuery.reload}>Tentar novamente</button></p>}
+          {categoriesQuery.error && <p role="alert">{categoriesQuery.error} <button className="oficio-secondary-action oficio-secondary-action--compact" type="button" onClick={categoriesQuery.reload}>Tentar novamente</button></p>}
           <label>Categoria
             <select value={editingCategory} onChange={(event) => setEditingCategory(event.target.value)} disabled={saving}>
               <option value="">Nova categoria</option>
@@ -142,7 +142,7 @@ export default function ProductsPage() {
           </form>
         </details>
         {productsQuery.loading && <p role="status">Carregando produtos…</p>}
-        {productsQuery.error && <p role="alert">{productsQuery.error} <button type="button" onClick={productsQuery.reload}>Tentar novamente</button></p>}
+        {productsQuery.error && <p role="alert">{productsQuery.error} <button className="oficio-secondary-action oficio-secondary-action--compact" type="button" onClick={productsQuery.reload}>Tentar novamente</button></p>}
         {productsQuery.data && visibleProducts.length === 0 && <p>Nenhum produto encontrado.</p>}
         <div className="catalog-product-grid">
           {visibleProducts.map((product) => <Link key={product.id} to={product.id}>{product.name}</Link>)}

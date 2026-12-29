@@ -1,6 +1,5 @@
 import { formatBusinessPostalCode, readBusinessAddress } from '../../business/business-settings'
 import { useCustomerData, type CustomerPage, type CustomerSummary } from '../../clients/customer-api'
-import { demoOrders } from '../../orders/pages/order-demo'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { authError, authRequest } from '../../auth/auth-api'
@@ -19,6 +18,7 @@ export default function ProfilePage() {
   const [address, setAddress] = useState<Awaited<ReturnType<typeof readBusinessAddress>>>()
   const [addressError, setAddressError] = useState<string>()
   const [quotes, setQuotes] = useState<number>()
+  const [confirmedOrders, setConfirmedOrders] = useState<number>()
   const customers = useCustomerData<CustomerPage<CustomerSummary>>('/customers?size=1')
   const [statsError, setStatsError] = useState('')
   const [logoutError, setLogoutError] = useState('')
@@ -26,8 +26,11 @@ export default function ProfilePage() {
 
   useEffect(() => {
     const controller = new AbortController()
-    authRequest<{ quotesCreated: number }>('/me/stats', 'GET', undefined, controller.signal)
-      .then(({ quotesCreated }) => setQuotes(quotesCreated))
+    authRequest<{ quotesCreated: number; confirmedOrders: number }>('/me/stats', 'GET', undefined, controller.signal)
+      .then(({ quotesCreated, confirmedOrders }) => {
+        setQuotes(quotesCreated)
+        setConfirmedOrders(confirmedOrders)
+      })
       .catch((error: unknown) => { if (!controller.signal.aborted) setStatsError(authError(error)) })
     readBusinessAddress(controller.signal)
       .then((data) => { if (!controller.signal.aborted) setAddress(data) })
@@ -66,11 +69,11 @@ export default function ProfilePage() {
       </section>
       <dl className="profile-totals">
         <div><dt>Orçamentos</dt><dd>{quotes ?? '—'}</dd></div>
-        <div><dt>Pedidos</dt><dd>{demoOrders.length}</dd></div>
+        <div><dt>Pedidos confirmados</dt><dd>{confirmedOrders ?? '-'}</dd></div>
         <div><dt>Clientes</dt><dd>{customers.data?.totalElements ?? '—'}</dd></div>
       </dl>
       {statsError && <p role="alert">{statsError}</p>}
-      {customers.error && <p role="alert">{customers.error} <button type="button" onClick={customers.reload}>Tentar novamente</button></p>}
+      {customers.error && <p role="alert">{customers.error} <button className="oficio-secondary-action oficio-secondary-action--compact" type="button" onClick={customers.reload}>Tentar novamente</button></p>}
       {addressError && <p role="alert">Endereço do negócio: {addressError}</p>}
       <section className="profile-business" aria-labelledby="profile-business-title">
         <h2 id="profile-business-title">Informações gerais</h2>
@@ -78,7 +81,7 @@ export default function ProfilePage() {
       </section>
       <DeliveryPushSettings key={user.id} />
       <div className="profile-footer">
-        {!isTutorial && <a className="profile-edit-link" href="/tutorial">Rever tutorial</a>}
+        {!isTutorial && <a className="oficio-secondary-action" href="/tutorial">Rever tutorial</a>}
         <Link to="/profile/edit" state={state} className="catalog-primary profile-edit-link">Editar perfil</Link>
         <button className="profile-logout" type="button" onClick={logout} disabled={pending}>Sair</button>
         {logoutError && <p role="alert">{logoutError}</p>}

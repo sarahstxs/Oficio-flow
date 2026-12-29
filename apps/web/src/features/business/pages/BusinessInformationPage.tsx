@@ -47,7 +47,7 @@ export default function BusinessInformationPage() {
   }
   return (
     <CatalogSubpage title="Informações do negócio" className="catalog-business-information">
-      {error && <p role="alert">{error} <button type="button" onClick={() => {
+      {error && <p role="alert">{error} <button className="oficio-secondary-action oficio-secondary-action--compact" type="button" onClick={() => {
         setError(undefined)
         setAttempt((value) => value + 1)
       }}>Tentar novamente</button></p>}
@@ -56,7 +56,7 @@ export default function BusinessInformationPage() {
         <div className="business-section">
           {settings.business.logoUrl && <img src={settings.business.logoUrl} alt="Logo atual" width="56" height="56" />}
           <label className="business-field">Alterar logo
-            <input type="file" accept="image/png,image/jpeg" disabled={logoBusy} onChange={(event) => {
+            <input className="oficio-image-picker" type="file" accept="image/png,image/jpeg" disabled={logoBusy} onChange={(event) => {
               const file = event.target.files?.[0]
               event.target.value = ''
               if (file) void updateLogo(file)

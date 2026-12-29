@@ -37,11 +37,35 @@
 }
 .catalog-management .catalog-product-grid { margin: 0; max-height: none; }
 .catalog-management details {
-  border: 1px solid #ded4e7;
+  border: 1px solid var(--of-line);
   border-radius: 12px;
-  padding: 12px;
+  background: var(--of-surface);
 }
-.catalog-management summary { cursor: pointer; font-weight: 700; }
+.catalog-management details > :not(summary) { margin-inline: 12px; }
+.catalog-management details > :last-child:not(summary) { margin-bottom: 12px; }
+.catalog-management summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 11px;
+  list-style: none;
+  color: var(--of-deep);
+  font-weight: 700;
+}
+.catalog-management summary::-webkit-details-marker { display: none; }
+.catalog-management summary::after {
+  width: 8px;
+  height: 8px;
+  margin-inline: 8px 3px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  content: '';
+}
+.catalog-management summary:hover { background: var(--of-lavender); }
+.catalog-management details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
 .catalog-management form, .catalog-management label, .catalog-filters { display: grid; gap: 6px; }
 .catalog-management form { margin-top: 10px; }
 .catalog-product-description { width: 100%; block-size: 150px; padding: 10px 12px; }

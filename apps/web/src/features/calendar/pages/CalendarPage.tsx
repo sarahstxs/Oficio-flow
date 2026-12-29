@@ -37,7 +37,7 @@ export default function CalendarPage() {
       <section className="agenda-calendar" aria-label="Calendário da agenda">
         <div className="agenda-month-navigation">
           <button type="button" aria-label="Mês anterior" onClick={() => setSelected(new Date(year, month - 1, 1))}><span aria-hidden="true" /></button>
-          <strong>{monthLabel}</strong>
+          <strong aria-live="polite">{monthLabel}</strong>
           <button type="button" aria-label="Próximo mês" onClick={() => setSelected(new Date(year, month + 1, 1))}><span aria-hidden="true" /></button>
         </div>
         <div className="agenda-weekdays" aria-hidden="true">
@@ -51,6 +51,7 @@ export default function CalendarPage() {
             return (
               <button key={key} type="button" aria-label={`${fullDate.format(date)}${hasOrders ? ', com pedidos' : ''}`}
                 aria-pressed={key === selectedKey} data-outside={date.getMonth() !== month}
+                aria-current={key === today?.data?.date ? 'date' : undefined}
                 data-has-orders={hasOrders} onClick={() => setSelected(date)}>
                 {date.getDate()}
               </button>

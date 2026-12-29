@@ -119,7 +119,7 @@ export default function QuoteDetailsPage() {
           </dl>
         </section>
         <div className="quote-details-actions">
-          <button type="button" className="catalog-primary" disabled={!preview || saving} onClick={generateImage}>Gerar orçamento</button>
+          <button type="button" className="oficio-secondary-action" disabled={!preview || saving} onClick={generateImage}>Gerar orçamento</button>
           <button type="button" className="catalog-primary quote-save" disabled={!preview || saving} onClick={save}>Salvar orçamento</button>
           <Link to="/quotes/new" state={state} className="catalog-primary quote-back">Voltar para orçamento</Link>
           {notice && <p role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}

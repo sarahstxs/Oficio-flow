@@ -54,9 +54,9 @@ export default function OrdersPage() {
         ))}
         {!!result && result.totalPages > 1 && (
           <nav className="order-card-line" aria-label="Páginas de pedidos">
-            <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>Anterior</button>
+            <button className="oficio-secondary-action oficio-secondary-action--compact" type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>Anterior</button>
             <span>{page + 1} de {result.totalPages}</span>
-            <button type="button" disabled={page + 1 >= result.totalPages} onClick={() => setPage(page + 1)}>Próxima</button>
+            <button className="oficio-secondary-action oficio-secondary-action--compact" type="button" disabled={page + 1 >= result.totalPages} onClick={() => setPage(page + 1)}>Próxima</button>
           </nav>
         )}
       </div>

@@ -122,7 +122,7 @@ public final class AuthModels {
     public record ProfileView(UserView user, BusinessView business, BusinessMemberRole role) {
     }
 
-    public record Stats(long quotesCreated) {
+    public record Stats(long quotesCreated, long confirmedOrders) {
     }
 
     public record ResetToken(String resetToken, Instant expiresAt) {

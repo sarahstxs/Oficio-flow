@@ -69,14 +69,6 @@
   flex-wrap: wrap;
   gap: 8px 12px;
 }
-.order-detail-download {
-  border: 1px solid var(--of-line);
-  border-radius: 9px;
-  background: var(--of-surface);
-  min-height: 36px;
-  padding-inline: 10px;
-  font-size: 13px;
-}
 .order-detail-logistics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

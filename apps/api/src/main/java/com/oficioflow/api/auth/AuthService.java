@@ -76,7 +76,8 @@ class AuthService {
     @Transactional(readOnly = true)
     Stats stats(BigInteger userId) {
         BusinessMember member = accounts.membership(userId).orElseThrow(AuthService::invalidCredentials);
-        return new Stats(accounts.quotesCreated(member.getBusiness().getId()));
+        var businessId = member.getBusiness().getId();
+        return new Stats(accounts.quotesCreated(businessId), accounts.confirmedOrders(businessId));
     }
 
     @Transactional(readOnly = true)

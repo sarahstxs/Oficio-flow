@@ -29,7 +29,7 @@ export default function BusinessAddressPage() {
   }
   return (
     <CatalogSubpage title="Endereço" className="catalog-business-address">
-      {error && <p role="alert">{error} <button type="button" onClick={() => {
+      {error && <p role="alert">{error} <button className="oficio-secondary-action oficio-secondary-action--compact" type="button" onClick={() => {
         setError(undefined)
         setAttempt((value) => value + 1)
       }}>Tentar novamente</button></p>}

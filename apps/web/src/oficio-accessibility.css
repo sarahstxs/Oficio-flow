@@ -1,0 +1,329 @@
+/* Shared spacing, input and interaction rules for the application. */
+#root {
+  --of-control-height: 44px;
+  --of-control-border: #b8a9c2;
+  --of-focus: #583478;
+}
+
+#root :is(input, select, textarea, button, a, summary) {
+  scroll-margin-block: 16px 100px;
+}
+
+#root :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="file"], [type="range"]) {
+  color: var(--of-ink);
+}
+
+#root :is(input, textarea)::placeholder {
+  color: var(--of-muted);
+  opacity: 1;
+}
+
+#root :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="search"]) {
+  border-color: var(--of-control-border);
+}
+
+#root :is(.login-field, .signup-field, .recovery-form, .business-field, .client-create-fields, .quote-finalize-fields, .quote-address-fields, .catalog-management) label {
+  line-height: 1.4;
+}
+
+#root :is(.password-toggle, .signup-password-toggle) {
+  width: var(--of-control-height);
+  height: var(--of-control-height);
+}
+#root .password-toggle { right: 3px; }
+#root .signup-password-toggle { right: 3px; }
+
+#root :is(.initial-client-filters, .order-filters, .client-orders-filters) button,
+#root .oficio-secondary-action--compact {
+  min-height: var(--of-control-height);
+}
+#root :is(.initial-client-filters, .order-filters, .client-orders-filters) {
+  gap: 8px;
+}
+#root :is(.initial-client-add, .catalog-primary, .order-action, .login-submit, .signup-primary, .recovery-submit, .profile-logout) {
+  min-height: var(--of-control-height);
+  padding-inline: 16px;
+}
+#root :is(.initial-details, .order-link, .client-order-bottom a) {
+  display: inline-flex;
+  min-height: var(--of-control-height);
+  align-items: center;
+  padding-inline: 4px;
+  color: var(--of-deep);
+  font-weight: 700;
+}
+#root :is(.initial-card, .order-card, .client-order-card) {
+  overflow-wrap: anywhere;
+}
+#root :is(.initial-card-top, .order-card-line, .client-order-top) {
+  gap: 4px 12px;
+}
+
+/* Keep the list as the only scrolling area when there is sufficient room. */
+#root .initial-page--orders .initial-content {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  gap: 12px;
+}
+#root .initial-page--orders :is(.order-index-toolbar, .order-filters) {
+  margin: 0;
+  padding: 0;
+}
+#root .initial-page--fixed .initial-scroll-list {
+  min-height: 0;
+}
+#root :is(.initial-client-search, .order-search, .quote-search) {
+  min-height: var(--of-control-height);
+}
+#root :is(.initial-client-search, .order-search, .quote-search) input {
+  min-height: 40px;
+}
+#root .initial-dock > a {
+  min-height: var(--of-control-height);
+}
+#root .initial-dock-center a {
+  background: var(--of-lavender);
+  color: var(--of-brown);
+}
+#root :is(.agenda-days, .initial-week) button[aria-pressed="true"] {
+  background: var(--of-deep);
+  color: white;
+}
+#root .initial-week button[aria-pressed="true"] strong { color: white; }
+#root .agenda-days button[aria-current="date"]:not([aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 2px var(--of-deep);
+}
+#root .agenda-days button[data-outside="true"]:not([aria-pressed="true"]) {
+  color: var(--of-muted);
+}
+
+/* Align forms and their actions across the different sections. */
+#root :is(.catalog-subpage, .client-subpage, .order-page) {
+  background: var(--of-paper);
+}
+#root :is(.business-fields, .client-create-fields, .quote-finalize-fields, .quote-address-fields) {
+  margin-inline: 0;
+  gap: 18px;
+}
+#root :is(.business-form-footer, .client-create-footer, .quote-finalize-footer, .quote-address-footer) {
+  padding-inline: 0;
+}
+#root :is(.business-field, .client-create-fields label, .quote-finalize-fields label, .quote-address-field) {
+  color: var(--of-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+#root :is(.client-create-fields input, .client-create-fields textarea, .client-create-fields select,
+  .business-field input:not([type="file"]), .quote-address-field input, .quote-address-field select, .quote-finalize-fields input,
+  .quote-finalize-fields select, .quote-finalize-fields textarea, .quote-client-select, .catalog-option-fields input,
+  .catalog-option-fields textarea) {
+  min-height: var(--of-control-height);
+  padding: 10px 12px;
+  border: 1px solid var(--of-control-border);
+  border-radius: 10px;
+  background-color: var(--of-surface);
+  color: var(--of-ink);
+  font-weight: 400;
+}
+#root .client-create-fields input[type="checkbox"] {
+  min-height: 20px;
+  width: 20px;
+  accent-color: var(--of-deep);
+}
+#root .client-create-footer button,
+#root .client-notes-footer button,
+#root .client-addresses .client-address-add {
+  min-height: var(--of-control-height);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--of-purple);
+  color: white;
+  box-shadow: none;
+}
+#root .client-address-footer button + button {
+  border-color: var(--of-control-border);
+  background: var(--of-surface);
+  color: var(--of-deep);
+}
+#root .client-addresses .initial-card button,
+#root .client-pagination button {
+  min-height: var(--of-control-height);
+}
+#root .client-notes-form textarea {
+  width: 100%;
+  margin: 0;
+  border: 1px solid var(--of-control-border);
+  color: var(--of-ink);
+  resize: vertical;
+}
+#root .client-notes-form label {
+  text-align: left;
+  font-size: 17px;
+}
+#root :is(.client-subpage-header, .catalog-subpage-heading, .order-page-header) {
+  gap: 12px;
+}
+#root .catalog-management label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  min-height: var(--of-control-height);
+  gap: 8px;
+}
+#root :is(.catalog-management, .quote-freight-card) input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--of-deep);
+}
+#root .catalog-management details { padding-bottom: 0; }
+#root .catalog-management details[open] > :last-child:not(summary) { margin-bottom: 14px; }
+#root .catalog-management form { gap: 12px; }
+#root .catalog-management label { gap: 6px; font-size: 15px; }
+#root .catalog-management .catalog-product-grid { gap: 10px; }
+#root .quote-builder .order-filters {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+#root .quote-builder .order-filters button {
+  min-height: var(--of-control-height);
+}
+#root .quote-total-bar button {
+  min-height: var(--of-control-height);
+  border-radius: 12px;
+}
+#root .quote-delivery-choice button {
+  min-height: var(--of-control-height);
+  border: 1px solid var(--of-control-border);
+  background: var(--of-surface);
+  color: var(--of-deep);
+}
+#root .quote-delivery-choice button[aria-pressed="true"] {
+  border-color: var(--of-deep);
+  background: var(--of-deep);
+  color: white;
+}
+#root .quote-freight-card h2 {
+  text-align: left;
+  font-size: 18px;
+}
+#root .quote-freight-waiver { min-height: var(--of-control-height); }
+#root .quote-freight-retry {
+  min-height: var(--of-control-height);
+  color: var(--of-deep);
+  font-weight: 700;
+}
+#root .quote-details-actions .quote-back {
+  background: var(--of-surface);
+  color: var(--of-deep);
+  border-color: var(--of-control-border);
+}
+#root .profile-footer .profile-edit-link { color: white; }
+#root .profile-business h2 { color: var(--of-ink); font-weight: 700; text-align: left; }
+#root .profile-business dl { border: 1px solid var(--of-line); }
+#root .profile-business button { width: 100%; }
+
+#root :is(.catalog-sheet-header button, .client-details-close, .agenda-month-navigation button) {
+  width: var(--of-control-height);
+  height: var(--of-control-height);
+}
+#root :is(.quote-stepper, .catalog-stepper) button {
+  width: var(--of-control-height);
+  height: var(--of-control-height);
+  flex-basis: var(--of-control-height);
+}
+#root :is(.quote-summary-row, .quote-product-quantity) { flex-wrap: wrap; gap: 8px; }
+#root .order-action--danger { background: #922c3b; color: white; }
+#root .order-action--brown { background: var(--of-brown); color: white; }
+#root :is(.catalog-toggle button, .quote-extra-options button) {
+  min-height: var(--of-control-height);
+}
+#root :is(.catalog-toggle button, .quote-extra-options button)[aria-pressed="true"] {
+  background: var(--of-deep);
+  color: white;
+}
+#root :is(.catalog-subpage, .client-subpage) :is(h1, h2, h3, dd) { overflow-wrap: anywhere; }
+#root :is(.business-form, .client-create-form, .quote-finalize-form, .quote-address-form) {
+  width: 100%;
+  max-width: 600px;
+  margin-inline: auto;
+}
+/* Use the select's indicator consistently in forms with older custom arrows. */
+#root :is(.catalog-unit:has(> select), .quote-select:has(> select))::after { display: none; }
+#root :is(.catalog-unit, .quote-select) > select {
+  padding-inline-end: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23583478' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 13px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+}
+#root :is(.catalog-sheet, .order-modal) {
+  border: 1px solid var(--of-line);
+  box-shadow: 0 12px 40px #2d1c402b;
+}
+#root .order-modal { width: min(440px, calc(100vw - 24px)); border-radius: 18px; }
+#root .order-modal-header button { flex-basis: 44px; height: 44px; }
+#root .quote-summary-row .quote-summary-edit {
+  min-height: var(--of-control-height);
+  color: var(--of-deep);
+}
+#root .catalog-edit-fields { margin-inline: 0; gap: 18px; }
+#root .catalog-edit-fields :is(select, textarea) {
+  border: 1px solid var(--of-control-border);
+  background-color: var(--of-surface);
+}
+#root .catalog-edit-footer { padding-inline: 0; }
+#root .order-payment-form :is(input, select) {
+  min-height: var(--of-control-height);
+  border-color: var(--of-control-border);
+}
+#root .catalog-sheet-header { padding-inline: 58px; }
+#root .catalog-sheet-header button { right: 8px; }
+#root .tutorial-guide button { min-height: var(--of-control-height); }
+
+/* Let the document scroll if zoom or a short screen leaves too little room. */
+@media (max-height: 700px), (max-width: 380px) {
+  #root .initial-page--fixed {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  #root .initial-page--fixed .initial-content {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  #root .initial-page--fixed .initial-scroll-list {
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+  #root .client-subpage--orders {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  #root .client-subpage--orders .client-subpage-content { height: auto; }
+}
+
+@media (max-width: 420px) {
+  #root .initial-client-toolbar { grid-template-columns: minmax(0, 1fr); }
+  #root .initial-client-add { justify-self: stretch; }
+  #root .initial-tile { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+  #root .initial-tile .initial-icon { display: none; }
+  #root .initial-tile :is(strong, span) { grid-column: 1; }
+  #root .initial-tile strong { grid-row: 1; }
+  #root .initial-tile span { grid-row: 2; }
+  #root .catalog-filters { grid-template-columns: minmax(0, 1fr); }
+  #root :is(.login-field input, .signup-field input, .recovery-form input, .client-create-fields input,
+    .business-field input, .quote-address-field input, .quote-finalize-fields input, .quote-finalize-fields select,
+    .catalog-management input:not([type="checkbox"]), .catalog-management select) {
+    font-size: 16px;
+  }
+}
+
+@media (forced-colors: active) {
+  #root :is(button, a, input, select, textarea, summary):focus-visible {
+    outline: 2px solid Highlight;
+  }
+  #root [aria-pressed="true"], #root [aria-current="page"] {
+    border: 2px solid Highlight;
+  }
+}
