@@ -27,12 +27,14 @@ class ReminderDispatch {
     private final EntityManager em;
     private final JdbcTemplate jdbc;
     private final MailDelivery mail;
+    private final DeliveryPush push;
     private final TransactionTemplate transactions;
 
-    ReminderDispatch(EntityManager em, JdbcTemplate jdbc, MailDelivery mail, TransactionTemplate transactions) {
+    ReminderDispatch(EntityManager em, JdbcTemplate jdbc, MailDelivery mail, DeliveryPush push, TransactionTemplate transactions) {
         this.em = em;
         this.jdbc = jdbc;
         this.mail = mail;
+        this.push = push;
         this.transactions = transactions;
     }
 
@@ -84,6 +86,12 @@ class ReminderDispatch {
                 reminder.setFailureReason("Falha ao enviar e-mail.");
                 return true;
             }
+        }
+        if (reminder.getReminderChannel() == ReminderChannel.in_app
+                && !push.send(reminder.getOrder().getBusiness().getId())) {
+            reminder.setReminderStatus(ReminderStatus.failed);
+            reminder.setFailureReason("Falha ao enviar notificação push.");
+            return true;
         }
         reminder.setReminderStatus(ReminderStatus.sent);
         reminder.setSentAt(Instant.now());

@@ -1,3 +1,4 @@
+import { formatOrderTitle } from '../../orders/order-title'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { customerPath, orderStatuses, useCustomerData, type CustomerOrder, type CustomerPage, type OrderStatus } from '../customer-api'
@@ -30,10 +31,10 @@ export default function ClientOrdersPage() {
         {orders.map((order) => (
           <article className="client-order-card" key={order.id}>
             <div className="client-order-top">
-              <h2>Pedido {order.orderNumber}</h2>
+              <h2>{formatOrderTitle(order.customer?.name, order.orderNumber)}</h2>
               <strong>{customerCurrency.format(Number(order.totalAmount))}</strong>
             </div>
-            <p>{order.customer.name} · {order.itemCount} {order.itemCount === 1 ? 'item' : 'itens'}
+            <p>{order.itemCount} {order.itemCount === 1 ? 'item' : 'itens'}
               {order.deliveryDate && ` · ${order.deliveryDate.split('-').reverse().join('/')}`}
               {order.deliveryTime && ` às ${order.deliveryTime}`}</p>
             <div className="client-order-bottom">

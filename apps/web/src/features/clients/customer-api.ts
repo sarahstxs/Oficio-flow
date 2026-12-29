@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { authError, authRequest } from '../auth/auth-api'
+import { useCachedQuery } from '../data/use-cached-query'
 
 export type CustomerSummary = {
   id: string
@@ -101,28 +100,5 @@ export function customerListPath(search: string, filter: string, page: number) {
 }
 
 export function useCustomerData<T>(path?: string, delay = 0) {
-  const [attempt, setAttempt] = useState(0)
-  const [result, setResult] = useState<{ path: string; attempt: number; data?: T; error?: string }>()
-  const current = result?.path === path && result?.attempt === attempt ? result : undefined
-
-  useEffect(() => {
-    if (!path) return
-    const controller = new AbortController()
-    const timer = window.setTimeout(() => {
-      authRequest<T>(path, 'GET', undefined, controller.signal)
-        .then((data) => { if (!controller.signal.aborted) setResult({ path, attempt, data }) })
-        .catch((error) => { if (!controller.signal.aborted) setResult({ path, attempt, error: authError(error) }) })
-    }, delay)
-    return () => {
-      window.clearTimeout(timer)
-      controller.abort()
-    }
-  }, [path, delay, attempt])
-
-  return {
-    data: current?.data,
-    error: current?.error,
-    loading: Boolean(path && !current),
-    reload: () => setAttempt((value) => value + 1),
-  }
+  return useCachedQuery<T>(path, delay)
 }

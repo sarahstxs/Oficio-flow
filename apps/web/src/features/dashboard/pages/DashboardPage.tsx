@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { dateFromKey, dateKey, useAgendaData, type DashboardData } from '../agenda-api'
 import { DeliveryList } from '../components/DeliveryList'
 import InitialPageLayout from './InitialPageLayout'
@@ -14,9 +13,6 @@ export default function DashboardPage() {
   const activeKey = selectedDay || todayKey
   const selected = useAgendaData<DashboardData>(selectedDay ? `/dashboard?date=${selectedDay}` : undefined)
   const result = selectedDay ? selected : today
-  const reminders = useAgendaData<{ items: { id: string; orderId: string; channel: string }[] }>(
-    activeKey ? `/reminders?from=${activeKey}&to=${activeKey}&status=sent&channel=in_app&size=100` : undefined,
-  )
   const date = activeKey ? dateFromKey(activeKey) : undefined
   const week = date ? weekdays.map((weekday, index) => ({
     weekday,
@@ -24,10 +20,11 @@ export default function DashboardPage() {
   })) : []
   const deliveries = result?.data?.deliveries.map((order) => ({
     id: order.id,
+    orderNumber: order.orderNumber,
     customerId: order.customer.id,
     customerName: order.customer.name,
     total: order.totalAmount,
-    detail: [`${order.itemCount} ${order.itemCount === 1 ? 'item' : 'itens'}`, order.deliveryTime].filter(Boolean).join(' · '),
+    detail: [order.fulfillmentType === 'delivery' ? 'Entrega' : 'Retirada', `${order.itemCount} ${order.itemCount === 1 ? 'item' : 'itens'}`, order.deliveryTime].filter(Boolean).join(' · '),
   })) ?? []
 
   return (
@@ -49,18 +46,11 @@ export default function DashboardPage() {
           </div>
         </section>
       )}
-      {!!reminders?.data?.items.length && (
-        <section className="oficio-reminders" aria-label="Lembretes">
-          <h2>Lembretes do dia</h2>
-          {reminders.data.items.map((reminder) => (
-            <p key={reminder.id}><Link to={`/orders/${encodeURIComponent(reminder.orderId)}`}>Ver pedido agendado</Link></p>
-          ))}
-        </section>
-      )}
+      {!date && !today?.error && <p role="status">Carregando a semana.</p>}
       <section className="initial-deliveries" aria-labelledby="initial-deliveries-title">
         <div className="oficio-section-heading">
-          <h2 id="initial-deliveries-title">Entregas do dia</h2>
-          {result?.data && <span>{deliveries.length} {deliveries.length === 1 ? 'entrega' : 'entregas'}</span>}
+          <h2 id="initial-deliveries-title">Pedidos do dia</h2>
+          {result?.data && <span>{deliveries.length} {deliveries.length === 1 ? 'pedido' : 'pedidos'}</span>}
         </div>
         <DeliveryList deliveries={deliveries} loading={!result} error={result?.error} scroll />
       </section>

@@ -3,46 +3,48 @@ import { SignupScope } from './features/auth/signup-draft'
 import RequireSession from './features/auth/RequireSession'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import ClientsPage from './features/clients/pages/ClientsPage'
-import CreateClientPage from './features/clients/pages/CreateClientPage'
-import ClientNotesPage from './features/clients/pages/ClientNotesPage'
-import ClientOrdersPage from './features/clients/pages/ClientOrdersPage'
-import DashboardPage from './features/dashboard/pages/DashboardPage'
-import CalendarPage from './features/calendar/pages/CalendarPage'
-import ProfilePage from './features/profile/pages/ProfilePage'
-import EditProfilePage from './features/profile/pages/EditProfilePage'
-import CatalogPage from './features/catalog/pages/CatalogPage'
-import ProductsPage from './features/catalog/pages/ProductsPage'
-import EditProductPage from './features/catalog/pages/EditProductPage'
-import BusinessInformationPage from './features/business/pages/BusinessInformationPage'
-import BusinessAddressPage from './features/business/pages/BusinessAddressPage'
-import OrderStatusPage from './features/orders/pages/OrderStatusPage'
-import OrderItemDetailsPage from './features/orders/pages/OrderItemDetailsPage'
-import OrderItemsPage from './features/orders/pages/OrderItemsPage'
-import OrderDetailsPage from './features/orders/pages/OrderDetailsPage'
-import OrdersPage from './features/orders/pages/OrdersPage'
 import { QuoteDraftLayout } from './features/quotes/quote-draft'
-import QuoteBuilderPage from './features/quotes/pages/QuoteBuilderPage'
-import FinalizeQuotePage from './features/quotes/pages/FinalizeQuotePage'
-import QuoteAddressPage from './features/quotes/pages/QuoteAddressPage'
-import QuoteDetailsPage from './features/quotes/pages/QuoteDetailsPage'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import LoginPage from './features/auth/pages/LoginPage'
 import ClientAddressesPage from './features/clients/pages/ClientAddressesPage'
-import PasswordRecoveryCodePage from './features/auth/pages/PasswordRecoveryCodePage'
-import PasswordRecoveryEmailPage from './features/auth/pages/PasswordRecoveryEmailPage'
-import SignUpAccountPage from './features/auth/pages/SignUpAccountPage'
-import SignUpBusinessAddressPage from './features/auth/pages/SignUpBusinessAddressPage'
-import SignUpBusinessPage from './features/auth/pages/SignUpBusinessPage'
-import SignUpCompletePage from './features/auth/pages/SignUpCompletePage'
-import SignUpPreferencesPage from './features/auth/pages/SignUpPreferencesPage'
 import WelcomePage1 from './features/auth/pages/WelcomePage1'
-import WelcomePage2 from './features/auth/pages/WelcomePage2'
-import WelcomePage3 from './features/auth/pages/WelcomePage3'
+
+const ClientsPage = React.lazy(() => import('./features/clients/pages/ClientsPage'))
+const CreateClientPage = React.lazy(() => import('./features/clients/pages/CreateClientPage'))
+const ClientNotesPage = React.lazy(() => import('./features/clients/pages/ClientNotesPage'))
+const ClientOrdersPage = React.lazy(() => import('./features/clients/pages/ClientOrdersPage'))
+const DashboardPage = React.lazy(() => import('./features/dashboard/pages/DashboardPage'))
+const CalendarPage = React.lazy(() => import('./features/calendar/pages/CalendarPage'))
+const ProfilePage = React.lazy(() => import('./features/profile/pages/ProfilePage'))
+const EditProfilePage = React.lazy(() => import('./features/profile/pages/EditProfilePage'))
+const CatalogPage = React.lazy(() => import('./features/catalog/pages/CatalogPage'))
+const ProductsPage = React.lazy(() => import('./features/catalog/pages/ProductsPage'))
+const EditProductPage = React.lazy(() => import('./features/catalog/pages/EditProductPage'))
+const BusinessInformationPage = React.lazy(() => import('./features/business/pages/BusinessInformationPage'))
+const BusinessAddressPage = React.lazy(() => import('./features/business/pages/BusinessAddressPage'))
+const OrderStatusPage = React.lazy(() => import('./features/orders/pages/OrderStatusPage'))
+const OrderItemDetailsPage = React.lazy(() => import('./features/orders/pages/OrderItemDetailsPage'))
+const OrderItemsPage = React.lazy(() => import('./features/orders/pages/OrderItemsPage'))
+const OrderDetailsPage = React.lazy(() => import('./features/orders/pages/OrderDetailsPage'))
+const OrdersPage = React.lazy(() => import('./features/orders/pages/OrdersPage'))
+const QuoteBuilderPage = React.lazy(() => import('./features/quotes/pages/QuoteBuilderPage'))
+const FinalizeQuotePage = React.lazy(() => import('./features/quotes/pages/FinalizeQuotePage'))
+const QuoteAddressPage = React.lazy(() => import('./features/quotes/pages/QuoteAddressPage'))
+const QuoteDetailsPage = React.lazy(() => import('./features/quotes/pages/QuoteDetailsPage'))
+const PasswordRecoveryCodePage = React.lazy(() => import('./features/auth/pages/PasswordRecoveryCodePage'))
+const PasswordRecoveryEmailPage = React.lazy(() => import('./features/auth/pages/PasswordRecoveryEmailPage'))
+const SignUpAccountPage = React.lazy(() => import('./features/auth/pages/SignUpAccountPage'))
+const SignUpBusinessAddressPage = React.lazy(() => import('./features/auth/pages/SignUpBusinessAddressPage'))
+const SignUpBusinessPage = React.lazy(() => import('./features/auth/pages/SignUpBusinessPage'))
+const SignUpCompletePage = React.lazy(() => import('./features/auth/pages/SignUpCompletePage'))
+const SignUpPreferencesPage = React.lazy(() => import('./features/auth/pages/SignUpPreferencesPage'))
+const WelcomePage2 = React.lazy(() => import('./features/auth/pages/WelcomePage2'))
+const WelcomePage3 = React.lazy(() => import('./features/auth/pages/WelcomePage3'))
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
+      <React.Suspense fallback={<p role="status">Carregando página...</p>}>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/password-recovery/email" element={<PasswordRecoveryEmailPage />} />
@@ -89,6 +91,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         </Route>
         <Route path="*" element={<Navigate to="/welcome/1" replace />} />
       </Routes>
+      </React.Suspense>
     </BrowserRouter>
   </React.StrictMode>,
 )

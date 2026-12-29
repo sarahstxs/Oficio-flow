@@ -10,6 +10,7 @@ import java.util.List;
 record QuoteInput(@NotBlank String customerId, @NotNull @Size(min = 1, max = 100) List<@NotNull @Valid Line> items,
                   @NotNull FulfillmentType fulfillmentType, @NotNull LocalDate deliveryDate, @NotNull LocalTime deliveryTime,
                   Address deliveryAddress, String customerAddressId, String deliveryDistanceOneWayKm,
+                  String deliveryDistanceRoundTripKm,
                   String deliveryPricePerKmOverride, String deliveryFeeOverride, String totalAmountOverride,
                   @NotNull PaymentMethod preferredPaymentMethod, @Valid Discount discount, String depositPercent,
                   @Size(max = 10000) String customerNotes, @Size(max = 10000) String internalNotes,

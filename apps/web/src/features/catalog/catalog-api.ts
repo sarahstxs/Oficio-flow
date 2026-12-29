@@ -37,7 +37,7 @@ export const catalogApi = {
   units: (signal?: AbortSignal) => list<CatalogUnit>('units', signal),
   categories: (signal?: AbortSignal) => list<Category>('categories', signal),
   product: (id: string, signal?: AbortSignal) => authRequest<CatalogProduct>(`/catalog/products/${id}`, 'GET', undefined, signal),
-  createProduct: (body: { name: string; unitId: string; unitPrice: string; categoryId: string | null }) =>
+  createProduct: (body: { name: string; unitId: string; unitPrice: string; categoryId: string | null; description?: string }) =>
     authRequest<CatalogProduct>('/catalog/products', 'POST', body),
   createUnit: (body: { name: string; abbreviation: string; allowsFraction: boolean }) =>
     authRequest<CatalogUnit>('/catalog/units', 'POST', body),

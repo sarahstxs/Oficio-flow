@@ -41,12 +41,14 @@ class QuoteImagesController {
     private final EntityManager em;
     private final JdbcTemplate jdbc;
     private final byte[] signingKey;
+    private final QuoteDocuments documents;
 
-    QuoteImagesController(OrdersService orders, EntityManager em, JdbcTemplate jdbc,
+    QuoteImagesController(OrdersService orders, EntityManager em, JdbcTemplate jdbc, QuoteDocuments documents,
                           @Value("${oficio.quote-images.signing-key:}") String configuredKey) {
         this.orders = orders;
         this.em = em;
         this.jdbc = jdbc;
+        this.documents = documents;
         signingKey = (configuredKey.isBlank() ? UUID.randomUUID().toString() : configuredKey).getBytes(StandardCharsets.UTF_8);
     }
 
@@ -64,30 +66,21 @@ class QuoteImagesController {
         if (!MediaType.IMAGE_PNG_VALUE.equals(file.getContentType())) throw invalid();
         byte[] bytes = file.getBytes();
         validatePng(bytes);
-        BigInteger version = em.createQuery("""
-                select max(d.versionNumber) from OrderDocument d where d.order = :order and d.documentKind = :kind
-                """, BigInteger.class).setParameter("order", order).setParameter("kind", DocumentType.quote_image)
-                .getSingleResult();
-        OrderDocument document = new OrderDocument();
-        document.setOrder(order);
-        document.setVersionNumber(version == null ? BigInteger.ONE : version.add(BigInteger.ONE));
-        document.setFileUrl(base(orderId));
-        em.persist(document);
-        em.flush();
-        jdbc.update("update preco_certo.order_documents set image_bytes = ? where id = ?",
-                bytes, new BigDecimal(document.getId()));
-        return metadata(document);
+        return metadata(documents.save(order, documents.latestVersion(order).add(BigInteger.ONE), bytes));
     }
 
     @GetMapping("/latest")
-    @Operation(summary = "Consultar a versão PNG mais recente")
+    @Operation(summary = "Consultar a versão PNG mais recente ou uma versão específica")
     ImageMetadata latest(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal account,
-                         @PathVariable @Positive BigInteger orderId) {
+                         @PathVariable @Positive BigInteger orderId,
+                         @RequestParam(required = false) @Positive BigInteger version) {
         Order order = orders.order(account.userId(), orderId, false);
-        return em.createQuery("""
-                from OrderDocument d where d.order = :order and d.documentKind = :kind order by d.versionNumber desc
-                """, OrderDocument.class).setParameter("order", order).setParameter("kind", DocumentType.quote_image)
-                .setMaxResults(1).getResultList().stream().findFirst().map(this::metadata).orElseThrow(QuoteImagesController::missing);
+        String selection = "from OrderDocument d where d.order = :order and d.documentKind = :kind";
+        if (version != null) selection += " and d.versionNumber = :version";
+        var query = em.createQuery(selection + " order by d.versionNumber desc", OrderDocument.class)
+                .setParameter("order", order).setParameter("kind", DocumentType.quote_image);
+        if (version != null) query.setParameter("version", version);
+        return query.setMaxResults(1).getResultList().stream().findFirst().map(this::metadata).orElseThrow(QuoteImagesController::missing);
     }
 
     @GetMapping(value = "/{imageId}/download", produces = MediaType.IMAGE_PNG_VALUE)
@@ -103,13 +96,16 @@ class QuoteImagesController {
             throw missing();
         }
         var result = jdbc.query("""
-                select image_bytes from preco_certo.order_documents
+                select image_bytes, version_number from preco_certo.order_documents
                 where order_id = ? and id = ? and document_kind = 'quote_image' and image_bytes is not null
-                """, (row, index) -> row.getBytes(1), new BigDecimal(orderId), new BigDecimal(imageId));
+                """, (row, index) -> new Download(row.getBytes(1), row.getInt(2)), new BigDecimal(orderId), new BigDecimal(imageId));
         if (result.isEmpty()) throw missing();
+        var file = result.get(0);
+        String number = QuoteRevisionPng.versionLabel(file.version());
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .header("Content-Disposition", "attachment; filename=orcamento-oficio.png")
-                .contentType(MediaType.IMAGE_PNG).body(result.get(0));
+                .header("Content-Disposition", "attachment; filename=\"orcamento #" + number + ".png\""
+                        + "; filename*=UTF-8''or%C3%A7amento%20%23" + number + ".png")
+                .contentType(MediaType.IMAGE_PNG).body(file.bytes());
     }
 
     private ImageMetadata metadata(OrderDocument document) {
@@ -163,6 +159,8 @@ class QuoteImagesController {
     private static ResponseStatusException missing() {
         return new ResponseStatusException(HttpStatus.NOT_FOUND, "Imagem indisponível.");
     }
+
+    private record Download(byte[] bytes, int version) {}
 
     record ImageMetadata(String id, int version, String downloadUrl, Instant generatedAt) {}
 }

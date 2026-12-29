@@ -67,16 +67,16 @@ export default function InitialPageLayout({ tab, children }: { tab: 'week' | 'cl
     <div className={`initial-page ${pageClass}`}>
       <main className="initial-content">
         <header className="initial-header">
-          <div className="initial-header-copy">
-            <Link className="oficio-wordmark" to="/dashboard" aria-label="Ofício, início">
-              <img src="/images/oficio-logo.png" alt="Ofício" />
-            </Link>
-            <h1>{title}</h1>
-            <p>{profile.business.businessName}</p>
-          </div>
+          <Link className="oficio-wordmark" to="/dashboard" aria-label="Ofício, início">
+            <img src="/images/oficio-logo.png" alt="Ofício" />
+          </Link>
           <Link className="initial-profile" to="/profile" state={{ from: route }} aria-label="Perfil">
             <InitialIcon name="profile" />
           </Link>
+          <div className="initial-header-copy">
+            <h1>{title}</h1>
+            <p>{profile.business.businessName}</p>
+          </div>
         </header>
 
         {homeActive && (

@@ -8,6 +8,7 @@ import { useAccountProfile } from '../../auth/RequireSession'
 import { CatalogSubpage } from '../../catalog/components/CatalogSubpage'
 import { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import { profileBackPath } from '../profile-data'
+import { DeliveryPushSettings } from './DeliveryPushSettings'
 import './profile-page.css'
 
 export default function ProfilePage() {
@@ -74,6 +75,7 @@ export default function ProfilePage() {
         <h2 id="profile-business-title">Informações gerais</h2>
         <dl>{info.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || '—'}</dd></div>)}</dl>
       </section>
+      <DeliveryPushSettings key={user.id} />
       <div className="profile-footer">
         <Link to="/profile/edit" state={state} className="catalog-primary profile-edit-link">Editar perfil</Link>
         <button className="profile-logout" type="button" onClick={logout} disabled={pending}>Sair</button>

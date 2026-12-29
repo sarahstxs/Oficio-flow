@@ -10,9 +10,12 @@ export type QuoteProductModalProps = {
   line?: QuoteLine
   onClose: () => void
   onSave: (line: QuoteLine) => void
+  saving?: boolean
+  error?: string
+  generatesRevision?: boolean
 }
 
-export default function AddQuoteProductModal({ product, line, onClose, onSave }: QuoteProductModalProps) {
+export default function AddQuoteProductModal({ product, line, onClose, onSave, saving, error, generatesRevision }: QuoteProductModalProps) {
   const step = minimumQuantity(product)
   const [quantity, setQuantity] = useState(line?.quantity ?? Math.min(1, product.maximumQuantity ?? 1))
   const [variantId, setVariantId] = useState(line?.variantId ?? '')
@@ -33,7 +36,9 @@ export default function AddQuoteProductModal({ product, line, onClose, onSave }:
 
   return (
     <CatalogSheet title={product.name} className="quote-sheet quote-product-sheet" onClose={onClose}>
-      <p className="quote-availability">Produto disponível</p>
+      {generatesRevision
+        ? <p className="quote-product-notice">Ao salvar, o total será recalculado e um novo PNG será gerado.</p>
+        : <p className="quote-availability">Produto disponível</p>}
       <div className="quote-product-fields">
         <div className="quote-product-quantity">
           <strong>{product.unit}</strong>
@@ -57,9 +62,10 @@ export default function AddQuoteProductModal({ product, line, onClose, onSave }:
           <textarea value={description} onChange={(event) => setDescription(event.target.value)} />
         </label>
       </div>
+      {error && <p className="quote-product-notice" role="alert">{error}</p>}
       <div className="quote-sheet-footer">
-        <button className="catalog-primary" type="button" disabled={quantity < step || quantity > (product.maximumQuantity ?? Infinity)} onClick={() => onSave({ ...item, id: item.id || crypto.randomUUID() })}>
-          {line ? 'Salvar item' : 'Adicionar item'} ({currency.format(lineTotal(item) / 100)})
+        <button className="catalog-primary" type="button" disabled={saving || quantity < step || quantity > (product.maximumQuantity ?? Infinity)} onClick={() => onSave({ ...item, id: item.id || crypto.randomUUID() })}>
+          {saving ? 'Salvando item…' : `${line ? 'Salvar item' : 'Adicionar item'} (${currency.format(lineTotal(item) / 100)})`}
         </button>
       </div>
     </CatalogSheet>

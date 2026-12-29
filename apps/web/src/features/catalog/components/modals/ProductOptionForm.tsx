@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { currency } from '../../../orders/pages/order-demo'
-import { sampleDescription, type ProductOption } from '../../pages/product-settings'
+import type { ProductOption } from '../../pages/product-settings'
 import { authError } from '../../../auth/auth-api'
 import { CatalogSheet } from './CatalogSheet'
 
@@ -45,7 +45,7 @@ export function ProductOptionForm({ title, entry, onClose, onSave }: OptionFormP
         <div className="catalog-option-fields">
           <label>Nome<input name="name" defaultValue={entry?.name} placeholder="Boneco da barbie" required /></label>
           <label>Valor (adicional)<input name="price" inputMode="decimal" defaultValue={entry ? currency.format(entry.price) : undefined} placeholder="R$ 34,00" required /></label>
-          <label>Descrição<textarea name="description" defaultValue={entry?.description} placeholder={sampleDescription} /></label>
+          <label>Descrição<textarea name="description" defaultValue={entry?.description} /></label>
         </div>
         <div className="catalog-option-form-footer">
           {error && <p role="alert">{error}</p>}

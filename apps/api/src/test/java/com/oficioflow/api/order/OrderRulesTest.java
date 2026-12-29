@@ -3,11 +3,21 @@ package com.oficioflow.api.order;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.math.BigDecimal;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 class OrderRulesTest {
+    @Test
+    void usesBothRoadDistancesWhenTheReturnRouteIsLonger() {
+        var distances = DeliveryService.roadDistances(List.of(
+                new DeliveryService.RouteLeg(new BigDecimal("3332.3")),
+                new DeliveryService.RouteLeg(new BigDecimal("3848.5"))));
+        assertEquals(new BigDecimal("3.332"), distances.oneWayKm());
+        assertEquals(new BigDecimal("7.181"), distances.roundTripKm());
+    }
+
     @Test
     void acceptingFreeQuoteConfirmsItWithoutPayment() {
         assertEquals(OrderStatus.confirmed,

@@ -75,7 +75,7 @@ class ApiContractTest {
                 "get /orders/{orderId}/items/{itemId}", "patch /orders/{orderId}/status", "get /orders/{orderId}/payments",
                 "post /orders/{orderId}/payments", "post /orders/{orderId}/quote-images",
                 "get /orders/{orderId}/quote-images/latest", "get /postal-codes/{postalCode}",
-                "post /delivery/estimates", "get /dashboard", "get /calendar/events", "get /reminders"
+                "get /delivery/estimates", "post /delivery/estimates", "get /dashboard", "get /calendar/events", "get /reminders"
             };
             for (String check : checks) {
                 String[] parts = check.split(" ", 2);

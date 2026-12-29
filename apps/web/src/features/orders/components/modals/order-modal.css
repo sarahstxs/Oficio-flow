@@ -1,4 +1,6 @@
 .order-modal {
+  position: fixed;
+  inset: 0;
   width: min(308px, calc(100vw - 36px));
   max-height: calc(100dvh - 24px);
   margin: auto;
@@ -36,4 +38,9 @@ body:has(.order-modal[open]) { overflow: hidden; }
 .order-summary-data dd { margin: 0; font-weight: 800; }
 .order-modal-actions { display: grid; gap: 10px; }
 .order-modal-actions--columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.order-modal-actions .order-action { font-size: 13px; }
+.order-modal .order-modal-actions .order-action {
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}

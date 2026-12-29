@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
-import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -67,6 +66,7 @@ class QuotesService {
         }
         Calculation calculation = calculate(business, input, new Order());
         verifyPrice(input, calculation.preview());
+        calculation.order().setOrderNumber(orders.nextOrderNumber(business.getId()));
         em.persist(calculation.order());
         Details result = saveItems(calculation);
         jdbc.update("""
@@ -103,7 +103,6 @@ class QuotesService {
 
     private Calculation calculate(Business business, QuoteInput input, Order order) {
         order.setBusiness(business);
-        if (order.getOrderNumber() == null) order.setOrderNumber(UUID.randomUUID().toString());
         order.setCustomer(find(Customer.class, id(input.customerId(), "customerId"), business));
         order.setOrderStatus(OrderStatus.awaiting_response);
         var customer = order.getCustomer();
@@ -135,7 +134,7 @@ class QuotesService {
         if (input.fulfillmentType() == FulfillmentType.delivery) {
             Address address = delivery.destination(business, order.getCustomer().getId(), input.deliveryAddress(), input.customerAddressId());
             copyAddress(order, address);
-            Estimate estimate = delivery.estimate(business, address, input.deliveryDistanceOneWayKm(),
+            Estimate estimate = delivery.estimate(business, address, input.deliveryDistanceOneWayKm(), input.deliveryDistanceRoundTripKm(),
                     input.deliveryPricePerKmOverride(), input.deliveryFeeOverride());
             order.setDeliveryDistanceKm(number(estimate.roundTripKm()));
             order.setDeliveryPricePerKm(number(estimate.pricePerKm()));
@@ -166,10 +165,17 @@ class QuotesService {
     }
 
     private PricedLine priceLine(Order order, QuoteInput.Line input, int position) {
-        Business business = order.getBusiness();
         var item = new OrderItem();
         item.setOrder(order);
         item.setPosition(BigInteger.valueOf(position));
+        return priceLine(item, input);
+    }
+
+    PricedLine priceLine(OrderItem item, QuoteInput.Line input) {
+        Business business = item.getOrder().getBusiness();
+        item.setProduct(null);
+        item.setProductVariantId(null);
+        item.setVariantNameSnapshot(null);
         item.setDescriptionSnapshot(input.description());
         item.setQuantity(decimal(input.quantity(), "quantity", 9, 3));
         Unit unit;
@@ -308,5 +314,5 @@ class QuotesService {
                                     String instagramHandle, String logoUrl) {}
     private record RequestResult(String hash, String body) {}
     private record Calculation(Order order, List<PricedLine> lines, Preview preview) {}
-    private record PricedLine(OrderItem item, List<OrderItemAddOn> addOns) {}
+    record PricedLine(OrderItem item, List<OrderItemAddOn> addOns) {}
 }

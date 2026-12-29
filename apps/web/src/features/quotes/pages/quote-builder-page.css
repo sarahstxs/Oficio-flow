@@ -27,9 +27,18 @@
 .quote-search .initial-icon { width: 25px; height: 25px; }
 .quote-search input { width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--catalog-ink); font-size: 13px; font-weight: 600; }
 .quote-search input::placeholder { color: var(--catalog-muted); opacity: 1; }
-.quote-builder .order-filters { margin: 0; gap: 7px; flex-wrap: wrap; }
-.quote-builder .order-filters button { min-width: 81px; min-height: 27px; padding: 3px 9px; border: 0; border-radius: 999px; background: #fff; color: var(--catalog-muted); font-size: 13px; font-weight: 600; }
-.quote-builder .order-filters [aria-pressed="true"] { background: var(--catalog-purple); color: #fff; }
+.quote-builder .order-filters {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  min-width: 0;
+  margin: 0;
+  padding: 5px;
+  gap: 7px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.quote-builder .order-filters button { flex-shrink: 0; white-space: nowrap; min-width: 81px; min-height: 27px; padding: 3px 9px; border: 0; border-radius: 999px; background: #fff; color: var(--catalog-muted); font-size: 13px; font-weight: 600; }
 .quote-product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 4px; padding: 0 8px 0 4px; margin-top: 26px; }
 .quote-product-grid p { grid-column: 1 / -1; padding-inline: 16px; }
 .quote-builder .quote-product-card { display: grid; align-content: end; justify-items: start; min-height: 128px; padding: 12px 15px 14px; border: 1px solid #ded4e7; border-radius: 18px; background: var(--catalog-lavender); color: inherit; line-height: 1.3; text-align: left; }

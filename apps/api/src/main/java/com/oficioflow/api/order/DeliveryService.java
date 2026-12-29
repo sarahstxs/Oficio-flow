@@ -31,6 +31,7 @@ class DeliveryService {
     private final EntityManager em;
     private final OrdersService orders;
     private final RestClient postal;
+    private final RestClient postalCoordinates;
     private final RestClient router;
 
     DeliveryService(EntityManager em, OrdersService orders, @Value("${oficio.routing.osrm-url:}") String routeUrl) {
@@ -40,29 +41,48 @@ class DeliveryService {
         transport.setConnectTimeout(Duration.ofSeconds(2));
         transport.setReadTimeout(Duration.ofSeconds(4));
         postal = RestClient.builder().baseUrl("https://brasilapi.com.br").requestFactory(transport).build();
+        postalCoordinates = RestClient.builder().baseUrl("https://cep.awesomeapi.com.br").requestFactory(transport).build();
         router = routeUrl.isBlank() ? null : RestClient.builder().baseUrl(routeUrl).requestFactory(transport).build();
     }
 
     @Transactional(readOnly = true)
     Estimate estimate(BigInteger userId, EstimateInput input) {
         Business business = orders.business(userId);
-        Address address = destination(business, null, input.deliveryAddress(), input.customerAddressId());
-        return estimate(business, address, input.oneWayKmOverride(), input.pricePerKmOverride(), input.feeOverride());
+        String postalCode = input.destinationPostalCode();
+        if (postalCode != null) {
+            if (input.deliveryAddress() != null || input.customerAddressId() != null) throw invalid("destinationPostalCode");
+            postalCode = normalizePostalCode(postalCode);
+        } else {
+            postalCode = destination(business, null, input.deliveryAddress(), input.customerAddressId()).postalCode();
+        }
+        return estimate(business, postalCode, input.oneWayKmOverride(), null, input.pricePerKmOverride(), input.feeOverride());
     }
 
-    Estimate estimate(Business business, Address address, String oneWay, String price, String fee) {
+    Estimate estimate(Business business, Address address, String oneWay, String roundTripKm, String price, String fee) {
+        return estimate(business, address.postalCode(), oneWay, roundTripKm, price, fee);
+    }
+
+    private Estimate estimate(Business business, String postalCode, String oneWay, String roundTripKm, String price, String fee) {
         BigDecimal override = decimal(fee, "feeOverride", 10, 2);
         BigDecimal tariff = decimal(price, "pricePerKmOverride", 10, 2);
         if (tariff == null) tariff = preferences(business).getDeliveryPricePerKm();
         BigDecimal distance = decimal(oneWay, "oneWayKmOverride", 5, 3);
+        BigDecimal roundTrip = decimal(roundTripKm, "deliveryDistanceRoundTripKm", 6, 3);
+        if (roundTrip != null && (distance == null || roundTrip.compareTo(distance) < 0)) {
+            throw invalid("deliveryDistanceRoundTripKm");
+        }
         String source = distance == null ? null : "manual";
         if (distance == null && override == null) {
             Address origin = origin(business);
-            if (origin == null) throw unavailable();
-            distance = route(origin.postalCode(), address.postalCode());
+            if (origin == null || origin.postalCode() == null || origin.postalCode().isBlank()) {
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Cadastre o CEP do negócio no perfil para calcular o frete.");
+            }
+            RoadDistances route = route(origin.postalCode(), postalCode);
+            distance = route.oneWayKm();
+            roundTrip = route.roundTripKm();
             source = "route";
         }
-        BigDecimal roundTrip = distance == null ? null : distance.multiply(BigDecimal.valueOf(2));
+        if (roundTrip == null && distance != null) roundTrip = distance.multiply(BigDecimal.valueOf(2));
         BigDecimal calculated = roundTrip == null ? null : money(roundTrip.multiply(tariff));
         return new Estimate(text(distance), text(roundTrip), text(money(tariff)), text(calculated),
                 text(override == null ? calculated : override), source);
@@ -80,12 +100,17 @@ class DeliveryService {
             address = new Address(saved.getStreet(), saved.getStreetNumber(), saved.getAddressLine2(), saved.getDistrict(),
                     saved.getCity(), saved.getStateCode(), saved.getPostalCode(), saved.getCountryCode());
         }
-        String cep = required(address.postalCode(), 9, "postalCode").replace("-", "");
-        if (!cep.matches("[0-9]{8}")) throw invalid("postalCode");
+        String cep = normalizePostalCode(address.postalCode());
         return new Address(required(address.street(), 160, "street"), required(address.streetNumber(), 30, "streetNumber"),
                 optional(address.addressLine2(), 120, "addressLine2"), required(address.district(), 100, "district"),
                 required(address.city(), 100, "city"), required(address.stateCode(), 2, "stateCode"), cep,
                 address.countryCode() == null ? "BR" : required(address.countryCode(), 2, "countryCode"));
+    }
+
+    private static String normalizePostalCode(String postalCode) {
+        String value = required(postalCode, 9, "postalCode");
+        if (!value.matches("[0-9]{5}-?[0-9]{3}")) throw invalid("postalCode");
+        return value.replace("-", "");
     }
 
     Address origin(Business business) {
@@ -100,28 +125,62 @@ class DeliveryService {
                 .setParameter("business", business).getResultList().stream().findFirst().orElseGet(BusinessPreference::new);
     }
 
-    private BigDecimal route(String from, String to) {
+    private RoadDistances route(String from, String to) {
         if (router == null) throw unavailable();
         try {
+            boolean sameCep = from != null && from.replace("-", "").equals(to.replace("-", ""));
+            String start = coordinate(from);
+            String finish = sameCep ? start : coordinate(to);
+            if (start.equals(finish)) {
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+                        "Os CEPs retornaram a mesma localização. Informe o valor do frete ou isente o pedido.");
+            }
             var body = router.get()
-                    .uri("/route/v1/driving/{start};{finish}?overview=false&steps=false", coordinate(from), coordinate(to))
+                    .uri("/route/v1/driving/{start};{finish};{start}?overview=false&steps=false", start, finish)
                     .retrieve().body(RouteResponse.class);
-            if (body == null || !"Ok".equals(body.code()) || body.routes() == null || body.routes().isEmpty()
-                    || body.routes().get(0).distance() == null || body.routes().get(0).distance().signum() < 0) throw unavailable();
-            return body.routes().get(0).distance().movePointLeft(3).setScale(3, RoundingMode.HALF_UP);
+            if (body == null || !"Ok".equals(body.code()) || body.routes() == null || body.routes().isEmpty()) {
+                throw unavailable();
+            }
+            return roadDistances(body.routes().get(0).legs());
         } catch (RestClientException exception) {
             throw unavailable();
         }
     }
 
+    static RoadDistances roadDistances(List<RouteLeg> legs) {
+        if (legs == null || legs.size() != 2) throw unavailable();
+        BigDecimal outbound = legs.get(0).distance();
+        BigDecimal inbound = legs.get(1).distance();
+        if (outbound == null || inbound == null || outbound.signum() <= 0 || inbound.signum() <= 0) throw unavailable();
+        return new RoadDistances(outbound.movePointLeft(3).setScale(3, RoundingMode.HALF_UP),
+                outbound.add(inbound).movePointLeft(3).setScale(3, RoundingMode.HALF_UP));
+    }
+
     private String coordinate(String postalCode) {
         if (postalCode == null || !postalCode.matches("[0-9]{5}-?[0-9]{3}")) throw unavailable();
-        var body = postal.get().uri("/api/cep/v2/{cep}", postalCode.replace("-", "")).retrieve().body(PostalResponse.class);
+        String cep = postalCode.replace("-", "");
+        try {
+            var point = postalCoordinates.get().uri("/json/{cep}", cep).retrieve().body(PostalPoint.class);
+            if (point != null && validCoordinate(point.lng(), point.lat())) {
+                return coordinatePair(point.lng(), point.lat());
+            }
+        } catch (RestClientException error) {
+            // Try the secondary provider if the preferred service cannot resolve this CEP.
+        }
+        var body = postal.get().uri("/api/cep/v2/{cep}", cep).retrieve().body(PostalResponse.class);
         var coords = body == null || body.location() == null ? null : body.location().coordinates();
-        if (coords == null || coords.longitude() == null || coords.latitude() == null
-                || coords.longitude().abs().compareTo(BigDecimal.valueOf(180)) > 0
-                || coords.latitude().abs().compareTo(BigDecimal.valueOf(90)) > 0) throw unavailable();
-        return coords.longitude().toPlainString() + "," + coords.latitude().toPlainString();
+        if (coords == null || !validCoordinate(coords.longitude(), coords.latitude())) throw unavailable();
+        return coordinatePair(coords.longitude(), coords.latitude());
+    }
+
+    private static boolean validCoordinate(BigDecimal longitude, BigDecimal latitude) {
+        return longitude != null && latitude != null
+                && longitude.abs().compareTo(BigDecimal.valueOf(180)) <= 0
+                && latitude.abs().compareTo(BigDecimal.valueOf(90)) <= 0;
+    }
+
+    private static String coordinatePair(BigDecimal longitude, BigDecimal latitude) {
+        return longitude.stripTrailingZeros().toPlainString() + "," + latitude.stripTrailingZeros().toPlainString();
     }
 
     static BigDecimal decimal(String value, String field, int digits, int scale) {
@@ -157,18 +216,21 @@ class DeliveryService {
     }
 
     private static ResponseStatusException unavailable() {
-        return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Rota indisponível. Informe uma distância ou um frete manual.");
+        return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Rota indisponível para os CEPs informados. Confira os CEPs ou informe o valor do frete.");
     }
 
-    record EstimateInput(Address deliveryAddress, String customerAddressId, String oneWayKmOverride,
+    record EstimateInput(Address deliveryAddress, String customerAddressId, String destinationPostalCode, String oneWayKmOverride,
                          String pricePerKmOverride, String feeOverride) {}
     record Estimate(String oneWayKm, String roundTripKm, String pricePerKm, String estimatedFee,
                     String finalFee, String distanceSource) {}
+    private record PostalPoint(BigDecimal lat, BigDecimal lng) {}
     private record PostalResponse(Location location) {}
     private record Location(Coordinates coordinates) {}
     private record Coordinates(BigDecimal longitude, BigDecimal latitude) {}
     private record RouteResponse(String code, List<Route> routes) {}
-    private record Route(BigDecimal distance) {}
+    private record Route(List<RouteLeg> legs) {}
+    record RouteLeg(BigDecimal distance) {}
+    record RoadDistances(BigDecimal oneWayKm, BigDecimal roundTripKm) {}
 }
 
 @RestController
@@ -179,6 +241,14 @@ class DeliveryController {
 
     DeliveryController(DeliveryService delivery) {
         this.delivery = delivery;
+    }
+
+    @GetMapping("/estimates")
+    @Operation(summary = "Consultar o frete pelo CEP de entrega")
+    DeliveryService.Estimate estimateByPostalCode(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal account,
+                                                  @RequestParam String destinationPostalCode) {
+        return delivery.estimate(account.userId(), new DeliveryService.EstimateInput(
+                null, null, destinationPostalCode, null, null, null));
     }
 
     @PostMapping("/estimates")

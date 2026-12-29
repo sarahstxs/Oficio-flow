@@ -5,6 +5,7 @@
 .order-item-facts div { justify-content: space-between; }
 .order-item-facts dt { flex-shrink: 1; }
 .order-item-facts dd { text-align: right; }
+.order-item-total { margin-top: 20px; padding-top: 13px; border-top: 1px solid #eee9ef; }
 
 .order-item-section { margin-top: 25px; }
 .order-item-section h3 {
@@ -20,3 +21,11 @@
 .order-item-section h3::after { flex: 1; border-top: 1px solid #eee9ef; content: ''; }
 .order-item-section dl, .order-item-section p { margin-inline-start: 13px; }
 .order-item-section p { margin-block: 0 12px; color: var(--initial-muted); font-size: 13px; line-height: 1.4; }
+
+.order-item-edit { margin-top: 16px; }
+#root .order-item-edit .order-item-editor > .order-action {
+  width: 100%;
+  border: 1px solid var(--of-deep);
+  background: transparent;
+  color: var(--of-deep);
+}

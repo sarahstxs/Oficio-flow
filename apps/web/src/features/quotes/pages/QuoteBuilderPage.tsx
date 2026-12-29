@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { authError } from '../../auth/auth-api'
-import { catalogApi, type CatalogProduct, type CatalogUnit, type Category } from '../../catalog/catalog-api'
+import { catalogApi } from '../../catalog/catalog-api'
+import { useCatalogCategories, useCatalogProducts } from '../../catalog/catalog-queries'
 import { CatalogSubpage } from '../../catalog/components/CatalogSubpage'
 import { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import { ordersApi } from '../../orders/orders-api'
@@ -11,6 +12,7 @@ import AddQuoteProductModal from '../components/modals/AddQuoteProductModal'
 import QuoteSummaryModal from '../components/modals/QuoteSummaryModal'
 import EditQuoteProductModal from '../components/modals/EditQuoteProductModal'
 import { formatAmount, quoteOrigin, quoteTotal, useQuoteDraft, type QuoteLine, type QuoteProduct } from '../quote-draft'
+import { quoteProductFromCatalog } from '../quote-product'
 import './quote-builder-page.css'
 
 export default function QuoteBuilderPage() {
@@ -23,29 +25,18 @@ export default function QuoteBuilderPage() {
   const [loadingDraft, setLoadingDraft] = useState(false)
   const [draftError, setDraftError] = useState('')
   const [group, setGroup] = useState('')
-  const [catalog, setCatalog] = useState<CatalogProduct[]>([])
-  const [categories, setCategories] = useState<Category[]>([])
-  const [units, setUnits] = useState<CatalogUnit[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const catalogQuery = useCatalogProducts()
+  const categoryQuery = useCatalogCategories()
+  const catalog = catalogQuery.data ?? []
+  const categories = (categoryQuery.data ?? []).filter((category) => category.active)
+  const { loading } = catalogQuery
+  const [productError, setError] = useState('')
+  const error = productError || catalogQuery.error || (!catalogQuery.data && categoryQuery.error)
   const [openingProduct, setOpeningProduct] = useState(false)
   const [search, setSearch] = useState('')
   const [selectedProduct, setSelectedProduct] = useState<QuoteProduct>()
   const [showSummary, setShowSummary] = useState(false)
   const [editingLine, setEditingLine] = useState<QuoteLine>()
-  useEffect(() => {
-    const request = new AbortController()
-    Promise.all([catalogApi.products(request.signal), catalogApi.categories(request.signal), catalogApi.units(request.signal)])
-      .then(([products, groups, measures]) => {
-        setUnits(measures.filter((unit) => unit.active))
-        setCatalog(products.filter((product) => product.active))
-        setCategories(groups.filter((category) => category.active))
-      })
-      .catch((reason) => { if (!request.signal.aborted) setError(authError(reason)) })
-      .finally(() => { if (!request.signal.aborted) setLoading(false) })
-    return () => request.abort()
-  }, [])
-
   useEffect(() => {
     if (!requestedDraft) return
     const controller = new AbortController()
@@ -79,7 +70,7 @@ export default function QuoteBuilderPage() {
   }
 
   const groups = [{ value: '', label: 'Todos' }, ...categories.map((item) => ({ value: item.id, label: item.name }))]
-  const products = catalog.filter((product) => (!group || product.categoryId === group) && matchesOrderSearch(product.name, search))
+  const products = catalog.filter((product) => product.active && (!group || product.categoryId === group) && matchesOrderSearch(product.name, search))
 
   async function openProduct(id: string) {
     if (openingProduct) return
@@ -88,24 +79,11 @@ export default function QuoteBuilderPage() {
     try {
       const product = await catalogApi.product(id)
       if (!product.active) {
-        setCatalog((current) => current.filter((item) => item.id !== id))
+        catalogQuery.reload()
         setError('Este produto ficou indisponível.')
         return
       }
-      setSelectedProduct({
-        id: product.id,
-        name: product.name,
-        unit: product.unit.name,
-        cents: Math.round(Number(product.unitPrice) * 100),
-        precision: product.unit.allowsFraction ? product.precision : 0,
-        maximumQuantity: product.maximumQuantity ? Number(product.maximumQuantity) : undefined,
-        variants: product.variants.filter((item) => item.active).map((item) => ({
-          id: item.id, label: item.name, cents: Math.round(Number(item.priceOverride ?? product.unitPrice) * 100),
-        })),
-        addOns: product.addOns.filter((item) => item.active).map((item) => ({
-          id: item.id, label: item.name, cents: Math.round(Number(item.unitPrice) * 100),
-        })),
-      })
+      setSelectedProduct(quoteProductFromCatalog(product))
     } catch (reason) {
       setError(authError(reason))
     } finally {
@@ -113,25 +91,6 @@ export default function QuoteBuilderPage() {
     }
   }
   const back = quoteOrigin(state?.from)
-
-  function addManualItem(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const fields = new FormData(event.currentTarget)
-    const unit = units.find((measure) => measure.id === fields.get('unit'))
-    const name = String(fields.get('name')).trim()
-    const price = Number(fields.get('price'))
-    if (!unit || !name || !Number.isFinite(price) || price < 0) return
-    setSelectedProduct({
-      id: crypto.randomUUID(),
-      name,
-      manualUnitId: unit.id,
-      unit: unit.name,
-      cents: Math.round(price * 100),
-      precision: unit.allowsFraction ? 3 : 0,
-      variants: [],
-      addOns: [],
-    })
-  }
 
   return (
     <CatalogSubpage title="Vamos fazer o seu orçamento!" back={back} className="quote-builder">
@@ -162,19 +121,6 @@ export default function QuoteBuilderPage() {
             setSelectedProduct(undefined)
           }}
         />
-      )}
-      {!!units.length && (
-        <details className="quote-builder-toolbar">
-          <summary>Item avulso</summary>
-          <form onSubmit={addManualItem}>
-            <label>Nome<input name="name" maxLength={160} required /></label>
-            <label>Preço por unidade<input name="price" type="number" min="0" step="0.01" max="9999999999.99" required /></label>
-            <label>Unidade<select name="unit" required>
-              {units.map((unit) => <option key={unit.id} value={unit.id}>{unit.name}</option>)}
-            </select></label>
-            <button type="submit" className="catalog-primary">Definir quantidade</button>
-          </form>
-        </details>
       )}
       {draftError && <p role="alert">{draftError}</p>}
       {loadingDraft && <p role="status">Carregando rascunho…</p>}

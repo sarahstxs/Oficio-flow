@@ -32,6 +32,10 @@ import org.hibernate.type.SqlTypes;
         })
 public class Order extends AuditedEntity {
 
+    void markItemsChanged() {
+        refreshUpdatedAt();
+    }
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "business_id", nullable = false)
     private Business business;

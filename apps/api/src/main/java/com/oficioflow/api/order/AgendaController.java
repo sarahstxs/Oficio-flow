@@ -45,22 +45,20 @@ class AgendaController {
     }
 
     @GetMapping("/dashboard")
-    @Operation(summary = "Consultar entregas do dia")
+    @Operation(summary = "Consultar entregas e retiradas confirmadas do dia")
     Dashboard dashboard(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal account,
                         @RequestParam(required = false) LocalDate date) {
         Business business = business(account);
         LocalDate today = LocalDate.now(zone(business));
         LocalDate selectedDate = date == null ? today : date;
-        var deliveryType = FulfillmentType.delivery;
         List<OrderSummary> deliveries = em.createQuery("""
                 select o, (select count(i) from OrderItem i where i.order = o),
                     (select sum(p.amount) from Payment p where p.order = o)
                 from Order o join fetch o.customer
                 where o.business = :business and o.deliveryDate = :date and o.orderStatus in :statuses
-                    and o.fulfillmentType = :deliveryType
                 order by o.deliveryTime, o.id
                 """, Object[].class).setParameter("business", business).setParameter("date", selectedDate)
-                .setParameter("statuses", SCHEDULED_STATUSES).setParameter("deliveryType", deliveryType)
+                .setParameter("statuses", SCHEDULED_STATUSES)
                 .getResultList().stream()
                 .map(row -> OrderSummaries.from((Order) row[0], (Long) row[1], (BigDecimal) row[2])).toList();
         return new Dashboard(selectedDate, deliveries, deliveries.size());

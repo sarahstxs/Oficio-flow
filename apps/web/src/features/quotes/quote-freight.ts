@@ -15,6 +15,7 @@ export type QuoteFreight = {
   roundTripKm?: number
   rateCents: number
   totalCents: number
+  feeMode?: 'automatic' | 'manual' | 'waived'
 }
 
 export function calculateFreight(roundTripKm: number, rateCents: number) {

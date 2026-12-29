@@ -1,3 +1,4 @@
+import { formatOrderTitle } from '../order-title'
 import { useLocation } from 'react-router'
 import { customerPath, orderStatuses, useCustomerData, type CustomerOrderDetails as Details } from '../../clients/customer-api'
 import { CustomerFeedback } from '../../clients/pages/client-pages'
@@ -45,8 +46,8 @@ function HistoryDetails({ detail }: { detail: Details }) {
   return (
     <>
       <div className="order-details-heading">
-        <h2>{summary.customer.name}</h2>
-        <p>Pedido {summary.orderNumber} · {orderStatuses[summary.status]}</p>
+        <h2>{formatOrderTitle(summary.customer.name, summary.orderNumber)}</h2>
+        <p>{orderStatuses[summary.status]}</p>
         {date && <strong>{date}{summary.deliveryTime && ` às ${summary.deliveryTime}`}</strong>}
       </div>
       <section className="order-info-card" aria-label="Informações do pedido">

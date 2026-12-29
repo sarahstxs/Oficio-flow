@@ -23,7 +23,6 @@
 .catalog-subpage-heading { display: flex; align-items: center; gap: 8px; padding: 27px 14px 0; }
 .catalog-subpage-heading h1 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2; }
 .catalog-subpage-heading a { display: grid; flex: 0 0 34px; height: 44px; place-items: center; color: #111; border-radius: 6px; }
-.catalog-subpage-heading a span { width: 13px; height: 13px; border: solid currentColor; border-width: 0 0 3px 3px; border-radius: 2px; transform: rotate(45deg); }
 .catalog-subpage :is(button, input, select, textarea) { font: inherit; }
 .catalog-subpage :is(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--catalog-purple); outline-offset: 2px; }
 .catalog-subpage button:not(:disabled) { cursor: pointer; }

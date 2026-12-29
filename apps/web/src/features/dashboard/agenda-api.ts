@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { authError, authRequest } from '../auth/auth-api'
+import { useCachedQuery } from '../data/use-cached-query'
 import type { CustomerOrder } from '../clients/customer-api'
 
 export type DashboardData = { date: string; deliveries: CustomerOrder[]; totalToday: number }
@@ -15,20 +14,8 @@ export type CalendarEvent = {
 }
 
 export function useAgendaData<T>(path?: string) {
-  const [result, setResult] = useState<{ path: string; data?: T; error?: string }>()
-
-  useEffect(() => {
-    if (!path) return
-    const request = new AbortController()
-    authRequest<T>(path, 'GET', undefined, request.signal)
-      .then((data) => setResult({ path, data }))
-      .catch((reason) => {
-        if (!request.signal.aborted) setResult({ path, error: authError(reason) })
-      })
-    return () => request.abort()
-  }, [path])
-
-  return result?.path === path ? result : undefined
+  const result = useCachedQuery<T>(path)
+  return path && !result.loading ? result : undefined
 }
 
 export function dateKey(date: Date) {

@@ -1,7 +1,8 @@
+import { formatOrderTitle } from '../../orders/order-title'
 import { Link, useLocation } from 'react-router'
 import { currency } from '../../orders/pages/order-demo'
 
-export type DeliveryCard = { id: string; customerId: string; customerName: string; detail: string; total?: string }
+export type DeliveryCard = { id: string; customerId: string; customerName: string; orderNumber: string; detail: string; total?: string }
 
 export function DeliveryList({ deliveries, loading, error, scroll = false }: {
   deliveries: DeliveryCard[]
@@ -19,7 +20,7 @@ export function DeliveryList({ deliveries, loading, error, scroll = false }: {
       {deliveries.map((delivery) => (
         <article className="initial-card" key={delivery.id}>
           <div className="initial-card-top">
-            <h3>{delivery.customerName}</h3>
+            <h3>{formatOrderTitle(delivery.customerName, delivery.orderNumber)}</h3>
             {delivery.total !== undefined && <strong className="initial-total">{currency.format(Number(delivery.total))}</strong>}
           </div>
           <p>{delivery.detail}</p>

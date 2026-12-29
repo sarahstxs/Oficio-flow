@@ -25,6 +25,7 @@ export default function CalendarPage() {
   const selectedKey = dateKey(selected)
   const deliveries = events.filter((event) => event.date === selectedKey).map((event) => ({
     id: event.orderId,
+    orderNumber: event.orderNumber,
     customerId: event.customerId,
     customerName: event.customerName,
     detail: [event.fulfillmentType === 'delivery' ? 'Entrega' : 'Retirada', event.time].filter(Boolean).join(' · '),
@@ -34,10 +35,10 @@ export default function CalendarPage() {
   return (
     <InitialPageLayout tab="calendar">
       <section className="agenda-calendar" aria-label="Calendário da agenda">
-        <div className="agenda-month agenda-month-navigation">
-          <button type="button" aria-label="Mês anterior" onClick={() => setSelected(new Date(year, month - 1, 1))}>‹</button>
+        <div className="agenda-month-navigation">
+          <button type="button" aria-label="Mês anterior" onClick={() => setSelected(new Date(year, month - 1, 1))}><span aria-hidden="true" /></button>
           <strong>{monthLabel}</strong>
-          <button type="button" aria-label="Próximo mês" onClick={() => setSelected(new Date(year, month + 1, 1))}>›</button>
+          <button type="button" aria-label="Próximo mês" onClick={() => setSelected(new Date(year, month + 1, 1))}><span aria-hidden="true" /></button>
         </div>
         <div className="agenda-weekdays" aria-hidden="true">
           {weekdays.map((name) => <span key={name}>{name}</span>)}

@@ -1,8 +1,12 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { formatOrderTitle } from '../order-title'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { authError } from '../../auth/auth-api'
+import { readQuery, setQueryData } from '../../data/query-cache'
+import { useCachedQuery } from '../../data/use-cached-query'
 import { orderStatuses, type OrderStatus } from '../../clients/customer-api'
-import { ordersApi, paymentLabels, type OrderDetails, type PaymentMethod } from '../orders-api'
+import { OrderItemEditor } from '../components/OrderItemEditor'
+import { canChangeOrderItems, ordersApi, paymentLabels, type OrderDetails, type PaymentMethod } from '../orders-api'
 import { OrderPageLayout } from './OrderPageLayout'
 import { currency } from './order-demo'
 import './order-details-page.css'
@@ -32,26 +36,22 @@ export default function OrderDetailsPage() {
 }
 
 function OrderDetailsContent({ id }: { id: string }) {
-  const [order, setOrder] = useState<OrderDetails>()
-  const [payments, setPayments] = useState<Awaited<ReturnType<typeof ordersApi.payments>>['payments']>([])
+  const orderPath = `/orders/${encodeURIComponent(id)}`
+  const paymentsPath = orderPath + '/payments'
+  const orderQuery = useCachedQuery<OrderDetails>(orderPath)
+  const paymentsQuery = useCachedQuery<Awaited<ReturnType<typeof ordersApi.payments>>>(paymentsPath)
+  const order = orderQuery.data
+  const payments = paymentsQuery.data?.payments ?? []
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const attempt = useRef<{ body: string; key: string }>(null)
-
-  useEffect(() => {
-    const request = new AbortController()
-    Promise.all([ordersApi.detail(id, request.signal), ordersApi.payments(id, request.signal)])
-      .then(([next, receipts]) => { setOrder(next); setPayments(receipts.payments) })
-      .catch((reason) => { if (!request.signal.aborted) setNotice(authError(reason)) })
-    return () => request.abort()
-  }, [id])
 
   async function changeStatus(status: OrderStatus) {
     if (!order || busy) return
     setBusy(true)
     setNotice('')
     try {
-      setOrder(await ordersApi.status(id, status, order.status))
+      setQueryData(orderPath, await ordersApi.status(id, status, order.status))
     } catch (reason) {
       setNotice(authError(reason))
     } finally {
@@ -76,8 +76,8 @@ function OrderDetailsContent({ id }: { id: string }) {
     setNotice('')
     try {
       const receipt = await ordersApi.receive(id, key, input)
-      setOrder({ ...order, status: receipt.status, paymentSummary: receipt.paymentSummary })
-      setPayments((current) => current.some((payment) => payment.id === receipt.payment.id) ? current : [...current, receipt.payment])
+      const latest = readQuery(orderPath).data as OrderDetails | undefined
+      if (latest) setQueryData(orderPath, { ...latest, status: receipt.status, paymentSummary: receipt.paymentSummary })
       setNotice('Recebimento registrado.')
       attempt.current = null
       form.reset()
@@ -106,39 +106,58 @@ function OrderDetailsContent({ id }: { id: string }) {
   const address = deliveryAddress ? [deliveryAddress.street, deliveryAddress.streetNumber, deliveryAddress.addressLine2,
     deliveryAddress.district, deliveryAddress.city, deliveryAddress.stateCode, deliveryAddress.postalCode].filter(Boolean).join(', ') : ''
   const fields = [
-    ['Modalidade', order.fulfillmentType === 'delivery' ? 'Entrega' : 'Retirada'],
-    ['Endereço', address || 'Não informado'],
     ['Subtotal', currency.format(Number(order.totals.subtotalAmount))],
     ['Adicionais', currency.format(Number(order.totals.extrasAmount))],
     ['Desconto', currency.format(Number(order.totals.discountAmount))],
     ['Frete', currency.format(Number(order.totals.deliveryFee))],
+  ]
+  const paymentFields = [
     ['Entrada combinada', currency.format(Number(paymentSummary.depositAmount))],
     ['Recebido', currency.format(Number(paymentSummary.receivedAmount))],
-    ['Saldo', currency.format(Number(paymentSummary.pendingAmount))],
-    ['Total', currency.format(Number(order.totalAmount))],
+    ['Saldo a receber', currency.format(Number(paymentSummary.pendingAmount))],
   ]
   const actions = transitions[order.status] ?? []
   const canReceive = payableStatuses.includes(order.status) && Number(paymentSummary.pendingAmount) > 0
 
   return (
-    <>
-      <div className="order-details-heading">
-        <h2>{order.customer.name}</h2>
-        <p>{orderStatuses[order.status]}</p>
-        {order.deliveryDate && <strong>{order.deliveryDate.split('-').reverse().join('/')} {order.deliveryTime}</strong>}
+    <div className="order-detail-stack">
+      <div className="order-detail-overview">
+        <div>
+          <h2>{formatOrderTitle(order.customer?.name, order.orderNumber)}</h2>
+        </div>
+        <span className="order-detail-status">{orderStatuses[order.status]}</span>
       </div>
-      <section className="order-info-card">
-        <dl className="order-info-lines order-info-lines--values">
-          {fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      <section className="order-info-card order-detail-section">
+        <h2>Entrega ou retirada</h2>
+        <dl className="order-detail-logistics">
+          <div><dt>Modalidade</dt><dd>{order.fulfillmentType === 'delivery' ? 'Entrega' : order.fulfillmentType === 'pickup' ? 'Retirada' : 'Não informada'}</dd></div>
+          <div><dt>Agendamento</dt><dd>{order.deliveryDate
+            ? [order.deliveryDate.split('-').reverse().join('/'), order.deliveryTime?.slice(0, 5)].filter(Boolean).join(' às ')
+            : 'A definir'}</dd></div>
+          <div className="order-detail-address"><dt>Endereço</dt><dd>{address || 'Não informado'}</dd></div>
+          {order.customerNotes && <div className="order-detail-address"><dt>Observações</dt><dd>{order.customerNotes}</dd></div>}
         </dl>
-        {order.customerNotes && <p>{order.customerNotes}</p>}
-        <button type="button" className="order-action" disabled={busy} onClick={() => void downloadImage()}>Baixar PNG</button>
+      </section>
+      <section className="order-info-card order-detail-section">
+        <div className="order-detail-section-header">
+          <h2>Resumo financeiro</h2>
+          <button type="button" className="order-link order-detail-download" disabled={busy} onClick={() => void downloadImage()}>Baixar PNG</button>
+        </div>
+        <dl className="order-info-lines order-detail-values">
+          {fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+          <div className="order-detail-total"><dt>Total do pedido</dt><dd>{currency.format(Number(order.totalAmount))}</dd></div>
+        </dl>
+        <dl className="order-info-lines order-detail-values order-detail-payment-summary">
+          {paymentFields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        </dl>
       </section>
       {!!order.items.length && (
-        <section className="order-info-card">
-          <h2>Itens</h2>
-          <Link className="order-link" to={`/orders/${encodeURIComponent(id)}/items`}>Ver todos os itens</Link>
-          <dl className="order-info-lines order-info-lines--values">
+        <section className="order-info-card order-detail-section">
+          <div className="order-detail-section-header">
+            <h2>Itens</h2>
+            <Link className="order-link" to={`/orders/${encodeURIComponent(id)}/items`}>Ver todos os itens</Link>
+          </div>
+          <dl className="order-info-lines order-detail-values order-detail-items">
             {order.items.map((item) => (
               <div key={item.id}>
                 <dt>{item.name}{item.variantName && ` · ${item.variantName}`}{item.description && <p>{item.description}</p>}
@@ -148,21 +167,30 @@ function OrderDetailsContent({ id }: { id: string }) {
               </div>
             ))}
           </dl>
+          {canChangeOrderItems(order.status) && <OrderItemEditor order={order} />}
         </section>
       )}
+      {!order.items.length && canChangeOrderItems(order.status) && <OrderItemEditor order={order} />}
+      {paymentsQuery.loading && <p className="order-empty" role="status">Carregando recebimentos.</p>}
+      {paymentsQuery.error && <p className="order-empty" role="alert">
+        {paymentsQuery.error} <button type="button" onClick={paymentsQuery.reload}>Tentar novamente</button>
+      </p>}
       {(canReceive || !!payments.length) && (
-        <section className="order-info-card">
+        <section className="order-info-card order-detail-section">
           <h2>Recebimentos</h2>
-          <dl className="order-info-lines order-info-lines--values">
-            {payments.map((payment) => <div key={payment.id}><dt>{paymentLabels[payment.method]}</dt><dd>{currency.format(Number(payment.amount))}</dd></div>)}
-          </dl>
+          {payments.length > 0 && (
+            <dl className="order-info-lines order-detail-values order-detail-items">
+              {payments.map((payment) => <div key={payment.id}><dt>{paymentLabels[payment.method]}</dt><dd>{currency.format(Number(payment.amount))}</dd></div>)}
+            </dl>
+          )}
+          {!payments.length && !paymentsQuery.loading && !paymentsQuery.error && <p className="order-detail-number">Nenhum recebimento registrado.</p>}
           {canReceive && (
             <form className="order-payment-form" onSubmit={(event) => void recordPayment(event)}>
-              <label>Valor<input name="amount" inputMode="decimal" required /></label>
+              <label>Valor (R$)<input name="amount" inputMode="decimal" required /></label>
               <label>Forma de pagamento<select name="method" defaultValue={order.preferredPaymentMethod ?? 'pix'}>
                 {Object.entries(paymentLabels).map(([method, label]) => <option key={method} value={method}>{label}</option>)}
               </select></label>
-              <label>Referência<input name="referenceNote" maxLength={160} /></label>
+              <label>Referência (opcional)<input name="referenceNote" maxLength={160} /></label>
               <button className="order-action" disabled={busy}>Registrar recebimento</button>
             </form>
           )}
@@ -171,10 +199,10 @@ function OrderDetailsContent({ id }: { id: string }) {
       {!!actions.length && (
         <div className="order-actions order-details-actions">
           {actions.map(({ status, label }) =>
-            <button key={status} className="order-action" type="button" disabled={busy} onClick={() => void changeStatus(status)}>{label}</button>)}
+            <button key={status} className={status === 'cancelled' || status === 'declined' ? 'order-action order-detail-danger' : 'order-action'} type="button" disabled={busy} onClick={() => void changeStatus(status)}>{label}</button>)}
         </div>
       )}
       {notice && <p className="order-empty" role="status">{notice}</p>}
-    </>
+    </div>
   )
 }

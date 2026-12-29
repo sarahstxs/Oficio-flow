@@ -1,4 +1,15 @@
+import { clearQueries, invalidateAfterWrite } from '../data/query-cache'
+
 const prefix = '/api/v1'
+export const sessionExpiredEvent = 'oficio:session-expired'
+export const businessChangedEvent = 'oficio:business-changed'
+
+export function reportSessionExpired(path: string, status: number) {
+  if (status === 401 && !path.startsWith('/auth/')) {
+    clearQueries()
+    window.dispatchEvent(new Event(sessionExpiredEvent))
+  }
+}
 
 export class ApiError extends Error {
   constructor(public readonly status: number, message: string) {
@@ -23,8 +34,15 @@ export async function authRequest<T>(path: string, method = 'GET', body?: unknow
     body: multipart ? body : body === undefined ? undefined : JSON.stringify(body),
   })
   if (!response.ok) {
+    reportSessionExpired(path, response.status)
     const problem = await response.json().catch(() => null)
     throw new ApiError(response.status, problem?.errors?.[0]?.message ?? problem?.detail ?? problem?.title ?? 'Não foi possível concluir a solicitação.')
+  }
+  if (method !== 'GET') {
+    invalidateAfterWrite(path)
+    if (path === '/me/business' || path === '/business' || path === '/business/logo') {
+      window.dispatchEvent(new Event(businessChangedEvent))
+    }
   }
   if (response.status === 204) return undefined as T
   return response.json() as Promise<T>

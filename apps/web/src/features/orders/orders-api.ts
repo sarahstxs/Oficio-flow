@@ -1,6 +1,7 @@
-import { ApiError, authRequest } from '../auth/auth-api'
+import { invalidateAfterWrite } from '../data/query-cache'
+import { ApiError, authRequest, reportSessionExpired } from '../auth/auth-api'
 import type { CustomerOrder, OrderStatus } from '../clients/customer-api'
-import type { QuoteDraft } from '../quotes/quote-draft'
+import type { QuoteDraft, QuoteLine } from '../quotes/quote-draft'
 
 export type PaymentMethod = 'pix' | 'cash' | 'bank_transfer' | 'debit_card' | 'credit_card' | 'other'
 export const paymentLabels: Record<PaymentMethod, string> = {
@@ -29,11 +30,13 @@ type Address = {
 }
 export type OrderDetails = CustomerOrder & {
   totals: Totals
+  updatedAt: string
   deliveryAddress: Address | null
   preferredPaymentMethod: PaymentMethod | null
   customerNotes: string | null
   items: {
     id: string
+    productId: string | null
     name: string
     variantName: string | null
     unit: { name: string; abbreviation: string }
@@ -45,6 +48,12 @@ export type OrderDetails = CustomerOrder & {
     addOns: { id: string; addOnId: string; name: string; quantity: string; unitPrice: string; lineSubtotal: string }[]
   }[]
 }
+export type OrderItem = OrderDetails['items'][number]
+
+export function canChangeOrderItems(status: OrderStatus) {
+  return ['awaiting_response', 'awaiting_deposit', 'confirmed', 'in_production', 'ready_for_delivery'].includes(status)
+}
+
 export type ListedOrder = Omit<CustomerOrder, 'customer'> & { customer: CustomerOrder['customer'] | null }
 export type SavedDraft = { id: string; version: number; data: { editor?: QuoteDraft } }
 type Page<T> = { items: T[]; totalPages: number }
@@ -73,9 +82,11 @@ async function idempotentPost<T>(path: string, key: string, input: unknown): Pro
   })
   const body = await response.json().catch(() => null)
   if (!response.ok) {
+    reportSessionExpired(path, response.status)
     if (body?.code === 'QUOTE_PRICE_CHANGED' && body.preview) throw new PricingChanged(body.preview)
     throw new ApiError(response.status, body?.detail ?? 'Não foi possível concluir a solicitação.')
   }
+  invalidateAfterWrite(path)
   return body as T
 }
 
@@ -115,7 +126,7 @@ function quoteInput(draft: QuoteDraft) {
       postalCode: address.zip,
     } : undefined,
     deliveryDistanceOneWayKm: freight?.distanceKnown === false ? undefined : freight?.oneWayKm.toFixed(3),
-    deliveryPricePerKmOverride: freight ? (freight.rateCents / 100).toFixed(2) : undefined,
+    deliveryDistanceRoundTripKm: freight?.distanceKnown === false ? undefined : freight?.roundTripKm?.toFixed(3),
     deliveryFeeOverride: freight ? (freight.totalCents / 100).toFixed(2) : undefined,
   }
 }
@@ -125,7 +136,23 @@ export const ordersApi = {
   detail: (id: string, signal?: AbortSignal) => authRequest<OrderDetails>(`/orders/${id}`, 'GET', undefined, signal),
   status: (id: string, status: OrderStatus, expectedStatus: OrderStatus) =>
     authRequest<OrderDetails>(`/orders/${id}/status`, 'PATCH', { status, expectedStatus }),
-  image: (id: string) => authRequest<QuoteImage>(`/orders/${id}/quote-images/latest`),
+  changeItem: (order: OrderDetails, line: QuoteLine, item?: OrderItem) =>
+    authRequest<{ order: OrderDetails; version: number }>(
+      `/orders/${encodeURIComponent(order.id)}/items${item ? '/' + encodeURIComponent(item.id) : ''}`, item ? 'PUT' : 'POST', {
+        expectedUpdatedAt: order.updatedAt,
+        line: {
+          productId: line.product.id,
+          variantId: line.variantId,
+          quantity: line.quantity.toFixed(3),
+          description: line.description || null,
+          addOns: line.extras.map((addOnId) => ({
+            addOnId,
+            quantity: item?.addOns.find((extra) => extra.addOnId === addOnId)?.quantity ?? '1.000',
+          })),
+        },
+      }),
+  image: (id: string, version?: number) =>
+    authRequest<QuoteImage>(`/orders/${encodeURIComponent(id)}/quote-images/latest${version === undefined ? '' : `?version=${version}`}`),
   uploadImage: (id: string, image: Blob) => {
     const form = new FormData()
     form.set('file', image, 'orcamento-oficio.png')

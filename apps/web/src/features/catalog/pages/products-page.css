@@ -44,6 +44,7 @@
 .catalog-management summary { cursor: pointer; font-weight: 700; }
 .catalog-management form, .catalog-management label, .catalog-filters { display: grid; gap: 6px; }
 .catalog-management form { margin-top: 10px; }
+.catalog-product-description { width: 100%; block-size: 150px; padding: 10px 12px; }
 .catalog-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .catalog-management input:not([type="checkbox"]), .catalog-management select {
   width: 100%;

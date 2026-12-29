@@ -27,8 +27,10 @@ class OrdersController {
 
     private final QuotesService quotes;
     private final DraftsService drafts;
+    private final OrderItemChanges itemChanges;
 
-    OrdersController(OrdersService orders, QuotesService quotes, DraftsService drafts) {
+    OrdersController(OrdersService orders, QuotesService quotes, DraftsService drafts, OrderItemChanges itemChanges) {
+        this.itemChanges = itemChanges;
         this.drafts = drafts;
         this.quotes = quotes;
         this.orders = orders;
@@ -87,6 +89,22 @@ class OrdersController {
     Item item(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal account,
               @PathVariable @Positive BigInteger orderId, @PathVariable @Positive BigInteger itemId) {
         return orders.item(account.userId(), orderId, itemId);
+    }
+
+    @PostMapping("/{orderId}/items")
+    @Operation(summary = "Adicionar item e gerar uma nova versão do orçamento")
+    OrderItemChanges.Revision addItem(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal account,
+                                     @PathVariable @Positive BigInteger orderId,
+                                     @Valid @RequestBody OrderItemChanges.Change input) {
+        return itemChanges.change(account.userId(), orderId, null, input);
+    }
+
+    @PutMapping("/{orderId}/items/{itemId}")
+    @Operation(summary = "Editar item e gerar uma nova versão do orçamento")
+    OrderItemChanges.Revision editItem(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal account,
+                                      @PathVariable @Positive BigInteger orderId, @PathVariable @Positive BigInteger itemId,
+                                      @Valid @RequestBody OrderItemChanges.Change input) {
+        return itemChanges.change(account.userId(), orderId, itemId, input);
     }
 
     @PatchMapping("/{orderId}/status")

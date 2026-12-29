@@ -1,7 +1,8 @@
 import { useParams } from 'react-router'
 import { useCustomerData } from '../../clients/customer-api'
 import { CustomerFeedback } from '../../clients/pages/client-pages'
-import type { OrderDetails } from '../orders-api'
+import { canChangeOrderItems, type OrderDetails } from '../orders-api'
+import { OrderItemEditor } from '../components/OrderItemEditor'
 import { OrderPageLayout } from './OrderPageLayout'
 import { currency } from './order-demo'
 import './order-details-page.css'
@@ -11,6 +12,7 @@ export default function OrderItemDetailsPage() {
   const { orderId, itemId } = useParams()
   const base = orderId ? `/orders/${encodeURIComponent(orderId)}/items` : '/orders'
   const result = useCustomerData<OrderDetails['items'][number]>(orderId && itemId ? base + '/' + encodeURIComponent(itemId) : undefined)
+  const order = useCustomerData<OrderDetails>(orderId ? `/orders/${encodeURIComponent(orderId)}` : undefined).data
   const item = result.data
 
   return (
@@ -37,6 +39,11 @@ export default function OrderItemDetailsPage() {
               </section>
             )}
           </article>
+          {order && canChangeOrderItems(order.status) && (
+            <div className="order-item-edit">
+              <OrderItemEditor order={order} item={item} />
+            </div>
+          )}
         </>
       )}
     </OrderPageLayout>

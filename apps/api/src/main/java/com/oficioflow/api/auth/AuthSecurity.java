@@ -84,6 +84,8 @@ class AuthSecurity {
                         .requestMatchers("/api/v1/auth/csrf", "/api/v1/auth/register", "/api/v1/auth/login",
                                 "/api/v1/auth/password-reset/requests", "/api/v1/auth/password-reset/verify",
                                 "/api/v1/auth/password-reset/confirm").permitAll()
+                        .requestMatchers(HttpMethod.GET, WebAppController.PUBLIC_GET_PATHS).permitAll()
+                        .requestMatchers(HttpMethod.HEAD, WebAppController.PUBLIC_GET_PATHS).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/postal-codes/*").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new OncePerRequestFilter() {

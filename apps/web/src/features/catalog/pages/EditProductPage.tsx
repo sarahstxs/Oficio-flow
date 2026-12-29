@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { authError } from '../../auth/auth-api'
 import { catalogApi, type CatalogProduct, type CatalogUnit, type Category } from '../catalog-api'
+import { useCatalogCategories, useCatalogUnits } from '../catalog-queries'
 import { CatalogSubpage } from '../components/CatalogSubpage'
 import { ProductOptionsList } from '../components/ProductOptionsList'
 import AddProductExtraModal from '../components/modals/AddProductExtraModal'
@@ -14,30 +15,38 @@ import './edit-product-page.css'
 
 export default function EditProductPage() {
   const { productId } = useParams()
-  const [data, setData] = useState<{ product: CatalogProduct; units: CatalogUnit[]; categories: Category[] }>()
+  const [product, setProduct] = useState<CatalogProduct>()
+  const units = useCatalogUnits()
+  const categories = useCatalogCategories()
   const [error, setError] = useState('')
 
   useEffect(() => {
     if (!productId) return
     const request = new AbortController()
     setError('')
-    Promise.all([catalogApi.product(productId, request.signal), catalogApi.units(request.signal), catalogApi.categories(request.signal)])
-      .then(([product, units, categories]) => setData({ product, units, categories }))
+    catalogApi.product(productId, request.signal)
+      .then((next) => { if (!request.signal.aborted) setProduct(next) })
       .catch((reason) => { if (!request.signal.aborted) setError(authError(reason)) })
     return () => request.abort()
   }, [productId])
 
-  const loaded = data?.product.id === productId ? data : undefined
+  const loaded = product?.id === productId ? product : undefined
 
   return (
-    <CatalogSubpage title={loaded?.product.name ?? 'Produto'} back="/catalog/products" className="catalog-edit-product">
-      {loaded ? <ProductEditor key={loaded.product.id} {...loaded} /> :
+    <CatalogSubpage title={loaded?.name ?? 'Produto'} back="/catalog/products" className="catalog-edit-product">
+      {(units.error || categories.error) && <p role="alert">{units.error || categories.error}</p>}
+      {loaded ? <ProductEditor key={loaded.id} product={loaded}
+        units={units.data ?? [loaded.unit]} categories={categories.data}
+        loadingUnits={units.loading} loadingCategories={categories.loading} /> :
         <p className="catalog-edit-fields" role={error ? 'alert' : 'status'}>{error || 'Carregando produto…'}</p>}
     </CatalogSubpage>
   )
 }
 
-function ProductEditor({ product, units, categories }: { product: CatalogProduct; units: CatalogUnit[]; categories: Category[] }) {
+function ProductEditor({ product, units, categories, loadingUnits, loadingCategories }: {
+  product: CatalogProduct; units: CatalogUnit[]; categories?: Category[]
+  loadingUnits: boolean; loadingCategories: boolean
+}) {
   const [settings, setSettings] = useState({
     name: product.name,
     unitPrice: product.unitPrice,
@@ -139,16 +148,17 @@ function ProductEditor({ product, units, categories }: { product: CatalogProduct
         </label>
         <label className="catalog-unit">
           Categoria
-          <select value={settings.categoryId} onChange={(event) => update('categoryId', event.target.value)}>
+          <select disabled={loadingCategories || !categories} value={settings.categoryId} onChange={(event) => update('categoryId', event.target.value)}>
             <option value="">Sem categoria</option>
-            {categories.filter((item) => item.active || item.id === product.categoryId).map((item) =>
+            {!categories && settings.categoryId && <option value={settings.categoryId}>Categoria atual</option>}
+            {categories?.filter((item) => item.active || item.id === product.categoryId).map((item) =>
               <option key={item.id} value={item.id}>{item.name}</option>,
             )}
           </select>
         </label>
         <label className="catalog-unit">
           Unidade de medida
-          <select value={settings.unitId} onChange={(event) => update('unitId', event.target.value)}>
+          <select disabled={loadingUnits} value={settings.unitId} onChange={(event) => update('unitId', event.target.value)}>
             {units.filter((unit) => unit.active || unit.id === product.unit.id).map((unit) =>
               <option key={unit.id} value={unit.id}>{unit.name}</option>,
             )}

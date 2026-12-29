@@ -38,6 +38,16 @@ class OrdersService {
         this.jdbc = jdbc;
     }
 
+    String nextOrderNumber(BigInteger businessId) {
+        Long number = jdbc.queryForObject("""
+                insert into preco_certo.business_order_counters as counter (business_id, last_number)
+                values (?, 1)
+                on conflict (business_id) do update set last_number = counter.last_number + 1
+                returning last_number
+                """, Long.class, new BigDecimal(businessId));
+        return String.format(Locale.ROOT, "#%04d", number);
+    }
+
     Page<OrderSummary> list(BigInteger userId, String search, OrderStatus status, BigInteger customerId,
                             String paymentState, Boolean active, int page, int size) {
         String paid = "coalesce((select sum(p.amount) from Payment p where p.order = o), 0)";
@@ -46,8 +56,15 @@ class OrdersService {
         params.put("business", business(userId));
 
         if (!search.isBlank()) {
-            filters += " and (locate(:search, lower(o.orderNumber)) > 0 or locate(:search, lower(customer.customerName)) > 0)";
-            params.put("search", search.strip().toLowerCase(Locale.ROOT));
+            String term = search.strip().toLowerCase(Locale.ROOT);
+            String number = term.replaceFirst("^#", "");
+            filters += " and (locate(:search, lower(o.orderNumber)) > 0 or locate(:search, lower(customer.customerName)) > 0";
+            params.put("search", term);
+            if (number.matches("[0-9]{1,19}")) {
+                filters += " or o.orderNumber = :orderNumber";
+                params.put("orderNumber", String.format(Locale.ROOT, "#%04d", new BigInteger(number)));
+            }
+            filters += ")";
         }
         if (status != null) {
             filters += " and o.orderStatus = :status";

@@ -95,7 +95,7 @@ class DraftsService {
         if (request != null) return request;
         Order order = new Order();
         order.setBusiness(business);
-        order.setOrderNumber(java.util.UUID.randomUUID().toString());
+        order.setOrderNumber(orders.nextOrderNumber(business.getId()));
         order.setDraftPayload(payload);
         order.setDraftVersion(1);
         em.persist(order);
