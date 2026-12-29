@@ -70,7 +70,6 @@ export default function LoginPage() {
             <input type="checkbox" name="rememberDevice" />
             Manter sessão neste dispositivo
           </label>
-          <div className="login-recovery"><Link to="/password-recovery/email">Esqueceu a senha?</Link></div>
           {typeof state?.notice === "string" && <p role="status">{state.notice}</p>}
 {error && <p role="alert">{error}</p>}
 <button className="login-submit" type="submit" disabled={pending}>{pending ? "Entrando…" : "Entrar"}</button>

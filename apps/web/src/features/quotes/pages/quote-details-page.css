@@ -19,3 +19,8 @@
 .quote-details-actions .quote-save { background: var(--catalog-brown); }
 .quote-details-actions .quote-back { display: grid; place-items: center; background: #a3a09b; text-decoration: none; }
 .quote-details-actions p { margin: 0; font-size: 13px; }
+.quote-share-sheet .catalog-sheet-content { display: grid; gap: 14px; padding: 0 20px max(20px, env(safe-area-inset-bottom)); }
+.quote-share-sheet .catalog-sheet-header { padding-inline: 35px; }
+.quote-share-sheet p { margin: 0; color: var(--catalog-muted); font-size: 14px; line-height: 1.5; }
+.quote-share-preview { max-height: 45dvh; overflow: auto; padding: 10px; border-radius: 16px; background: #eee7f3; }
+.quote-share-preview img { display: block; width: min(100%, 360px); height: auto; margin: auto; border-radius: 10px; }

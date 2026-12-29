@@ -6,7 +6,9 @@ import { InitialIcon } from '../../dashboard/pages/InitialPageLayout'
 import { currency } from '../../orders/pages/order-demo'
 import { canFinalizeQuote, useQuoteDraft } from '../quote-draft'
 import { useAccountProfile } from '../../auth/RequireSession'
-import { downloadQuoteImage } from '../quote-image'
+import { generateQuoteImage, quoteImageFile } from '../quote-image'
+import { CatalogSheet } from '../../catalog/components/modals/CatalogSheet'
+import { isTutorial } from '../../tutorial/tutorial-mode'
 import { formatQuoteAddress } from '../quote-freight'
 import './quote-details-page.css'
 
@@ -21,6 +23,17 @@ export default function QuoteDetailsPage() {
   const [saving, setSaving] = useState(false)
   const leavingAfterSave = useRef(false)
   const [image, setImage] = useState<{ blob: Blob; token: string }>()
+  const [generating, setGenerating] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
+  const [imageUrl, setImageUrl] = useState('')
+  const [shareNotice, setShareNotice] = useState('')
+
+  useEffect(() => {
+    if (!image || !shareOpen) return
+    const url = URL.createObjectURL(image.blob)
+    setImageUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [image, shareOpen])
 
   useEffect(() => {
     if (!canFinalizeQuote(draft) || (draft.delivery === 'Entrega' && !draft.freight)) return
@@ -60,13 +73,52 @@ export default function QuoteDetailsPage() {
   ] : []
 
   async function generateImage() {
-    if (!preview) return
+    if (!preview || generating) return
+    setGenerating(true)
+    setNotice(undefined)
+    setShareNotice('')
     try {
-      const blob = await downloadQuoteImage(quoteWithPreview(draft, preview), [['Endereço:', address], ...facts], scheduling, business.logoUrl)
+      const blob = await generateQuoteImage(quoteWithPreview(draft, preview), preview, scheduling, address, business)
       setImage({ blob, token: preview.pricingToken })
       setNotice({ text: 'Imagem do orçamento gerada.' })
+      if (!isTutorial) {
+        setShareOpen(true)
+        const file = quoteImageFile(blob, draft.id)
+        if (navigator.userActivation?.isActive && navigator.canShare?.({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: 'Orçamento' })
+          } catch {
+            // A prévia permanece disponível se o compartilhamento for cancelado.
+          }
+        }
+      }
     } catch {
       setNotice({ text: 'Não foi possível gerar a imagem.', error: true })
+    } finally {
+      setGenerating(false)
+    }
+  }
+
+  async function shareImage() {
+    if (!image) return
+    const file = quoteImageFile(image.blob, draft.id)
+    setShareNotice('')
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'Orçamento' })
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === 'AbortError')) {
+          setShareNotice('Não foi possível abrir o compartilhamento. Tente novamente.')
+        }
+      }
+      return
+    }
+    try {
+      if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') throw new Error()
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': image.blob })])
+      setShareNotice('Imagem copiada. Abra a conversa no WhatsApp e cole a imagem.')
+    } catch {
+      setShareNotice('Este navegador não permite compartilhar ou copiar imagens. Use o Ofício no celular para compartilhar pelo menu do aparelho.')
     }
   }
 
@@ -119,12 +171,20 @@ export default function QuoteDetailsPage() {
           </dl>
         </section>
         <div className="quote-details-actions">
-          <button type="button" className="oficio-secondary-action" disabled={!preview || saving} onClick={generateImage}>Gerar orçamento</button>
+          <button type="button" className="oficio-secondary-action" disabled={!preview || saving || generating} onClick={generateImage}>{generating ? 'Gerando imagem…' : 'Gerar orçamento'}</button>
           <button type="button" className="catalog-primary quote-save" disabled={!preview || saving} onClick={save}>Salvar orçamento</button>
           <Link to="/quotes/new" state={state} className="catalog-primary quote-back">Voltar para orçamento</Link>
           {notice && <p role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}
         </div>
       </div>
+      {shareOpen && image && (
+        <CatalogSheet title="Compartilhar orçamento" className="quote-share-sheet" onClose={() => { setShareOpen(false); setShareNotice(''); setImageUrl('') }}>
+          <p>Confira a imagem e escolha o WhatsApp no menu de compartilhamento para enviar à cliente.</p>
+          {imageUrl && <div className="quote-share-preview"><img src={imageUrl} alt="Prévia do orçamento para a cliente" /></div>}
+          <button type="button" className="catalog-primary" onClick={() => void shareImage()}>Compartilhar imagem</button>
+          {shareNotice && <p role="status">{shareNotice}</p>}
+        </CatalogSheet>
+      )}
     </main>
   )
 }
