@@ -16,6 +16,8 @@ import SignUpAccountPage from './features/auth/pages/SignUpAccountPage'
 import ClientAddressesPage from './features/clients/pages/ClientAddressesPage'
 import { rememberedEmail } from './features/auth/remembered-email'
 import WelcomePage1 from './features/auth/pages/WelcomePage1'
+import { LegalDocument } from './features/legal/LegalComponents'
+import { SkipToContent } from './features/legal/SkipToContent'
 
 const ClientsPage = React.lazy(() => import('./features/clients/pages/ClientsPage'))
 const CreateClientPage = React.lazy(() => import('./features/clients/pages/CreateClientPage'))
@@ -48,8 +50,11 @@ const TutorialGuide = React.lazy(() => import('./features/tutorial/TutorialGuide
 
 function appRoutes() {
   return (
+      <>
+      <SkipToContent />
       <React.Suspense fallback={<p role="status">Carregando página...</p>}>
       <Routes>
+        <Route path="/legal/:document" element={<LegalDocument />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/password-recovery/email" element={<PasswordRecoveryEmailPage />} />
         <Route path="/password-recovery/code" element={<PasswordRecoveryCodePage />} />
@@ -97,6 +102,7 @@ function appRoutes() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </React.Suspense>
+      </>
   )
 }
 

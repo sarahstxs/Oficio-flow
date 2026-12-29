@@ -50,7 +50,7 @@ class AuthSecurity {
 
     @Bean
     PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new BCryptPasswordEncoder(12);
     }
 
     @Bean
@@ -116,6 +116,15 @@ class AuthSecurity {
                                         SecurityContextHolder.setContext(restored);
                                         contexts.saveContext(restored, request, response);
                                     });
+                        }
+                        Authentication current = SecurityContextHolder.getContext().getAuthentication();
+                        boolean legalRoute = path.equals("/api/v1/me") && request.getMethod().equals("GET")
+                                || path.equals("/api/v1/legal/accept") || path.startsWith("/api/v1/auth/");
+                        if (path.startsWith("/api/v1/") && !legalRoute && current != null
+                                && current.getPrincipal() instanceof AccountPrincipal principal
+                                && users.findById(principal.userId()).filter(User::hasAcceptedLegal).isEmpty()) {
+                            problem(response, 428, "Leia e aceite os termos atualizados para continuar.");
+                            return;
                         }
                         chain.doFilter(request, response);
                     }

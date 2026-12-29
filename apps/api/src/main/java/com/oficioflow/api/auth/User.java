@@ -39,6 +39,15 @@ public class User {
     @Column(name = "is_active", nullable = false)
     private boolean active = true;
 
+    @Column(name = "terms_version", length = 32)
+    private String termsVersion;
+
+    @Column(name = "privacy_version", length = 32)
+    private String privacyVersion;
+
+    @Column(name = "legal_accepted_at")
+    private Instant legalAcceptedAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -72,6 +81,16 @@ public class User {
 
     void replacePasswordHash(String newHash) {
         passwordHash = newHash;
+    }
+
+    void acceptLegal() {
+        termsVersion = LegalVersions.TERMS;
+        privacyVersion = LegalVersions.PRIVACY;
+        legalAcceptedAt = Instant.now();
+    }
+
+    boolean hasAcceptedLegal() {
+        return LegalVersions.TERMS.equals(termsVersion) && LegalVersions.PRIVACY.equals(privacyVersion);
     }
 
     void rename(String newName) {

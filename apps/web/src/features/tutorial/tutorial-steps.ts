@@ -21,7 +21,7 @@ const catalogPanel = (position: number) => `.catalog-management > details:nth-of
 export const tutorialSteps: TutorialStep[] = [
   { title: 'Vamos cadastrar uma cliente', instruction: 'Toque em Clientes na tela inicial.', selector: '.initial-overview a[href="/clients"]' },
   { title: 'Abra o cadastro', instruction: 'Toque em Novo cliente, ao lado da busca.', selector: '.initial-client-add' },
-  { title: 'Salve uma cliente de exemplo', instruction: 'Digite um nome fictício e toque em Cadastrar cliente. Telefone, e-mail e anotações são opcionais.', selector: '.client-create-form', waitFor: '/customers' },
+  { title: 'Salve uma cliente de exemplo', instruction: 'Digite um nome fictício, confirme a autorização para a prática e toque em Cadastrar cliente. Telefone, e-mail e anotações são opcionais.', selector: '.client-create-form', waitFor: '/customers' },
   { title: 'Abra o catálogo', instruction: 'Toque em Catálogo no menu inferior.', selector: dock('/catalog') },
   { title: 'Encontre seus produtos', instruction: 'Toque no cartão Produtos.', selector: '.catalog-tiles a[href="/catalog/products"]' },
   { title: 'Crie uma categoria', instruction: 'Abra Categorias. Ela será usada como filtro no orçamento.', selector: catalogPanel(3) + ' > summary' },

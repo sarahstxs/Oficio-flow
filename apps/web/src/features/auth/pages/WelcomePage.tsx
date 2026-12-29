@@ -1,6 +1,7 @@
 import { useRef, type PointerEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import './welcome-page.css'
+import { LegalLinks } from '../../legal/LegalComponents'
 
 type WelcomePageProps = {
   page: 1 | 2 | 3
@@ -39,9 +40,9 @@ export default function WelcomePage({ page }: WelcomePageProps) {
       onPointerDown={startSwipe} onPointerUp={endSwipe} onPointerCancel={() => { gesture.current = null }}>
       <section className="welcome-stage" aria-label="Welcome to Ofício">
         <img className="welcome-logo" src="/images/oficio-logo.png" alt="Ofício — seu negócio com mais leveza" />
-        <div className="welcome-art" aria-label={slide.alt}>
+        <div className="welcome-art" aria-hidden="true">
           <span className="welcome-art__shape" aria-hidden="true" />
-          <img className="welcome-art__image" src={slide.illustration} alt={slide.alt} />
+          <img className="welcome-art__image" src={slide.illustration} alt="" />
         </div>
         <nav className="welcome-pagination" aria-label="Páginas de boas-vindas">
           {slides.map(({ title }, index) => (
@@ -60,6 +61,7 @@ export default function WelcomePage({ page }: WelcomePageProps) {
           </div>
         </div>
       </section>
+      <LegalLinks />
     </main>
   )
 }

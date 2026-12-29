@@ -54,7 +54,7 @@ export default function BusinessInformationPage() {
       {!defaults && !error && <p role="status">Carregando informações do negócio…</p>}
       {settings && (
         <div className="business-section">
-          {settings.business.logoUrl && <img src={settings.business.logoUrl} alt="Logo atual" width="56" height="56" />}
+          {settings.business.logoUrl && <img src={settings.business.logoUrl} alt="Logo atual do negócio" referrerPolicy="no-referrer" width="56" height="56" />}
           <label className="business-field">Alterar logo
             <input className="oficio-image-picker" type="file" accept="image/png,image/jpeg" disabled={logoBusy} onChange={(event) => {
               const file = event.target.files?.[0]

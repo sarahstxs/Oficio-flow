@@ -15,8 +15,12 @@ public final class AuthModels {
             @NotNull @Valid Account account,
             @NotNull @Valid BusinessInput business,
             @NotNull @Valid Address address,
-            @Valid Preferences preferences) {
+            @Valid Preferences preferences,
+            @NotNull @Valid LegalAcceptance legal) {
     }
+
+    public record LegalAcceptance(@AssertTrue boolean termsAccepted, @AssertTrue boolean privacyAcknowledged,
+                                  @NotBlank String termsVersion, @NotBlank String privacyVersion) { }
 
     public record Account(
             @NotBlank @Size(max = 160) String fullName,
@@ -119,7 +123,7 @@ public final class AuthModels {
     public record SessionView(UserView user, BusinessView business) {
     }
 
-    public record ProfileView(UserView user, BusinessView business, BusinessMemberRole role) {
+    public record ProfileView(UserView user, BusinessView business, BusinessMemberRole role, boolean legalAccepted) {
     }
 
     public record Stats(long quotesCreated, long confirmedOrders) {

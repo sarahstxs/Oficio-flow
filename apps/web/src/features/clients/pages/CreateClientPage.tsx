@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router'
 import { authError, authRequest } from '../../auth/auth-api'
 import { customerPath, useCustomerData, type Customer, type CustomerInput } from '../customer-api'
 import { ClientPageLayout, CustomerFeedback } from './client-pages'
+import { Link } from 'react-router'
 import './create-client-page.css'
 
 export default function CreateClientPage() {
@@ -38,7 +39,8 @@ function ClientForm({ client }: { client?: Customer }) {
       if (client) {
         await authRequest(customerPath(client.id), 'PATCH', { ...input, active: data.get('active') === 'true' })
       } else {
-        await authRequest('/customers', 'POST', { ...input, notes: String(data.get('notes') ?? '') })
+        await authRequest('/customers', 'POST', { ...input, notes: String(data.get('notes') ?? ''),
+          authorizationConfirmed: data.has('authorizationConfirmed') })
       }
       navigate('/clients', { replace: true })
     } catch (reason) {
@@ -74,11 +76,15 @@ function ClientForm({ client }: { client?: Customer }) {
         ) : (
           <label>
             Anotações
-            <textarea name="notes" placeholder="Digite suas anotações aqui" />
+            <textarea name="notes" maxLength={4000} placeholder="Evite incluir dados sensíveis" />
           </label>
         )}
       </div>
       <div className="client-create-footer">
+        {!client && <label className="legal-check">
+          <input type="checkbox" name="authorizationConfirmed" required />
+          <span>Confirmo que posso cadastrar estes dados para atender o cliente. <Link to="/legal/privacidade" target="_blank" rel="noopener">Ver política de privacidade (nova aba)</Link>.</span>
+        </label>}
         {error && <p role="alert">{error}</p>}
         <button type="submit" disabled={saving}>{saving ? 'Salvando…' : client ? 'Salvar cliente' : 'Cadastrar cliente'}</button>
       </div>

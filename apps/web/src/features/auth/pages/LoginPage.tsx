@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { rememberedEmail, rememberEmail } from '../remembered-email'
 import './login-page.css'
+import { LegalLinks } from '../../legal/LegalComponents'
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
@@ -66,7 +67,7 @@ export default function LoginPage() {
           </div>
 
           <label className="login-remember">
-            <input type="checkbox" name="rememberDevice" defaultChecked />
+            <input type="checkbox" name="rememberDevice" />
             Manter sessão neste dispositivo
           </label>
           <div className="login-recovery"><Link to="/password-recovery/email">Esqueceu a senha?</Link></div>
@@ -77,6 +78,7 @@ export default function LoginPage() {
 
         <p className="login-signup">Ainda não tem uma conta? <Link to="/signup/business">Criar meu espaço!</Link></p>
         <Link className="login-home" to="/welcome/1">Voltar ao início</Link>
+        <LegalLinks />
       </section>
     </main>
   )

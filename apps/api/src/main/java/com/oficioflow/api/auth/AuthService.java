@@ -35,6 +35,7 @@ class AuthService {
 
     @Transactional
     Authenticated register(Registration input, String logoUrl) {
+        LegalVersions.validate(input.legal());
         Account account = input.account();
         String email = AuthSupport.email(account.email());
         AuthSupport.requirePasswordLength(account.password());
@@ -43,6 +44,7 @@ class AuthService {
         }
 
         User user = users.saveAndFlush(new User(email, passwords.encode(account.password()), account.fullName().trim()));
+        user.acceptLegal();
         Business business = createBusiness(input.business(), logoUrl);
         saveAddress(business, input.address());
         savePreferences(business, input.preferences());
@@ -54,7 +56,7 @@ class AuthService {
         return authenticated(user, business);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     Authenticated login(Login input) {
         User user = users.findByNormalizedEmail(AuthSupport.email(input.email())).orElse(null);
         String hash = user == null ? dummyHash : user.passwordHash();
@@ -62,6 +64,7 @@ class AuthService {
         if (!matches || user == null || !user.isActive()) {
             throw invalidCredentials();
         }
+        if (passwords.upgradeEncoding(hash)) user.replacePasswordHash(passwords.encode(input.password()));
         BusinessMember member = accounts.membership(user.getId()).orElseThrow(AuthService::invalidCredentials);
         return authenticated(user, member.getBusiness());
     }
@@ -70,7 +73,13 @@ class AuthService {
     ProfileView profile(BigInteger userId) {
         User user = activeUser(userId);
         BusinessMember member = accounts.membership(userId).orElseThrow(AuthService::invalidCredentials);
-        return new ProfileView(UserView.from(user), BusinessView.from(member.getBusiness()), member.getMemberRole());
+        return new ProfileView(UserView.from(user), BusinessView.from(member.getBusiness()), member.getMemberRole(), user.hasAcceptedLegal());
+    }
+
+    @Transactional
+    void acceptLegal(BigInteger userId, LegalAcceptance input) {
+        LegalVersions.validate(input);
+        activeUser(userId).acceptLegal();
     }
 
     @Transactional(readOnly = true)

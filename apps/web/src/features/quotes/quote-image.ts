@@ -44,7 +44,7 @@ export async function downloadQuoteImage(draft: QuoteDraft, facts: string[][], s
 async function loadLogo(url?: string | null) {
   if (!url || typeof createImageBitmap === 'undefined') return undefined
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(5000) })
+    const response = await fetch(url, { signal: AbortSignal.timeout(5000), referrerPolicy: 'no-referrer', credentials: 'omit' })
     if (response.ok) return await createImageBitmap(await response.blob())
   } catch {
     // Keep quote export available when the logo cannot be downloaded.

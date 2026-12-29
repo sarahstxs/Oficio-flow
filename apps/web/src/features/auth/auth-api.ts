@@ -20,7 +20,7 @@ export class ApiError extends Error {
 
 export type Account = { id: string; fullName: string; email: string }
 export type Business = { id: string; businessName: string; phone?: string; contactEmail?: string; instagramHandle?: string; logoUrl?: string | null }
-export type Profile = { user: Account; business: Business; role: string }
+export type Profile = { user: Account; business: Business; role: string; legalAccepted: boolean }
 
 export async function authRequest<T>(path: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
   const headers = new Headers()

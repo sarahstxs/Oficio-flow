@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { clearQueries } from '../data/query-cache'
 import { ApiError, authError, authRequest, businessChangedEvent, sessionExpiredEvent, type Profile } from './auth-api'
+import { LegalAcceptancePage } from '../legal/LegalComponents'
 
 const ProfileContext = createContext<{ profile: Profile; updateUser: (user: Profile['user']) => void } | null>(null)
 
@@ -95,6 +96,9 @@ export default function RequireSession() {
         </section>
       </main>
     )
+  }
+  if (!isTutorial && !profile.legalAccepted) {
+    return <LegalAcceptancePage onAccepted={() => setProfile((current) => current && { ...current, legalAccepted: true })} />
   }
   return <ProfileContext.Provider value={{ profile, updateUser }}><Outlet key={`${profile.user.id}:${profile.business.id}`} /></ProfileContext.Provider>
 }

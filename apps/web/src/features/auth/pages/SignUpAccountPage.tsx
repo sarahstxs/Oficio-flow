@@ -61,7 +61,7 @@ export default function SignUpAccountPage() {
             </button>
           </div>
         </div>
-        <Field label="Confirmar senha" name="confirmPassword" placeholder="Digite a senha novamente" type="password" required />
+        <Field label="Confirmar senha" name="confirmPassword" placeholder="Digite a senha novamente" type="password" autoComplete="new-password" required />
         {error && <p role="alert">{error}</p>}
         <button className="signup-primary" type="submit">Continuar</button>
       </form>

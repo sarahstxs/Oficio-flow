@@ -4,6 +4,7 @@ import { launchTutorial, queueTutorial } from '../../tutorial/tutorial-mode'
 import { authError, authRequest } from '../auth-api'
 import { clearSignupDraft, signupDraft } from '../signup-draft'
 import { Brand, Progress } from './SignUpBusinessPage'
+import { LegalAcceptanceFields, legalVersion } from '../../legal/LegalComponents'
 import './sign-up.css'
 
 export default function SignUpCompletePage() {
@@ -12,6 +13,8 @@ export default function SignUpCompletePage() {
   const logoInput = useRef<HTMLInputElement>(null)
   const [logo, setLogo] = useState<File>()
   const [preview, setPreview] = useState<string | null>(null)
+  const [termsAccepted, setTermsAccepted] = useState(false)
+  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false)
 
   useEffect(() => {
     return () => { if (preview) URL.revokeObjectURL(preview) }
@@ -38,18 +41,23 @@ export default function SignUpCompletePage() {
 
   async function register() {
     if (pending) return
+    if (!termsAccepted || !privacyAcknowledged) {
+      setError('Leia a política e aceite os termos para criar a conta.')
+      return
+    }
     setPending(true)
     setError('')
     try {
       const signal = AbortSignal.timeout(75_000)
+      const registration = { ...signupDraft, legal: { termsAccepted, privacyAcknowledged, termsVersion: legalVersion, privacyVersion: legalVersion } }
       let account: { user: { id: string } }
       if (logo) {
         const form = new FormData()
-        form.append('registration', new Blob([JSON.stringify(signupDraft)], { type: 'application/json' }))
+        form.append('registration', new Blob([JSON.stringify(registration)], { type: 'application/json' }))
         form.append('logo', logo)
         account = await authRequest('/auth/register', 'POST', form, signal)
       } else {
-        account = await authRequest('/auth/register', 'POST', signupDraft, signal)
+        account = await authRequest('/auth/register', 'POST', registration, signal)
       }
       queueTutorial(account.user.id)
       clearSignupDraft()
@@ -79,6 +87,8 @@ export default function SignUpCompletePage() {
         if (logoInput.current) logoInput.current.value = ''
       }}>Remover logo</button>}
       {error && <p role="alert">{error}</p>}
+      <LegalAcceptanceFields termsAccepted={termsAccepted} privacyAcknowledged={privacyAcknowledged}
+        onTerms={setTermsAccepted} onPrivacy={setPrivacyAcknowledged} />
       <button className="signup-primary" type="button" onClick={register} disabled={pending}>
         {pending ? 'Criando conta…' : 'Criar minha conta'}
       </button>

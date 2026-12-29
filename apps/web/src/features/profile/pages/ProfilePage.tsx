@@ -10,6 +10,7 @@ import { profileBackPath } from '../profile-data'
 import { DeliveryPushSettings } from './DeliveryPushSettings'
 import { isTutorial } from '../../tutorial/tutorial-mode'
 import './profile-page.css'
+import { LegalLinks } from '../../legal/LegalComponents'
 
 export default function ProfilePage() {
   const { state } = useLocation()
@@ -86,6 +87,7 @@ export default function ProfilePage() {
         <button className="profile-logout" type="button" onClick={logout} disabled={pending}>Sair</button>
         {logoutError && <p role="alert">{logoutError}</p>}
       </div>
+      <LegalLinks />
     </CatalogSubpage>
   )
 }

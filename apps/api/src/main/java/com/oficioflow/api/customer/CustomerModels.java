@@ -5,6 +5,7 @@ import com.oficioflow.api.order.OrderStatus;
 import com.oficioflow.api.order.PaymentMethod;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -16,13 +17,14 @@ public final class CustomerModels {
     private CustomerModels() {}
 
     public record Create(@NotBlank @Size(max = 160) String name,
-                         @Size(max = 30) String phone, @Email @Size(max = 254) String email, String notes) {}
+                         @Size(max = 30) String phone, @Email @Size(max = 254) String email,
+                         @Size(max = 4000) String notes, @AssertTrue boolean authorizationConfirmed) {}
 
     public record Update(@Schema(maxLength = 160) String name,
                          @Schema(maxLength = 30) String phone,
                          @Schema(format = "email", maxLength = 254) String email, Boolean active) {}
 
-    public record Notes(@NotNull String notes) {}
+    public record Notes(@NotNull @Size(max = 4000) String notes) {}
 
     public record Summary(String id, String name, String phone, String email, boolean active, long orderCount) {}
 

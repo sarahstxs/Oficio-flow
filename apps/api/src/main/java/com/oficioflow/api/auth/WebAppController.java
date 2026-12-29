@@ -10,7 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @Controller
 class WebAppController {
     static final String ROUTE =
-            "/{page:login|signup|welcome|password-recovery|dashboard|calendar|profile|catalog|clients|orders|quotes|tutorial}";
+            "/{page:login|signup|welcome|password-recovery|dashboard|calendar|profile|catalog|clients|orders|quotes|tutorial|legal}";
     static final String NESTED_ROUTE = ROUTE + "/**";
     private static final String HEALTH = "/healthz";
     static final String[] PUBLIC_GET_PATHS = {

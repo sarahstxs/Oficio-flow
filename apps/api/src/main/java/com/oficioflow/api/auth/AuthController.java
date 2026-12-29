@@ -135,6 +135,12 @@ class AuthController {
         return accounts.profile(principal.userId());
     }
 
+    @PostMapping("/legal/accept")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void acceptLegal(@AuthenticationPrincipal AccountPrincipal principal, @Valid @RequestBody LegalAcceptance input) {
+        accounts.acceptLegal(principal.userId(), input);
+    }
+
     @PatchMapping("/me")
     @Operation(summary = "Editar o nome ou solicitar a troca de e-mail com a senha atual")
     UserView updateProfile(@AuthenticationPrincipal AccountPrincipal principal,
